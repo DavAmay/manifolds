@@ -24,6 +24,9 @@ definir('helice', fig => {
     c.poner({ a, b }); cil.poner({ a }); const h = 6 * PI * b, z = [Math.min(0, h) - .12, Math.max(0, h) + .12]; E.cam.centro = [0, 0, h / 2]; s.desde(cil, 64, 2, { v: z }); eje.segmento([0, 0, z[0] - .3], [0, 0, z[1] + .3]);
     resto.puntos(c.puntos(420)); rec.puntos(c.puntos(Math.max(2, Math.round(420 * t / 18.9)), 0, t)); const [q, d] = c.jet(t, 1); p.poner(q); v.poner(q, por(.75, d)); L.poner(norma(d)); A.poner(Math.acos(d[2] / norma(d)));
   });
+  fig.propiedad('la curva está en el cilindro', () => { const q = rec.p; let e = 0; for (let i = 0; i < q.length; i += 3) e = Math.max(e, Math.abs(Math.hypot(q[i], q[i + 1]) - fig.v.a)); return e; })
+    .propiedad('la flecha es la derivada', () => { const h = 1e-5, t = fig.v.t; return norma(resta(por(1 / .75, v.v), por(1 / (2 * h), resta(c.en(t + h), c.en(t - h))))); }, 1e-5)
+    .propiedad('corta a las generatrices con ángulo constante', () => A.valor - Math.acos(fig.v.b / Math.hypot(fig.v.a, fig.v.b)));
 });
 
 const PLANAS = {
@@ -41,12 +44,16 @@ definir('singulares', fig => {
     const [a, b] = o.c.jet(t, 1), sin = cual === 'esquina' && Math.abs(t) < .012; p.poner(a); v.poner(a, sin ? [0, 0, 0] : por(o.k || .5, b)); Lv.poner(sin ? null : b); Ln.poner(sin ? NaN : norma(b));
     q.ver(cual === 'nodo'); if (cual === 'nodo') q.poner([0, 0]); nota.poner(cual === 'cuspide' ? (Math.abs(t) < .03 ? 'En <b>t = 0</b> la velocidad se anula: hay un punto singular y la traza hace un pico, aunque α es diferenciable.' : 'α es diferenciable en todo su dominio, también en el pico.') : cual === 'nodo' ? 'El origen se alcanza dos veces, en t = −2 y en t = 2. La curva es regular: α no es inyectiva, pero α′ nunca se anula.' : 'La segunda componente no es derivable en t = 0: esta aplicación no es una curva parametrizada diferenciable.');
   });
+  fig.propiedad('la flecha es la derivada', () => { const o = PLANAS[fig.v.cual], h = 1e-6, t = fig.v.t; if (fig.v.cual === 'esquina' && Math.abs(t) < .012) return norma(v.v); return norma(resta(por(1 / (o.k || .5), v.v), por(1 / (2 * h), resta(o.c.en(t + h), o.c.en(t - h))))); }, 1e-5)
+    .propiedad('la cúspide es el único punto singular', () => { const f = PLANAS.cuspide.c, g = PLANAS.nodo.c; let m = 9; for (let i = 0; i <= 200; i++) m = Math.min(m, norma(g.jet(-2.45 + 4.9 * i / 200, 1)[1])); return norma(f.jet(0, 1)[1]) + (m > .5 ? 0 : 1); })
+    .propiedad('el nodo pasa dos veces por el origen', () => norma(PLANAS.nodo.c.en(2)) + norma(PLANAS.nodo.c.en(-2)));
 });
 definir('dos-velocidades', fig => {
   const a = new Curva('(cos(t), sin(t))', { dominio: [0, TAU] }), b = new Curva('(cos(2t), sin(2t))', { dominio: [0, PI] }), P = fig.plano({ x: [-2.6, 2.6], y: [-1.75, 1.75], ejes: true, marcas: false, razon: '16 / 9' });
   P.linea({ ancho: 2.4 }).puntos(a.puntos(300)); const va = P.flecha({ color: 'azul', tex: "\\alpha'(t)" }), vb = P.flecha({ color: 'rojo', tex: "\\beta'(t)" }), pa = P.punto({ color: 'azul' }), pb = P.punto({ color: 'rojo' });
   fig.formula('\\azul{\\alpha(t)=(\\cos t,\\sin t)}\\qquad \\rojo{\\beta(t)=(\\cos 2t,\\sin 2t)}'); fig.deslizador('t', { max: TAU, valor: .55, formato: pi(), anim: { dur: 9 } });
   fig.al(({ t }) => { const [p, d] = a.jet(t, 1), [q, e] = b.jet(t, 1); pa.poner(p); va.poner(p, por(.6, d)); pb.poner(q); vb.poner(q, por(.6, e)); });
+  fig.propiedad('los dos puntos recorren la circunferencia', () => Math.abs(norma(pa.p) - 1) + Math.abs(norma(pb.p) - 1)).propiedad('las velocidades son tangentes y miden 1 y 2', () => Math.abs(esc(pa.p, va.v)) + Math.abs(esc(pb.p, vb.v)) + Math.abs(norma(va.v) / .6 - 1) + Math.abs(norma(vb.v) / .6 - 2));
 });
 
 // ---------- 1-3 ----------
@@ -55,6 +62,9 @@ definir('poligonos', fig => {
   P.linea({ ancho: 6, color: 'linea', alfa: .55 }).puntos(c.puntos(500)); const g = P.linea({ color: 'rojo', ancho: 2 }), q = P.punto({ color: 'rojo', tam: 6 }); const Ll = fig.lectura('\\ell(\\alpha,P)', { d: 5, color: 'rojo' }), Li = fig.lectura("\\int_a^b|\\alpha'|\\,dt", { d: 5 }), Le = fig.lectura('\\text{diferencia}', { d: 5 }), Lp = fig.lectura('|P|', { d: 3 });
   fig.deslizador('n', { tex: 'n', min: 1, max: 60, paso: 1, valor: 5, d: 0, color: 'rojo' }); fig.casilla('al', { texto: 'partición al azar' });
   fig.al(({ n, al }) => { const r = azar(7), ts = al ? [0, ...Array.from({ length: n - 1 }, r).map(x => x * 6.4).sort((a, b) => a - b), 6.4] : [...lin(0, 6.4, n + 1)], p = ts.map(t => c.en(t)); g.puntos(p); q.poner(p); let s = 0, m = 0; for (let i = 0; i < n; i++) { s += norma(resta(p[i + 1], p[i])); m = Math.max(m, ts[i + 1] - ts[i]); } Ll.poner(s); Li.poner(l); Le.poner(l - s); Lp.poner(m); });
+  const mide = L => L.reduce((s, x, i) => i ? s + norma(resta(x, L[i - 1])) : 0, 0);
+  fig.propiedad('los vértices están en la curva', () => Math.max(...g.p.map(x => Math.abs(Math.sin(x[0]) + Math.sin(2.6 * x[0]) / 3 - x[1])))).propiedad('la poligonal no mide más que el arco', () => Math.max(0, Ll.valor - Li.valor) + Math.abs(mide(g.p) - Ll.valor), 1e-9)
+    .propiedad('al añadir vértices no se acorta', () => { const L = []; g.p.forEach((x, i) => { if (i) L.push(c.en((x[0] + g.p[i - 1][0]) / 2)); L.push(x); }); return Math.max(0, Ll.valor - mide(L)); }, 1e-9);
 });
 definir('arco', fig => {
   const c = new Curva('(t, t^2/1.4)', { dominio: [-1.9, 1.9] }), l = c.longitud(), P = fig.plano({ x: [-2.3, 2.3], y: [-.45, 2.9], razon: '1 / 1' }), G = fig.plano({ x: [-1.9, 1.9], y: [0, l * 1.03], grafica: true, razon: '1 / 1', nombres: ['t', 's'] });
@@ -64,12 +74,15 @@ definir('arco', fig => {
   const T = Array.from({ length: N + 1 }, (_, i) => -1.9 + 3.8 * i / N), S = Array.from({ length: N + 1 }, (_, i) => c.tDeArco(l * i / N)); marcas.poner(T.map(t => c.en(t))); marcas2.poner(S.map(t => c.en(t)));
   const rayas = (L, eje) => { const a = []; for (const t of L) { const y = c.arco(t); if (eje) a.push([-1.9, y], [t, y], null); else a.push([t, 0], [t, y], null); } return a; }; v.puntos(rayas(T, 0)); h.puntos(rayas(S, 1));
   fig.al(({ t, m }) => { marcas.ver(m === 't'); v.ver(m === 't'); marcas2.ver(m === 's'); h.ver(m === 's'); const a = c.arco(t); p.poner(c.en(t)); z.poner([t, a]); Lt.poner(t); Ls.poner(a); Lr.poner(norma(c.jet(t, 1)[1])); });
+  fig.propiedad('a pasos iguales de s, arcos iguales', () => Math.max(...marcas2.p.slice(1).map((x, i) => Math.abs(c.arco(x[0]) - c.arco(marcas2.p[i][0]) - l / N))), 1e-6).propiedad('la derivada de s es la rapidez', () => { const h = 1e-4, t = fig.v.t; return (c.arco(t + h) - c.arco(t - h)) / (2 * h) - Lr.valor; }, 1e-5)
+    .propiedad('s(t) es el límite de las poligonales', () => { let s = 0, a = c.en(-1.9); for (let i = 1; i <= 2000; i++) { const b = c.en(-1.9 + (fig.v.t + 1.9) * i / 2000); s += norma(resta(b, a)); a = b; } return s - Ls.valor; }, 1e-5);
 });
 definir('cicloide', fig => {
   const c = new Curva('(t-sin(t), 1-cos(t))', { dominio: [0, 4 * PI] }), P = fig.plano({ x: [-1.2, 13.8], y: [-.5, 2.7], razon: '14 / 4' }); P.linea({ color: 'linea', ancho: 1.4 }).segmento([-1.2, 0], [13.8, 0]);
   const g = P.linea({ ancho: 2.8 }), ci = P.circulo({ color: 'tenue', ancho: 1.6, relleno: 'tenue', alfaRelleno: .1 }), r = P.linea({ color: 'tenue', ancho: 1.6 }), v = P.flecha({ color: 'azul' }), p = P.punto({ color: 'tinta', tam: 10 });
   fig.deslizador('t', { texto: 'giro', max: 4 * PI, valor: 4, formato: pi(), color: 'azul', anim: { dur: 11 } }); const L = fig.lectura('\\text{rapidez}', { color: 'azul' });
   fig.al(({ t }) => { const [q, d] = c.jet(t, 1); g.puntos(c.puntos(Math.max(2, Math.ceil(t * 40)), 0, t)); ci.poner([t, 1], 1); r.segmento([t, 1], q); v.poner(q, por(.8, d)); p.poner(q); L.poner(norma(d)); });
+  fig.propiedad('p está en la circunferencia que rueda', () => norma(resta(p.p, [fig.v.t, 1, 0])) - 1).propiedad('la rueda no resbala: la velocidad es perpendicular a la recta que va al punto de contacto', () => esc(v.v, resta(p.p, [fig.v.t, 0, 0]))).propiedad('la rapidez es 2|sen(t/2)|', () => L.valor - 2 * Math.abs(Math.sin(fig.v.t / 2)));
 });
 definir('clasicas', fig => {
   const P = fig.plano({ x: [-1, 4], y: [-2, 2], razon: '16 / 11', ejes: true, marcas: false }), g = P.linea({ ancho: 2.8 }), aux = P.linea({ color: 'tenue', ancho: 1.4 }), aux2 = P.linea({ color: 'linea', ancho: 1.4, raya: [6, 5] }), ci = P.circulo({ color: 'tenue', ancho: 1.4 }), s1 = P.linea({ color: 'azul', ancho: 3.4 }), s2 = P.linea({ color: 'azul', ancho: 3.4 }), p = P.punto({ tex: 'p', dx: -12, dy: -12 }), B = P.punto({ color: 'azul', tam: 7, tex: 'B', dx: 14, dy: 0 }), C = P.punto({ color: 'azul', tam: 7, tex: 'C', dx: 14, dy: 8 });
@@ -85,6 +98,9 @@ definir('clasicas', fig => {
     if (cual === 'fol') { const w = -.55 + Math.tan(t * 1.5); p.poner(fo.en(w)); }
   });
   const tr = a => { const r = []; for (let i = 0; i < a.length; i += 3) r.push([a[i], a[i + 1]]); return r; };
+  const largo = s => Math.hypot(s.p[1][0] - s.p[0][0], s.p[1][1] - s.p[0][1]);
+  fig.propiedad('cisoide: Op = CB, y C está en la circunferencia', () => fig.v.cual === 'cis' ? Math.abs(largo(s1) - largo(s2)) + Math.abs(Math.hypot(C.p[0] - 1, C.p[1]) - 1) + Math.abs(p.p[0] * B.p[1] - p.p[1] * B.p[0]) : 0)
+    .propiedad('tractriz: el segmento de la tangente mide 1 y llega al eje', () => fig.v.cual === 'tra' ? Math.abs(largo(s1) - 1) + Math.abs(s1.p[1][0]) : 0, 2e-6).propiedad('folium: x³ + y³ = 3xy', () => fig.v.cual === 'fol' ? p.p[0] ** 3 + p.p[1] ** 3 - 3 * p.p[0] * p.p[1] : 0);
 });
 
 // ---------- 1-4 ----------
@@ -93,6 +109,7 @@ definir('vectorial', fig => {
   const A = fig.lectura('|u\\wedge v|', { color: 'verde' }), B = fig.lectura('|u|\\,|v|\\,|\\sin\\theta|'), D = fig.lectura('\\det(u,v,w)=(u\\wedge v)\\cdot w', { color: 'ocre' });
   fig.deslizador('th', { tex: '\\theta', min: -PI, max: PI, valor: 1.15, color: 'rojo', formato: pi(), anim: { dur: 9 } }); fig.deslizador('m', { tex: '|v|', min: .2, max: 1.5, valor: 1.1, color: 'rojo' }); fig.casilla('w', { tex: 'w', texto: 'y el paralelepípedo', color: 'ocre' });
   fig.al(({ th, m, w }) => { const v = [m * Math.cos(th), m * Math.sin(th), 0], c = cruz(u, v), k = [.35, .5, 1.05]; fu.poner([0, 0, 0], u); fv.poner([0, 0, 0], v); fc.poner([0, 0, 0], c); par.paralelogramo([0, 0, 0], u, v, true); A.poner(norma(c)); B.poner(norma(u) * m * Math.abs(Math.sin(th))); fw.ver(w); caja.ver(w); D.e.style.display = w ? '' : 'none'; if (w) { fw.poner([0, 0, 0], k); D.poner(det(u, v, k)); const O = [0, 0, 0], uv = suma(u, v), t = q => suma(q, k); caja.puntos([t(O), t(u), t(uv), t(v), t(O), null, u, t(u), null, uv, t(uv), null, v, t(v)]); } });
+  fig.propiedad('u ∧ v es perpendicular a u y a v', () => Math.abs(esc(fc.v, fu.v)) + Math.abs(esc(fc.v, fv.v))).propiedad('|u ∧ v| es el área del paralelogramo', () => A.valor - B.valor).propiedad('la base u, v, u ∧ v es positiva', () => Math.abs(det(fu.v, fv.v, fc.v) - A.valor ** 2)).propiedad('det(u, v, w) = (u ∧ v)·w', () => fig.v.w ? D.valor - esc(fc.v, fw.v) : 0);
 });
 
 // ---------- 1-5 ----------
@@ -119,6 +136,10 @@ definir('frenet', fig => {
     const o = osculatriz(f); cir.ver(v.ci && o && o.radio < 40); if (o) { const q = []; for (let i = 0; i <= 160; i++) { const w = TAU * i / 160; q.push(mas(mas(o.centro, o.radio * Math.cos(w), o.e1), o.radio * Math.sin(w), o.e2)); } cir.puntos(q); }
     Lk.poner(f.k); Lt.poner(f.tau); Lr.poner(1 / f.k); cur.segmento([s, G.y[0]], [s, G.y[1]]); pk.poner([s, f.k]); pt.poner([s, f.tau]);
   });
+  const F = () => c.frenet(c.tDeArco(fig.v.s)), der = q => { const f = F(), h = 1e-4, a = c.frenet(f.t + h)[q], b = c.frenet(f.t - h)[q]; return a && b ? por(1 / (2 * h * f.rapidez), resta(a, b)) : null; };
+  fig.propiedad('el triedro es ortonormal y positivo', () => { const f = F(); if (!f.N) return 0; const l = .42 * E.cam.radio; return Math.abs(det(T.v, N.v, B.v) / l ** 3 - 1) + Math.abs(norma(T.v) / l - 1) + Math.abs(norma(N.v) / l - 1) + Math.abs(norma(B.v) / l - 1); })
+    .propiedad('t′ = kn y b′ = τn', () => { const f = F(), a = der('T'), b = der('B'); return f.N && a && b ? (norma(resta(a, por(f.k, f.N))) + norma(resta(b, por(f.tau, f.N)))) / (1 + f.k ** 2 + f.tau ** 2) : 0; }, 1e-4)
+    .propiedad('la circunferencia osculatriz está en el plano osculador y tiene radio 1/k', () => { const f = F(); if (!cir.p || !f.N || !(f.k > .03)) return 0; const o = mas(f.p, 1 / f.k, f.N); return Math.max(...cir.p.map(x => Math.abs(esc(resta(x, f.p), f.B)) + Math.abs(norma(resta(x, o)) - 1 / f.k))) * Math.min(1, f.k); });
 });
 const funcion1 = (texto, x = 's') => { const e = componentes(texto, [x]); if (e.length !== 1) throw new Error(tr('Escribe una sola función de s')); const c = new Cinta(e, [x], 0); const f = s => c.evaluar(1, [s])[0][0]; for (const z of [.1, 1]) if (!Number.isFinite(f(z))) throw new Error(tr`La función no está definida cerca de s = ${z}`); f.texto = texto; return f; };
 definir('fundamental', fig => {
@@ -134,6 +155,8 @@ definir('fundamental', fig => {
     let c = [0, 0, 0]; pts.forEach(q => c = suma(c, q)); c = por(1 / pts.length, c); E.cam.centro = c; E.cam.radio = Math.min(9, Math.max(1.6, ...pts.map(q => norma(resta(q, c)))) * (v.co ? 1.12 : .88));
     const neg = [...lin(-v.L, v.L, 60)].some(s => v.k(s) <= 0); nota.poner(neg ? 'El teorema supone <b>k(s) &gt; 0</b>. Aquí k se anula o cambia de signo: la integración sigue teniendo sentido, pero n ya no es la normal principal de la curva.' : '');
   });
+  fig.propiedad('la curva tiene la curvatura y la torsión escritas', () => { const q = g.p, n = (q.length - 1) / 2, h = fig.v.L / n; let e = 0; for (const s0 of [-2, -1.2, -.4, .4, 1.2, 2]) { const i = n + Math.round(s0 / h); if (i < 3 || i > 2 * n - 3) continue; const s = (i - n) * h, a = k => q[i + k], d1 = por(1 / (12 * h), suma(resta(a(-2), a(2)), por(8, resta(a(1), a(-1))))), d2 = por(1 / (12 * h * h), suma(por(-1, suma(a(-2), a(2))), suma(por(16, suma(a(-1), a(1))), por(-30, a(0))))), d3 = por(1 / (8 * h ** 3), suma(resta(a(-3), a(3)), suma(por(8, resta(a(2), a(-2))), por(-13, resta(a(1), a(-1)))))), w = cruz(d1, d2), k = norma(w) / norma(d1) ** 3; e = Math.max(e, Math.abs(k - Math.abs(fig.v.k(s)))); if (k > .3) e = Math.max(e, Math.abs(-det(d1, d2, d3) / esc(w, w) - fig.v.tau(s))); } return e; }, 5e-3)
+    .propiedad('la segunda curva es la primera movida', () => { if (!fig.v.co) return 0; const a = g.p, b = g2.p; let e = 0; for (let i = 0; i < a.length - 37; i += 37) for (const j of [0, i + 37, a.length - 1]) e = Math.max(e, Math.abs(norma(resta(a[i], a[j])) - norma(resta(b[i], b[j])))); return e; });
 });
 definir('evoluta', fig => {
   const C = { elipse: ['Elipse', new Curva('(a cos(t), sin(t))', { dominio: [0, TAU], params: { a: 1.7 }, cerrada: true }), [-3, 3], [-2.6, 2.6]], parabola: ['Parábola', new Curva('(t, t^2/2)', { dominio: [-2.4, 2.4], params: { a: 1 } }), [-3.6, 3.6], [-.7, 5.4]], onda: ['Con inflexión', new Curva('(t, sin(t))', { dominio: [-3.1, 3.1], params: { a: 1 } }), [-3.6, 3.6], [-3.1, 3.1]] };
@@ -141,6 +164,8 @@ definir('evoluta', fig => {
   const Lk = fig.lectura('k', { color: 'rojo' }), Lr = fig.lectura('1/|k|'); fig.opciones('cual', { lista: Object.entries(C).map(([k, o]) => [k, o[0]]) }); const d = fig.deslizador('t', { max: TAU, valor: .8, color: 'azul', anim: { dur: 11, modo: 'vaiven' } }); fig.casilla('e', { texto: 'lugar de los centros de curvatura', valor: true, color: 'rojo' }); let u;
   fig.al(v => { const [, k, x, y] = C[v.cual]; if (u !== v.cual) { u = v.cual; P.ventana(x, y); d.limites(...k.dominio); g.puntos(k.puntos(500)); const q = []; for (let i = 0; i <= 900; i++) { const z = k.evoluta(k.dominio[0] + (k.dominio[1] - k.dominio[0]) * i / 900); q.push(z && Math.abs(z[0]) < 30 && Math.abs(z[1]) < 30 ? z : null); } ev.puntos(q); }
     ev.ver(v.e); const t = fig.v.t, K = k.curvaturaPlana(t), q = k.en(t); p.poner(q); T.poner(q, por(.9, K.T)); N.poner(q, por(.9, K.N)); const z = Math.abs(K.k) > .03 ? mas(q, 1 / K.k, K.N) : null; c.ver(!!z); r.ver(!!z); ci.ver(!!z); if (z) { c.poner(z); r.segmento(q, z); ci.poner(z, 1 / Math.abs(K.k)); } Lk.poner(K.k); Lr.poner(1 / Math.abs(K.k)); });
+  fig.propiedad('la normal es tangente a la evoluta', () => { const k = C[fig.v.cual][1], t = fig.v.t, h = 1e-5, K = k.curvaturaPlana(t), a = k.evoluta(t + h), b = k.evoluta(t - h); if (!a || !b || Math.abs(K.k) < .1) return 0; const d = por(1 / (2 * h), resta([a[0], a[1], 0], [b[0], b[1], 0])); return norma(cruz(d, K.N)) / (1 + norma(d)); }, 1e-4)
+    .propiedad('la circunferencia osculatriz pasa por α(t) y es tangente a la curva', () => { const k = C[fig.v.cual][1], t = fig.v.t, K = k.curvaturaPlana(t); if (Math.abs(K.k) < .05) return 0; const o = [c.p[0], c.p[1], 0]; return (Math.abs(norma(resta(o, k.en(t))) - 1 / Math.abs(K.k)) + Math.abs(esc(resta(o, k.en(t)), K.T))) * Math.min(1, Math.abs(K.k)); });
 });
 
 // ---------- 1-6 ----------
@@ -152,6 +177,8 @@ definir('canonica', fig => {
   fig.al(({ k, tau, r }) => { const F = [...integrarFrenet(() => k, () => tau, 0, -r, 50).slice(1).reverse(), ...integrarFrenet(() => k, () => tau, 0, r, 50)].map(q => q.p), A = F.map((_, i) => { const s = -r + 2 * r * i / 100; return [s, k * s * s / 2, -k * tau * s ** 3 / 6]; });
     const arriba = F.map(q => q[2] > 1e-9 ? q : null), abajo = F.map(q => q[2] > 1e-9 ? null : q); g.puntos(abajo); arr.puntos(arriba); [[0, 1], [0, 2], [1, 2]].forEach(([i, j], q) => { c[q][0].puntos(A.map(z => [z[i], z[j]])); c[q][1].puntos(F.map(z => [z[i], z[j]])); });
     nota.poner(Math.abs(tau) < .02 ? 'Con τ = 0 la curva no sale de su plano osculador.' : tau < 0 ? 'τ &lt; 0: al crecer s la curva atraviesa el plano osculador hacia el lado al que apunta b (tramo verde).' : 'τ &gt; 0: al crecer s la curva atraviesa el plano osculador hacia el lado opuesto a b.'); });
+  fig.propiedad('el error de cada aproximación es del orden que da el desarrollo', () => { const { k, tau, r } = fig.v, w2 = k * k + tau * tau, a = c[0][1].p, b = c[1][1].p; let e = 0; a.forEach((q, i) => { const s = Math.abs(-r + 2 * r * i / 100), S = -r + 2 * r * i / 100; e = Math.max(e, Math.abs(q[0] - S) - k * k * s ** 3 / 6, Math.abs(q[1] - k * s * s / 2) - k * w2 * s ** 4 / 24, Math.abs(b[i][1] + k * tau * S ** 3 / 6) - k * Math.abs(tau) * w2 * s ** 5 / 120); }); return e; }, 1e-9)
+    .propiedad('τ < 0: atraviesa el plano osculador hacia el lado de b', () => { const { tau } = fig.v; return Math.max(0, ...c[1][1].p.map((q, i) => i > 50 ? q[1] * Math.sign(tau) : -q[1] * Math.sign(tau))); }, 1e-9);
 });
 definir('osculador-limite', fig => {
   const c = new Curva('(1.25cos(t), 1.25sin(t), t/3+sin(2t)/5)', { dominio: [-.6, 3.6] }), t0 = 1.05, f = c.frenet(t0), E = fig.espacio({ radio: 1.75, centro: [0, .4, .5], razon: '16 / 11', az: -.25, el: .62 }); E.linea({ ancho: 2.8, capa: 1.4 }).puntos(c.puntos(300));
@@ -161,6 +188,9 @@ definir('osculador-limite', fig => {
   fig.al(({ m, h }) => { const P = m === 'p', A = c.en(t0 + h), Bq = c.en(t0 - .7 * h); q.poner(A); pl.ver(P); T.ver(P); La.e.style.display = P ? '' : 'none'; [cu, oc, q2].forEach(x => x.ver(!P)); Lr.e.style.display = Lk.e.style.display = P ? 'none' : '';
     if (P) { const w = resta(A, f.p), e = unit(mas(w, -esc(w, f.T), f.T)); pl.paralelogramo(f.p, por(1.05, f.T), por(1.05, e)); La.poner(Math.acos(Math.min(1, Math.abs(esc(cruz(f.T, e), f.B))))); }
     else { q2.poner(Bq); const a = resta(A, f.p), b = resta(Bq, f.p), n = cruz(a, b), C = por(1 / (2 * esc(n, n)), suma(por(esc(a, a), cruz(b, n)), por(esc(b, b), cruz(n, a)))), R = norma(C), e1 = unit(por(-1, C)), e2 = cruz(unit(n), e1); cu.puntos(circ(suma(f.p, C), R, e1, e2)); Lr.poner(R); } });
+  fig.propiedad('el plano contiene la tangente y α(s + h)', () => { if (fig.v.m !== 'p') return 0; const n = Array.from(pl.m.nor.slice(0, 3)); return Math.abs(esc(n, f.T)) + Math.abs(esc(n, resta(q.p, f.p))); }, 1e-5)
+    .propiedad('la circunferencia pasa por los tres puntos', () => { if (fig.v.m !== 'c') return 0; const L = cu.p.slice(0, -1), o = por(1 / L.length, L.reduce((a, b) => suma(a, b), [0, 0, 0])), R = norma(resta(L[0], o)); return Math.max(...[p.p, q.p, q2.p].map(x => Math.abs(norma(resta(x, o)) - R))) / R; }, 1e-6)
+    .propiedad('al acercarse, tiende al plano osculador y a la circunferencia osculatriz', () => fig.v.h < .02 ? (fig.v.m === 'p' ? La.valor : Lr.valor / o.radio - 1) : 0, .02);
 });
 
 // ---------- 1-7 ----------
@@ -171,6 +201,8 @@ definir('isoperimetrica', fig => {
   const Ll = fig.lectura('l'), LA = fig.lectura('A'), Lr = fig.lectura('r', { color: 'rojo' }), Ld = fig.lectura('l^2-4\\pi A', { d: 4 }), Ls = fig.lectura('A+\\pi r^2\\le l\\,r', { formato: x => x }); fig.opciones('cual', { lista: Object.entries(OVALOS).map(([k, o]) => [k, o[0]]) }); fig.deslizador('m', { texto: 'deformar', min: 0, max: 1, valor: .8 }); fig.deslizador('t', { texto: 'recorrer', max: TAU, valor: .9, color: 'azul', formato: () => '', anim: { dur: 10 } });
   fig.al(({ cual, m, t }) => { const c = C[cual].poner({ m }), pts = c.puntos(720); let a = Infinity, b = -Infinity, y0 = Infinity; for (let i = 0; i < pts.length; i += 3) { a = Math.min(a, pts[i]); b = Math.max(b, pts[i]); y0 = Math.min(y0, pts[i + 1]); } const r = (b - a) / 2, x0 = (a + b) / 2, l = c.longitud(), A = c.area(); D = y0 - r - .16; g.puntos(pts); ci.poner([x0, D], r); rl.puntos([[a, -4], [a, 2], null, [b, -4], [b, 2]]);
     const [z, d] = c.jet(t, 1), v = norma(d), y = Math.sqrt(Math.max(0, r * r - (z[0] - x0) ** 2)) * (d[0] <= 0 ? 1 : -1), Q = [z[0], D + y]; p.poner(z); q.poner(Q); un.segmento(z, Q); n.poner(z, por(.55 / v, [d[1], -d[0], 0])); rad.poner([x0, D], [Q[0] - x0, y]); Ll.poner(l); LA.poner(A); Lr.poner(r); Ld.poner(Math.max(0, l * l - 4 * PI * A)); Ls.poner(`${numero(A + PI * r * r)} ≤ ${numero(l * r)}`); });
+  fig.propiedad('l² ≥ 4πA', () => Math.max(0, 4 * PI * LA.valor - Ll.valor ** 2)).propiedad('A + πr² ≤ l r', () => Math.max(0, LA.valor + PI * Lr.valor ** 2 - Ll.valor * Lr.valor), 1e-9)
+    .propiedad('los dos puntos tienen la misma x, y el segundo está en la circunferencia', () => Math.abs(p.p[0] - q.p[0]) + Math.abs(Math.hypot(rad.v[0], rad.v[1]) - Lr.valor), 1e-4).propiedad('A es el área de la región dibujada', () => { const w = g.p; let s = 0; for (let i = 0; i < w.length; i += 3) { const j = (i + 3) % w.length; s += w[i] * w[j + 1] - w[j] * w[i + 1]; } return s / 2 - LA.valor; }, 2e-4);
 });
 const CERRADAS = { simple: ['Simple', '(1.5cos(t)+.25cos(2t), sin(t)+.18sin(3t))'], ocho: ['Ocho', '(1.6sin(t), .95sin(2t))'], caracol: ['Caracol', '((.55+1.25cos(t))cos(t)-.55, (.55+1.25cos(t))sin(t))'], tres: ['Tres lóbulos', '((1.1+.55cos(1.5t))*cos(t)*1, (1.1+.55cos(1.5t))*sin(t))', 4 * PI] };
 definir('rotacion', fig => {
@@ -178,12 +210,14 @@ definir('rotacion', fig => {
   const L = fig.lectura('\\theta/2\\pi', { color: 'azul' }), I = fig.lectura('I=\\tfrac1{2\\pi}\\int_0^l k\\,ds', { formato: x => numero(Math.round(x * 1000) / 1000, 0) }); fig.opciones('cual', { lista: Object.entries(CERRADAS).map(([k, o]) => [k, o[0]]) }); fig.deslizador('t', { texto: 'recorrer', max: 1, valor: .3, color: 'azul', formato: x => Math.round(100 * x) + ' %', anim: { dur: 12 } }); let u, A;
   fig.al(({ cual, t }) => { const c = C[cual], N = 1200, Tm = c.dominio[1]; if (u !== cual) { u = cual; g.puntos(c.puntos(800)); const { v } = c.lote(lin(0, Tm, N + 1), true); A = [Math.atan2(v[1], v[0])]; for (let i = 0; i < N; i++) { const x = v[3 * i], y = v[3 * i + 1], X = v[3 * i + 3], Y = v[3 * i + 4]; A.push(A[i] + Math.atan2(x * Y - y * X, x * X + y * Y)); } I.poner(c.indiceRotacion()); }
     const [z, d] = c.jet(t * Tm, 1), e = unit(d); p.poner(z); T.poner(z, por(.75, e)); T2.poner([0, 0], e); q.poner(e); const n = Math.round(t * N), r = []; for (let i = 0; i <= n; i += 3) { const w = 1.07 + .19 * (A[i] - A[0]) / TAU; r.push([w * Math.cos(A[i]), w * Math.sin(A[i])]); } h.puntos(r); L.poner((A[n] - A[0]) / TAU); });
+  fig.propiedad('el índice es un entero', () => { const x = C[fig.v.cual].indiceRotacion(); return x - Math.round(x); }, 1e-3).propiedad('al terminar, la tangente ha dado I vueltas', () => (A.at(-1) - A[0]) / TAU - C[fig.v.cual].indiceRotacion(), 1e-3).propiedad('una curva cerrada simple tiene índice ±1', () => Math.abs(C.simple.indiceRotacion()) - 1, 1e-3).propiedad('la indicatriz está en la circunferencia unidad', () => norma(q.p) - 1);
 });
 definir('vertices', fig => {
   const C = { e: ['Elipse', new Curva('((1+.75m)cos(t), sin(t))', { dominio: [0, TAU], params: { m: .7 }, cerrada: true })], h: ['Huevo', new Curva('(1.35cos(t)+.28m*cos(2t), sin(t)+.1m*sin(2t))', { dominio: [0, TAU], params: { m: .7 }, cerrada: true })], s: ['Tres puntas', new Curva('(1.25cos(t)+.13m*cos(2t), 1.25sin(t)-.13m*sin(2t))', { dominio: [0, TAU], params: { m: .7 }, cerrada: true })] };
   const P = fig.plano({ x: [-2.3, 2.3], y: [-1.9, 1.9], razon: '5 / 4' }), G = fig.plano({ x: [0, 1], y: [0, 1], grafica: true, nombres: ['s', 'k'], razon: '5 / 4' }), ev = P.linea({ color: 'ocre', ancho: 1.7 }), g = P.linea({ ancho: 2.8 }), vs = P.punto({ color: 'rojo', tam: 10 }), p = P.punto({ tam: 8 }), k = G.linea({ ancho: 2.2 }), ks = G.punto({ color: 'rojo', tam: 9 }), q = G.punto({ tam: 8 });
   const N = fig.lectura('\\text{vértices}', { color: 'rojo', d: 0 }); fig.opciones('cual', { lista: Object.entries(C).map(([a, o]) => [a, o[0]]) }); fig.deslizador('m', { texto: 'deformar', min: .05, max: 1, valor: .7 }); fig.deslizador('t', { texto: 'recorrer', max: TAU, valor: .6, formato: () => '', anim: { dur: 11 } }); fig.casilla('e', { texto: 'evoluta', valor: true, color: 'ocre' });
   fig.al(v => { const c = C[v.cual][1].poner({ m: v.m }), L = c.longitud(), kk = [], e = []; for (let i = 0; i <= 480; i++) { const t = TAU * i / 480, z = c.curvaturaPlana(t); kk.push([c.arco(Math.min(t, TAU)), z.k]); e.push(c.evoluta(t)); } const M = Math.max(...kk.map(x => x[1])), m = Math.min(...kk.map(x => x[1])); G.ventana([0, L], [Math.min(0, m * 1.2), M * 1.12]); g.puntos(c.puntos(500)); ev.puntos(e); ev.ver(v.e); k.puntos(kk); const z = ceros(t => c.curvaturaPlana(t).dk, .0123, TAU + .0123, 720).map(t => t % TAU); vs.poner(z.map(t => c.en(t))); ks.poner(z.map(t => [c.arco(t), c.curvaturaPlana(t).k])); N.poner(String(z.length)); p.poner(c.en(v.t)); q.poner([c.arco(v.t), c.curvaturaPlana(v.t).k]); });
+  fig.propiedad('en los vértices k′ = 0', () => { const c = C[fig.v.cual][1]; return Math.max(...ceros(t => c.curvaturaPlana(t).dk, .0123, TAU + .0123, 720).map(t => Math.abs(c.curvaturaPlana(t).dk))); }, 1e-7).propiedad('hay al menos cuatro, y en número par', () => Math.max(0, 4 - vs.p.length) + vs.p.length % 2).propiedad('entre dos vértices seguidos k va de un extremo a otro', () => { const z = ks.p.slice().sort((a, b) => a[0] - b[0]).map(x => x[1]); return z.filter((x, i) => { const a = z.at(i - 1), b = z[(i + 1) % z.length]; return (x - a) * (x - b) <= 0; }).length; });
 });
 definir('crofton', fig => {
   const c = new Curva('(1.35cos(t)+.2cos(2t), .75sin(2t)+.4sin(t)+.15cos(3t))', { dominio: [.25, 5.5] }), l = c.longitud(), R = 1.9, P = fig.plano({ x: [-2.9, 2.9], y: [-2, 2], razon: '16 / 11' }), ci = P.circulo({ color: 'linea', ancho: 1.2, raya: [5, 4] }).poner([0, 0], R), rec = P.linea({ color: 'azul', ancho: 1, alfa: .5 }), g = P.linea({ ancho: 3 }), x = P.punto({ color: 'rojo', tam: 6, aro: false }), M = 900, W = c.puntos(M); g.puntos(W); void ci;
@@ -195,4 +229,5 @@ definir('crofton', fig => {
   fig.al(({ m, d }) => { sep.ver(m === 'r'); btns.forEach(b => b.hidden = m === 'r'); if (u !== m) { u = m; N = S = 0; ult = []; pts = []; }
     if (m === 'r') { N = S = 0; ult = []; pts = []; for (let j = 0; j < 4; j++) for (let p = -Math.floor(R / d) * d; p <= R; p += d) { const z = cortes(j * PI / 4, p); N++; S += z.length; ult.push(recta(j * PI / 4, p)); pts.push(z); } }
     rec.puntos(ult.flat()); x.poner(pts.flat()); const e = m === 'r' ? S * d * PI / 8 : N ? PI * R * S / N : null; Ln.poner(String(N)); Lc.poner(String(S)); Le.poner(e); Ll.poner(l); Lp.poner(e ? Math.abs(e - l) / l : null); });
+  fig.propiedad('cada punto rojo está en su recta', () => Math.max(0, ...pts.flatMap((z, i) => { const [a, b] = ult[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return z.map(x => Math.abs((b[0] - a[0]) * (x[1] - a[1]) - (b[1] - a[1]) * (x[0] - a[0])) / l); })), 1e-9).propiedad('una rejilla fina da la longitud', () => fig.v.m === 'r' && fig.v.d < .1 ? Lp.valor : 0, .04);
 });

@@ -50,6 +50,9 @@ definir('lab-curva', (fig, op) => {
     const o = z.N ? osculatriz(z) : null; ci.ver(v.ci && !!o); if (v.ci && o) { const L = []; for (let i = 0; i <= 180; i++) { const x = TAU * i / 180; L.push(mas(mas(o.centro, o.radio * Math.cos(x), o.e1), o.radio * Math.sin(x), o.e2)); } ci.puntos(L); } os.ver(v.os && !!z.N); if (v.os && z.N) os.paralelogramo(z.p, por(.55 * r, z.T), por(.55 * r, z.N));
     nota.poner(sing !== null ? tr`La velocidad se anula cerca de <i>t</i> = ${numero(sing, 2)}: ahí la curva tiene un punto singular y no hay curvatura ni triedro.` : z.k !== null && !z.N ? 'Aquí <i>k</i> = 0: no hay normal ni binormal.' : c.plana ? 'Curva plana: <i>k</i> lleva signo.' : '');
   });
+  const num = x => parseFloat(String(x).replace(/−/g, '-').replace(/[\s\u202f\u00a0]/g, '').replace(',', '.'));
+  fig.propiedad('k y τ son los que dan las diferencias finitas', () => { const z = c.frenet(fig.v.t); if (!z.N || z.rapidez < .05) return 0; const h = 2e-3, x = [-2, -1, 0, 1, 2].map(i => c.en(fig.v.t + i * h)), d1 = por(1 / (12 * h), [0, 1, 2].map(j => x[0][j] - 8 * x[1][j] + 8 * x[3][j] - x[4][j])), d2 = por(1 / (12 * h * h), [0, 1, 2].map(j => -x[0][j] + 16 * x[1][j] - 30 * x[2][j] + 16 * x[3][j] - x[4][j])), d3 = por(1 / (2 * h ** 3), [0, 1, 2].map(j => -x[0][j] + 2 * x[1][j] - 2 * x[3][j] + x[4][j])), w = cruz(d1, d2), k = norma(w) / norma(d1) ** 3; return Math.abs(k - z.k) / (1 + z.k) + (c.plana ? Math.abs(Math.abs(num(Lk.valor)) - z.k) / (1 + z.k) : Math.abs(-punto(w, d3) / punto(w, w) - z.tau) * Math.min(1, z.k) / (1 + Math.abs(z.tau))); }, 5e-3)
+    .propiedad('el triedro es ortonormal y positivo', () => { const z = c.frenet(fig.v.t); return z.N ? Math.abs(punto(cruz(z.T, z.N), z.B) - 1) + Math.abs(punto(z.T, z.N)) : 0; });
 });
 
 // ---------- superficies ----------
@@ -86,6 +89,9 @@ definir('lab-superficie', (fig, op) => {
     [z.E, z.F, z.G].forEach((x, i) => L[i].poner(x)); LK.poner(z.N ? numero(z.K) : '—'); LH.poner(z.N ? numero(z.H) : '—');
     nota.poner(!z.N ? 'Aquí <b>x</b><sub>u</sub> ∧ <b>x</b><sub>v</sub> = 0: la parametrización no es regular en este punto.' : v.col === 'k' ? 'Rojo: <i>K</i> &gt; 0, la superficie se dobla hacia un solo lado. Azul: <i>K</i> &lt; 0, tiene forma de silla.' : v.el ? 'La elipse reúne los vectores del dominio que en la superficie miden lo mismo (dibujada a escala).' : '');
   });
+  fig.propiedad('K es el cociente de áreas con signo de la aplicación de Gauss', () => { const [u, t] = lim(), z = S.en(u, t); if (!z.N || z.area < .02) return 0; const h = 1e-4, n = (a, b) => { const y = S.en(a, b).N, s = Math.sign(punto(y, z.N)); return por(s, y); }, d = (a, b) => por(1 / (2 * h), [0, 1, 2].map(j => a[j] - b[j])), nu = d(n(u + h, t), n(u - h, t)), nv = d(n(u, t + h), n(u, t - h)); return Math.abs(punto(cruz(nu, nv), z.N) / punto(cruz(z.xu, z.xv), z.N) - z.K) / (1 + Math.abs(z.K)); }, 1e-3)
+    .propiedad('H es menos la mitad de la traza de dN', () => { const [u, t] = lim(), z = S.en(u, t); if (!z.N || z.area < .02) return 0; const h = 1e-4, n = (a, b) => { const y = S.en(a, b).N, s = Math.sign(punto(y, z.N)); return por(s, y); }, d = (a, b) => por(1 / (2 * h), [0, 1, 2].map(j => a[j] - b[j])), nu = d(n(u + h, t), n(u - h, t)), nv = d(n(u, t + h), n(u, t - h)), w = cruz(z.xu, z.xv); return Math.abs(-(punto(cruz(nu, z.xv), w) + punto(cruz(z.xu, nv), w)) / (2 * punto(w, w)) - z.H) / (1 + Math.abs(z.H)); }, 1e-3)
+    .propiedad('E, F y G son los productos de las derivadas numéricas', () => { const [u, t] = lim(), h = 1e-5, d = (a, b) => por(1 / (2 * h), [0, 1, 2].map(j => a[j] - b[j])), a = d(S.punto(u + h, t), S.punto(u - h, t)), b = d(S.punto(u, t + h), S.punto(u, t - h)); return Math.max(...[punto(a, a), punto(a, b), punto(b, b)].map((x, i) => Math.abs(x - L[i].valor) / (1 + Math.abs(x)))); }, 1e-5);
 });
 
 // ---------- superficies de nivel ----------
@@ -103,5 +109,7 @@ definir('lab-nivel', (fig, op) => {
     let m = Infinity, X = 0; for (let i = 0; i < M.n; i++) { m = Math.min(m, M.rapidez[i]); X = Math.max(X, M.rapidez[i]); } const cerca = []; if (M.n && m < .06 * X) for (let i = 0; i < M.n; i++) if (M.rapidez[i] < .06 * X) cerca.push([M.pos[3 * i], M.pos[3 * i + 1], M.pos[3 * i + 2]]); pc.poner(cerca.length ? cerca.slice(0, 1)[0] : null); pc.ver(!!cerca.length);
     Lm.poner(M.n ? numero(m) : '—'); Lt.poner(M.idx.length / 3); nota.poner(!M.n ? 'Con este valor no hay puntos dentro de la caja.' : cerca.length ? 'El gradiente casi se anula en algún punto (en rojo): puede que <i>c</i> no sea un valor regular, y ahí el conjunto puede dejar de ser una superficie.' : 'El gradiente no se anula en los puntos calculados. Si no se anula en ninguno, <i>c</i> es un valor regular y el conjunto es una superficie regular.');
   });
+  fig.propiedad('los vértices están en el nivel c', () => { const q = s.m.pos; let e = 0; for (let i = 0; i < q.length; i += 33) { const { F, g } = I.en([q[i], q[i + 1], q[i + 2]]), n = norma(g); if (n > .3) e = Math.max(e, Math.abs(F - fig.v.c) / n / fig.v.l); } return e; }, 2e-3)
+    .propiedad('la normal tiene la dirección del gradiente', () => { const q = s.m.pos, w = s.m.nor; let e = 0; for (let i = 0; i < q.length; i += 33) { const { g } = I.en([q[i], q[i + 1], q[i + 2]]), n = norma(g); if (n > .3) e = Math.max(e, norma(cruz(por(1 / n, g), [w[i], w[i + 1], w[i + 2]]))); } return e; }, 1e-4);
 });
 export { texHTML, pi };

@@ -201,6 +201,7 @@ a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .det-cab b{color:var(--azul)}
 .det-ayuda{margin:.5em 0 0!important;font-size:.88em;color:var(--tinta-2)}
 .det-nota{font-size:15px;color:var(--tinta-2);margin-right:4px}
+.cierre-antes>.b{margin-top:.8em}
 .det-res{margin-top:.8em;padding-top:.8em;border-top:1px solid color-mix(in srgb,var(--azul) 35%,transparent)}
 textarea{display:block;width:100%;margin:.75em 0 0;padding:.65em .8em;border:1px solid var(--hilo-2);border-radius:8px;background:var(--papel);font:400 max(16px,.95em)/1.5 var(--letra);color:var(--azul);resize:none;overflow:hidden}
 textarea::placeholder{color:var(--tinta-3);opacity:1}

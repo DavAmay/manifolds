@@ -43,7 +43,7 @@ export class Figura {
   formula(tex) { if (this._f !== tex) { this._f = tex; this.dFormula.innerHTML = tex ? texHTML(tex, true) : ''; } return this; }
   lectura(tex, { d = 3, color, formato } = {}) {
     const e = document.createElement('div'); e.className = 'lectura'; e.innerHTML = '<span></span><output></output>'; const palabra = /^\\text\{([^}]*)\}$/.exec(tex); if (palabra) e.firstChild.textContent = T(palabra[1]); else e.firstChild.innerHTML = texHTML(tex); if (color) e.style.color = `var(--fig-${color})`; this.dLect.append(e); const o = e.lastChild; let u;
-    return { e, poner(v) { const s = typeof v === 'string' ? T(v) : formato ? formato(v) : numero(v, d); if (s !== u) { u = s; o.textContent = s; } }, tex(t) { e.firstChild.innerHTML = texHTML(t); }, ver(b) { e.style.display = b ? '' : 'none'; } };
+    return { e, poner(v) { this.valor = v; const s = typeof v === 'string' ? T(v) : formato ? formato(v) : numero(v, d); if (s !== u) { u = s; o.textContent = s; } }, tex(t) { e.firstChild.innerHTML = texHTML(t); }, ver(b) { e.style.display = b ? '' : 'none'; } };
   }
   nota(html = '') { const e = document.createElement('p'); e.className = 'fig-nota'; e.innerHTML = html = juntas(html && T(html)); this.dCtrl.append(e); let u = html; return { e, poner(h) { if (h) h = juntas(T(h)); if (h !== u) { u = h; e.innerHTML = h; } } }; }
 

@@ -20,6 +20,7 @@ definir('ap-jets', fig => {
   const P = fig.plano({ x: [-14, 0], y: [-17.5, 2], grafica: true, nombres: ['h', ''], razon: '16 / 9', formatoX: pot, formatoY: pot, pasoY: 4, pasoX: 2 }), g = P.linea({ ancho: 1.9 }), j = P.linea({ color: 'azul', ancho: 2.4 }), q = P.punto({ tam: 9 });
   const Lh = fig.lectura('\\text{diferencias}', { formato: cientifico }), Lj = fig.lectura('\\text{jet}', { color: 'azul', formato: cientifico }); fig.opciones('m', { lista: [[1, "f'(x)", true], [2, "f''(x)", true], [3, "f'''(x)", true]], valor: 1, etiqueta: 'Derivada' }); fig.deslizador('h', { min: -14, max: 0, valor: -5, formato: v => numero(10 ** v, 14).replace(/0+$/, '').replace(/[.,]$/, '') || '0' });
   fig.al(v => { const m = v.m - 1, err = e => Math.abs(dif[m](10 ** e) - ex[v.m]) / Math.abs(ex[v.m]), W = []; for (let i = 0; i <= 420; i++) { const e = -14 + 14 * i / 420; W.push([e, Math.min(3, L10(err(e)))]); } g.puntos(W); j.segmento([-14, L10(je[m])], [0, L10(je[m])]); q.poner([v.h, Math.min(2, L10(err(v.h)))]); Lh.poner(err(v.h)); Lj.poner(je[m]); });
+  fig.propiedad('los jets dan las derivadas hasta el redondeo', () => Math.max(...je), 1e-13).propiedad('ningún paso h da un error menor que el de los jets', () => Math.max(0, ...[2, 3].map(m => { let e = 9; for (let i = 0; i <= 280; i++) { const h = 10 ** (-14 + i / 20); e = Math.min(e, Math.abs(dif[m - 1](h) - ex[m]) / Math.abs(ex[m])); } return Math.max(...je) - e; })), 1e-13);
 });
 
 definir('ap-magnus', fig => {
@@ -30,6 +31,7 @@ definir('ap-magnus', fig => {
   li('ocre', 'r'); li('ocre', 'dr', [3, 4]); li('azul', 'm'); li('azul', 'dm', [3, 4]); pu('ocre', 'r'); pu('azul', 'm');
   const A = fig.lectura('\\text{Magnus}', { color: 'azul', formato: cientifico }), B = fig.lectura('\\text{Runge–Kutta}', { color: 'ocre', formato: cientifico }), a2 = fig.lectura('\\text{ortonormalidad}', { color: 'azul', formato: cientifico }), b2 = fig.lectura('\\text{ortonormalidad}', { color: 'ocre', formato: cientifico }); const q = P.linea({ color: 'linea', ancho: 1.2 });
   fig.opciones('n', { lista: N.map((n, i) => [i, String(n)]), valor: 3, etiqueta: 'Pasos' }); fig.al(v => { const d = D[v.n]; q.segmento([+v.n, -17], [+v.n, 1.5]); A.poner(d.m); B.poner(d.r); a2.poner(d.dm); b2.poner(d.dr); });
+  fig.propiedad('Magnus conserva la ortonormalidad', () => Math.max(...D.map(d => d.dm)), 1e-13).propiedad('los dos métodos son de orden 4', () => Math.max(...['m', 'r'].map(q => Math.abs(Math.log2(D[3][q] / D[4][q]) - 4))), .35).propiedad('Runge–Kutta pierde la ortonormalidad cuando los pasos son grandes', () => D[0].dr > 1e-4 ? 0 : 1);
 });
 
 definir('ap-malla', fig => {
@@ -39,4 +41,5 @@ definir('ap-malla', fig => {
     const tri = (a, b, c) => { const w = cruz(resta(b, a), resta(c, a)), l = norma(w); A += l / 2; const q = pos.length / 3; for (const p of [a, b, c]) { pos.push(...p); nor.push(-w[0] / l, -w[1] / l, -w[2] / l); } idx.push(q, q + 1, q + 2); d = Math.max(d, h(a.map((x, i) => (x + b[i] + c[i]) / 3)), h(a.map((x, i) => (x + b[i]) / 2)), h(b.map((x, i) => (x + c[i]) / 2)), h(c.map((x, i) => (x + a[i]) / 2))); };
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), e = at(i, j + 1); tri(a, b, c); tri(a, c, e); W.push(b, a, e, null, a, c, null); }
     s.malla({ pos: new Float32Array(pos), nor: new Float32Array(nor), uv: new Float32Array(2 * pos.length / 3), idx: new Uint32Array(idx) }); ar.ver(v.ar); ar.puntos(W); La.poner(A); Le.poner(ex); Ld.poner(d); });
+  fig.propiedad('los vértices están en el toro', () => { const q = s.m.pos; let e = 0; for (let i = 0; i < q.length; i += 3) e = Math.max(e, Math.abs(Math.hypot(Math.hypot(q[i], q[i + 1]) - 2, q[i + 2]) - 1)); return e; }, 1e-6).propiedad('el área se acerca a la del toro con un error del orden de 1/n²', () => Math.max(0, Math.abs(La.valor / Le.valor - 1) * fig.v.n ** 2 - 6)).propiedad('la distancia es del orden de 1/n²', () => Math.max(0, Ld.valor * fig.v.n ** 2 - 14));
 });

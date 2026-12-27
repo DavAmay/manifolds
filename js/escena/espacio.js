@@ -71,7 +71,7 @@ export class Espacio extends Vista {
   /** Curva en el espacio: puntos como Float64Array (x,y,z,...) o lista de [x,y,z]; null corta. */
   linea(op = {}) {
     const vista = this, buf = new BufferLinea(), est = { color: 'tinta', ancho: 2.2, alfa: 1, oculta: .28, halo: false, raya: null, capa: 1, ...op };
-    const o = this.agregar({ tipo: 'linea', buf, op: est, puntos(p, col) { buf.poner(plano3(p), col); vista.sucia = true; return o; }, segmento: (a, b) => o.puntos([a, b]), poner(p) { Object.assign(est, p); vista.sucia = true; return o; } });
+    const o = this.agregar({ tipo: 'linea', buf, op: est, p: null, puntos(p, col) { o.p = p; buf.poner(plano3(p), col); vista.sucia = true; return o; }, segmento: (a, b) => o.puntos([a, b]), poner(p) { Object.assign(est, p); vista.sucia = true; return o; } });
     Object.defineProperty(o, 'estilo', { get: () => ({ ...est, color: colorGL(est.color) }) }); return o;
   }
   /** Vector v aplicado en p. */

@@ -12,10 +12,12 @@ definir('deformacion', fig => {
   const lE = fig.lectura('E'), lF = fig.lectura('F'), lG = fig.lectura('G'), lH = fig.lectura('H');
   fig.deslizador('t', { tex: '\\theta', max: Math.PI / 2, valor: .5, color: 'azul', formato: pi(), anim: { dur: 7, modo: 'vaiven' } });
   fig.al(v => { S.poner({ t: v.t }); s.desde(S, 96, 40); const p = S.en(.7, .6); lE.poner(p.E); lF.poner(p.F); lG.poner(p.G); lH.poner(p.H); });
+  fig.propiedad('E, F y G no dependen de θ', () => { let e = 0; for (const [u, w] of [[.7, .6], [-2, -1.1], [1.4, 0]]) { const z = S.en(u, w), c = Math.cosh(w) ** 2; e = Math.max(e, Math.abs(z.E - c), Math.abs(z.F), Math.abs(z.G - c)); } return e; }).propiedad('H = 0 y K no cambia', () => { let e = 0; for (const [u, w] of [[.7, .6], [-2, -1.1], [1.4, 0]]) { const z = S.en(u, w); e = Math.max(e, Math.abs(z.H), Math.abs(z.K + Math.cosh(w) ** -4)); } return e; });
 });
 definir('portada', fig => {
   const S = helicatenoide(), E = fig.espacio({ radio: 3.7, az: -.7, el: .3, razon: 'auto', fondo: 'bermellon' }), s = E.superficie({ lineas: [Math.PI / 12, .225] });
   let t0 = null, f = 1.1; const paso = t => { if (!quieto()) { if (t0 !== null) { const d = Math.min(.05, (t - t0) / 1000); f += d * .22; E.cam.az += d * .1; } t0 = t; fig.v.t = Math.PI / 4 * (1 - Math.cos(f)); fig.cambio = true; } };
   fig.v.t = Math.PI / 4 * (1 - Math.cos(f)); const base = fig.cuadro.bind(fig); fig.cuadro = t => { paso(t); base(t); if (fig.visible && !quieto() && !document.hidden) fig.pedir(); };
   fig.al(v => { S.poner({ t: v.t }); s.desde(S, 96, 40); });
+  fig.propiedad('E, F y G no dependen de θ, y H = 0', () => { const z = S.en(.7, .6), c = Math.cosh(.6) ** 2; return Math.abs(z.E - c) + Math.abs(z.F) + Math.abs(z.G - c) + Math.abs(z.H); });
 });
