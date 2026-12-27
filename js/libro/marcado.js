@@ -32,10 +32,10 @@ export function analizar(texto) {
       if (dentro && (m = /^--- (\S+)\s*$/.exec(s))) { partes.push({ nombre: m[1], pasos: [[]] }); continue; }
       if (dentro && s.trim() === '+++') { partes.at(-1).pasos.push([]); continue; }
       if (tipo === 'guiado' && (m = CAMPO.exec(s))) { pon({ t: 'campo', k: m[1], v: m[2] }); continue; }
-      if (m = ABRE.exec(s)) { const [, tipo, resto] = m, n0 = i + 1, b = { t: 'bloque', tipo, titulo: '', linea: n0 }; for (const q of resto.split(/(?:^|\s)\|\s/).map(x => x.trim()).filter(Boolean)) if (q[0] === '#') b.id = q.slice(1); else if (/^(dC|Lee|Lang) (pp?\. |§)/.test(q)) b.ref = q; else b.titulo = q; i++; b.partes = hijos(true, tipo); if (i >= L.length) { i = n0 - 1; falla(`el bloque «${tipo}» no se cierra`); } pon(b); continue; }
+      if (m = ABRE.exec(s)) { const [, tipo, resto] = m, n0 = i + 1, b = { t: 'bloque', tipo, titulo: '', linea: n0 }; for (const q of resto.split(/(?:^|\s)\|\s/).map(x => x.trim()).filter(Boolean)) if (q[0] === '#') b.id = q.slice(1); else if (/^(dC|Lee|Lang) (pp?\. |§)/.test(q)) b.ref = q; else if (b.titulo) falla(`dos títulos: «${b.titulo}» y «${q}»`); else b.titulo = q; i++; b.partes = hijos(true, tipo); if (i >= L.length) { i = n0 - 1; falla(`el bloque «${tipo}» no se cierra`); } pon(b); continue; }
       if (s.startsWith('$$')) { let f = s.slice(2); while (!f.trimEnd().endsWith('$$')) { if (++i >= L.length) falla('fórmula sin cerrar'); f += '\n' + L[i]; } pon({ t: 'formula', tex: f.trimEnd().slice(0, -2).trim() }); continue; }
       if (m = /^(##+) (.+?)(?: \| #(\S+))?$/.exec(s)) { pon({ t: 'titulo', n: m[1].length, texto: m[2], id: m[3] }); continue; }
-      if (m = /^(- |\d+\. )/.exec(s)) { const num = m[0] !== '- ', it = []; for (; i < L.length; i++) { const q = /^(- |\d+\. )(.*)$/.exec(L[i]); if (q && (q[1] !== '- ') === num) it.push(q[2]); else if (/^\s{2,}\S/.test(L[i])) it[it.length - 1] += '\n' + L[i].trim(); else break; } i--; pon({ t: 'lista', num, items: it }); continue; }
+      if (m = /^(- |\d+\. )/.exec(s)) { const num = m[0] !== '- ' && parseInt(m[0]), it = []; for (; i < L.length; i++) { const q = /^(- |\d+\. )(.*)$/.exec(L[i]); if (q && (q[1] !== '- ') === (num !== false)) it.push(q[2]); else if (/^\s{2,}\S/.test(L[i])) it[it.length - 1] += '\n' + L[i].trim(); else break; } i--; pon({ t: 'lista', num, items: it }); continue; }
       if (s[0] === '|') { const f = []; for (; i < L.length && L[i][0] === '|'; i++) if (!/^\|[\s|:-]+\|$/.test(L[i])) f.push(L[i].trim().slice(1, -1).split(' | ').map(x => x.trim())); i--; pon({ t: 'tabla', filas: f }); continue; }
       const p = [s]; while (i + 1 < L.length && L[i + 1].trim() && !ESPECIAL.test(L[i + 1]) && !(tipo === 'guiado' && CAMPO.test(L[i + 1]))) p.push(L[++i]); pon({ t: 'parrafo', texto: p.join('\n') });
     }
@@ -87,7 +87,7 @@ export function aHTML(bloques, ctx = {}) {
       case 'parrafo': return `<p>${li(b.texto)}</p>`;
       case 'formula': ctx.formulas?.push(b.tex); return texHTML(b.tex, true);
       case 'titulo': return `<h${b.n}${b.id ? ` id="${gid(b.id)}"` : ''}>${li(b.texto)}</h${b.n}>`;
-      case 'lista': { const e = b.num ? 'ol' : 'ul'; return `<${e}>${b.items.map(x => `<li>${li(x)}</li>`).join('')}</${e}>`; }
+      case 'lista': { const e = b.num === false ? 'ul' : 'ol'; return `<${e}${b.num > 1 ? ` start="${b.num}"` : ''}>${b.items.map(x => `<li>${li(x)}</li>`).join('')}</${e}>`; }
       case 'tabla': return `<div class="tabla"><table><thead><tr>${b.filas[0].map(c => `<th>${li(c)}</th>`).join('')}</tr></thead><tbody>${b.filas.slice(1).map(f => `<tr>${f.map(c => `<td>${li(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
     const p = partes(b), id = gid(b.id), margen = b.ref ? `<span class="margen">${REF(b.ref)}</span>` : '';

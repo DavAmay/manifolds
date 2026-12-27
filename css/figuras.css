@@ -16,7 +16,7 @@
 .asa.activa{cursor:grabbing}
 .sin-gl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--tinta-2);padding:20px;margin:0}
 .fig-acciones{position:absolute;right:0;top:4px;display:flex;gap:2px;z-index:3}
-.fig-icono{width:44px;height:44px;display:grid;place-content:center;border:0;background:transparent;border-radius:8px;color:var(--tinta-3);padding:0}
+.fig-icono{width:44px;height:44px;display:grid;place-content:center;border:0;background:radial-gradient(closest-side,color-mix(in srgb,var(--fig-fondo) 85%,transparent) 60%,transparent);border-radius:8px;color:var(--tinta-3);padding:0}
 .fig-icono:hover{color:var(--tinta);background:var(--papel-2)}
 .fig-icono svg{width:22px;height:22px}
 .fig-panel{padding:6px 2px 0;max-width:760px;margin:0 auto}
