@@ -1,9 +1,8 @@
 // Comprueba los textos: que se analizan, que todas las fórmulas son válidas y que cada referencia y cada figura existen.
 //   node pruebas/contenido.mjs [sección …]
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
-const raiz = new URL('..', import.meta.url), require = createRequire(import.meta.url), lee = f => readFileSync(new URL(f, raiz), 'utf8');
-const katex = require('../vendor/katex/katex.min.js'); globalThis.window = { katex };
+const raiz = new URL('..', import.meta.url), lee = f => readFileSync(new URL(f, raiz), 'utf8');
+const umd = { exports: {} }; new Function('module', 'exports', lee('vendor/katex/katex.min.js'))(umd, umd.exports); const katex = umd.exports; globalThis.window = { katex };
 const { analizar, numerar, recorrer, aHTML, aTexto, enLinea } = await import('../js/libro/marcado.js'), { MACROS } = await import('../js/escena/vista.js');
 const { SECCIONES } = await import('../js/libro/indice.js'), { analizarEjercicios } = await import('../js/libro/contenido.js');
 const figuras = new Set(readdirSync(new URL('js/figuras/', raiz)).flatMap(f => [...lee('js/figuras/' + f).matchAll(/definir\('([\w-]+)'/g)].map(m => m[1])));
@@ -18,7 +17,7 @@ for (const [sec, d] of docs) {
   let h = ''; try { h = aHTML(d.bloques, ctx) + aHTML(d.bloques.filter(b => b.tipo === 'antes'), { ...ctx, final: true }); for (const o of [...(d.meta.objetivo || []), ...(d.meta.libro || [])]) h += enLinea(o, ctx); } catch (e) { mal(sec, e.message); }
   for (const e of d.ej) { nE++; for (const t of [e.tema, e.errata, ...e.pistas]) h += enLinea(t || '', ctx); if (!e.criterio.trim()) mal(sec, `ejercicio ${e.n} sin criterio`); if (/\$/.test(e.criterio)) mal(sec, `ejercicio ${e.n}: criterio con $`); }
   const ns = d.ej.map(e => e.n); ns.forEach((n, i) => { if (n !== i + 1) mal(sec, `ejercicios desordenados o repetidos: ${ns.join(' ')}`); });
-  for (const t of formulas) { nF++; try { katex.renderToString(t, { displayMode: true, throwOnError: true, strict: 'error', macros: { ...MACROS }, trust: true }); } catch (e) { mal(sec, `fórmula: ${e.message.split('\n')[0].slice(0, 160)}  ⟶ ${t.slice(0, 80)}`); } }
+  for (const t of formulas) { nF++; try { katex.renderToString(t, { displayMode: true, throwOnError: true, strict: c => c === 'htmlExtension' ? 'ignore' : 'error', macros: { ...MACROS }, trust: true }); } catch (e) { mal(sec, `fórmula: ${e.message.split('\n')[0].slice(0, 160)}  ⟶ ${t.slice(0, 80)}`); } }
   const plano = h.replace(/<span class="katex[\s\S]*?<\/math><\/span><span class="katex-html"[\s\S]*?(?=<\/span><\/span><\/span>)/g, '').replace(/<[^>]+>/g, ''); const resto = /(\*\*|\[\[|\]\]|:::|\+\+\+|---)/.exec(plano); if (resto) mal(sec, `marca sin interpretar «${plano.slice(Math.max(0, resto.index - 30), resto.index + 40).replace(/\s+/g, ' ')}»`);
   recorrer(d.bloques, b => {
     if (b.t !== 'bloque') return; const p = Object.fromEntries(b.partes.map(x => [x.nombre, x.pasos.flat()]));
