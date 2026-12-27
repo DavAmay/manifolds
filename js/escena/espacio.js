@@ -34,15 +34,16 @@ export class Espacio extends Vista {
   rayo(x, y) { const M = this.M || this.matriz(), a = (2 * x / this.w - 1) / M.kx, b = (1 - 2 * y / this.h) / M.ky; return { o: M.ojo, d: unit([0, 1, 2].map(i => M.F[i] + a * M.r[i] + b * M.u[i])) }; }
 
   gestos() {
-    const c = this.lienzo, P = new Map(); let d0 = 0, z0 = 1, mov = 0; c.style.touchAction = 'pan-y';
-    c.addEventListener('pointerdown', e => { if (e.button > 0) return; P.set(e.pointerId, [e.clientX, e.clientY]); c.setPointerCapture(e.pointerId); mov = 0; if (P.size === 2) { const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = this.cam.zoom; } });
+    const c = this.lienzo, P = new Map(); let d0 = 0, z0 = 1, mov = 0, ini = [0, 0]; c.style.touchAction = 'pan-y';
+    c.addEventListener('touchstart', e => { if (e.cancelable && [...e.changedTouches].some(t => t.touchType === 'stylus')) e.preventDefault(); }, { passive: false }); // con el lápiz se gira siempre; con el dedo, la página se desplaza
+    c.addEventListener('pointerdown', e => { if (e.button > 0) return; P.set(e.pointerId, [e.clientX, e.clientY]); c.setPointerCapture(e.pointerId); mov = 0; ini = [e.clientX, e.clientY]; if (P.size === 2) { const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = this.cam.zoom; } });
     c.addEventListener('pointermove', e => {
-      const q = P.get(e.pointerId); if (!q) return; const dx = e.clientX - q[0], dy = e.clientY - q[1]; mov += Math.abs(dx) + Math.abs(dy); P.set(e.pointerId, [e.clientX, e.clientY]);
+      const q = P.get(e.pointerId); if (!q) return; const dx = e.clientX - q[0], dy = e.clientY - q[1]; mov = Math.max(mov, P.size > 1 ? 99 : Math.hypot(e.clientX - ini[0], e.clientY - ini[1])); P.set(e.pointerId, [e.clientX, e.clientY]);
       if (P.size === 1) { const k = 3.2 / Math.min(this.w, 560); this.cam.az -= dx * k; this.cam.el = acotar(this.cam.el + dy * k, -Math.PI / 2 + .001, Math.PI / 2 - .001); }
       else if (P.size === 2 && d0) { const [a, b] = [...P.values()]; this.cam.zoom = acotar(z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / d0, .4, 6); }
       this.op.alGirar?.(this.cam); this.marcar();
     });
-    const fin = e => { P.delete(e.pointerId); d0 = 0; if (e.type === 'pointerup' && mov < 6 && e.pointerType !== 'mouse') this.activar(true); };
+    const fin = e => { P.delete(e.pointerId); d0 = 0; if (e.type === 'pointerup' && mov < 8 && e.pointerType !== 'mouse') this.activar(true); };
     c.addEventListener('pointerup', fin); c.addEventListener('pointercancel', fin);
     c.addEventListener('dblclick', () => this.reiniciar());
     c.addEventListener('wheel', e => { if (!e.ctrlKey && !this.nodo.closest('.ampliada')) return; e.preventDefault(); this.cam.zoom = acotar(this.cam.zoom * Math.exp(-e.deltaY * .004), .4, 6); this.marcar(); }, { passive: false });

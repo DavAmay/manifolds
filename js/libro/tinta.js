@@ -4,6 +4,7 @@
 import { almacen, ajustes, ajustar, alSuceder, nuevoId } from './plataforma.js';
 import { colorCSS, alCambiarPaleta } from '../escena/paleta.js';
 import { T as tr } from '../idioma/idioma.js';
+import { aviso } from './dom.js';
 
 export const ANCHO = 1000, ALTO = 1414;
 const COLORES = ['tinta', 'azul', 'rojo', 'verde'], CLARO = ['#15171a', '#1746a2', '#bf2f1b', '#1c7448'], GROSOR = [2.2, 3.4, 5.6];
@@ -58,9 +59,16 @@ function rayado(g, papel, color) {
 }
 
 // ---------- estado común a todas las hojas ----------
-const util = { h: 'l', c: 0, a: 1 }; let ultimoLapiz = -1e9, activo = null; const barras = new Set();
+const util = { h: 'l', c: 0, a: 1 }; let ultimoLapiz = -1e9, activo = null, guarda = 0; const barras = new Set(), grupos = new Set();
 const TIPO_LAPIZ = typeof Touch !== 'undefined' && 'touchType' in Touch.prototype; // Safari distingue lápiz y dedo en los eventos táctiles
 const elegir = c => { Object.assign(util, c); barras.forEach(b => b()); };
+// Con el lápiz en la mano, la palma no escribe ni desplaza la hoja. Mientras el lápiz toca, o pasa por encima en los iPad que lo
+// notan, y un momento después, las hojas no responden a los dedos; luego el dedo vuelve a servir para desplazarlas.
+const GUARDA = 700, PALMA = 1200, conLapiz = () => activo && !activo.dedo || performance.now() - ultimoLapiz < GUARDA;
+function lapizCerca() {
+  const antes = guarda; ultimoLapiz = performance.now(); if (!antes) guarda = setTimeout(function suelta() { const r = GUARDA - performance.now() + ultimoLapiz; if (r > 0 || activo) guarda = setTimeout(suelta, Math.max(r, 60)); else { guarda = 0; grupos.forEach(g => g.gesto()); } }, GUARDA);
+  if (!antes) grupos.forEach(g => g.gesto());
+}
 
 /** Lista de hojas con su barra de herramientas. op: {ids, alCambiar(ids), desplazable: nodo que se desplaza, vacio} */
 export class Hojas {
@@ -69,20 +77,24 @@ export class Hojas {
     nodo.innerHTML = `<div class="hojas-barra" role="toolbar" aria-label="${tr('Herramientas de escritura')}"></div><div class="hojas-lista"></div>`; this.barra = nodo.firstChild; this.lista = nodo.lastChild;
     this.io = new IntersectionObserver(es => es.forEach(e => this.hojas.get(e.target.dataset.id)?.ver(e.isIntersecting)), { rootMargin: '500px' }); this.montarBarra();
     this.quitar = [alCambiarPaleta(() => this.hojas.forEach(h => h.pintar())), alSuceder('doc', ({ col, id, remoto }) => { if (col === 'tinta' && remoto) this.hojas.get(id)?.remoto(); }), alSuceder('ajustes', () => this.toque())];
+    grupos.add(this); const tecla = e => { if (!(e.metaKey || e.ctrlKey) || e.altKey || e.key?.toLowerCase() !== 'z' || e.target.closest?.('input,textarea,dialog') || !nodo.getClientRects().length) return; e.preventDefault(); if (e.shiftKey) this.rehacer(); else this.deshacer(); }; document.addEventListener('keydown', tecla); this.quitar.push(() => { grupos.delete(this); document.removeEventListener('keydown', tecla); });
     this.salir = () => { if (document.visibilityState === 'hidden') this.guardarYa(); }; document.addEventListener('visibilitychange', this.salir); this.quitar.push(() => document.removeEventListener('visibilitychange', this.salir));
     if (!this.ids.length && !op.vacio) this.anadir(false); else this.dibujarLista();
   }
   montarBarra() {
     const b = (html, titulo, f, clase = '') => { const e = document.createElement('button'); e.type = 'button'; e.className = 'herr ' + clase; e.innerHTML = html; e.title = tr(titulo); e.setAttribute('aria-label', e.title); e.addEventListener('click', f); this.barra.append(e); return e; };
     const lapices = COLORES.map((c, i) => [b(ICO.lapiz(c), ['Lápiz negro', 'Lápiz azul', 'Lápiz rojo', 'Lápiz verde'][i], () => elegir({ h: 'l', c: i })), () => util.h === 'l' && util.c === i]);
-    const mar = b(ICO.marcador, 'Resaltador', () => elegir({ h: 'm' })), gom = b(ICO.goma, 'Borrador de trazos', () => elegir({ h: 'g' })); const gr = b('', 'Grosor', () => elegir({ a: (util.a + 1) % 3 }), 'grosor');
+    const mar = b(ICO.marcador, 'Resaltador', () => elegir({ h: 'm' })), gom = b(ICO.goma, 'Borrador de trazos', () => elegir({ h: util.h === 'g' ? 'l' : 'g' })); const gr = b('', 'Grosor', () => elegir({ a: (util.a + 1) % 3 }), 'grosor');
     b(ICO.deshacer, 'Deshacer', () => this.deshacer()); b(ICO.rehacer, 'Rehacer', () => this.rehacer());
     b(ICO.papel, 'Cambiar el papel', () => { const P = ['cuadros', 'renglones', 'puntos', 'blanco'], n = P[(P.indexOf(ajustes.papel) + 1) % 4]; ajustar({ papel: n }); this.hojas.forEach(h => { h.papel = n; h.sucia = true; h.pintar(); h.guardar(); }); });
     const lup = b(ICO.lupa, 'Acercar', () => { this.zoom = this.zoom === 1 ? 1.6 : 1; this.lista.style.setProperty('--zoom', this.zoom); this.refrescar(); }), ded = b(ICO.dedo, 'Escribir también con el dedo', () => ajustar({ dedo: !ajustes.dedo }));
     this.refrescar = () => { lapices.forEach(([e, f]) => e.setAttribute('aria-pressed', f())); mar.setAttribute('aria-pressed', util.h === 'm'); gom.setAttribute('aria-pressed', util.h === 'g'); gr.innerHTML = `<i style="height:${[2, 4, 7][util.a]}px"></i>`; ded.setAttribute('aria-pressed', !!ajustes.dedo); lup.setAttribute('aria-pressed', this.zoom > 1); };
     barras.add(this.refrescar); this.refrescar();
   }
-  toque() { this.refrescar(); this.hojas.forEach(h => h.toque()); }
+  toque() { this.refrescar(); this.gesto(); }
+  gesto() { this.hojas.forEach(h => h.toque()); }
+  /** Con dos dedos se desplaza la hoja aunque se escriba con el dedo. */
+  desplazar(dx, dy) { const o = this.op.desplazable, s = o && o.scrollHeight > o.clientHeight + 1 && getComputedStyle(o).overflowY !== 'visible' ? o : document.scrollingElement; s.scrollTop -= dy; this.lista.scrollLeft -= dx; }
   dibujarLista() {
     this.lista.textContent = ''; this.ids.forEach((id, i) => { let h = this.hojas.get(id); if (!h) { h = new Hoja(this, id); this.hojas.set(id, h); this.io.observe(h.nodo); } h.numero(i + 1, this.ids.length); this.lista.append(h.nodo); });
     const m = document.createElement('button'); m.type = 'button'; m.className = 'b hoja-mas'; m.innerHTML = `${ICO.mas}<span>${tr('Añadir hoja')}</span>`; m.addEventListener('click', () => this.anadir(true)); this.lista.append(m);
@@ -104,11 +116,12 @@ class Hoja {
     const q = n.querySelector('button'); q.addEventListener('click', () => { if (!this.trazos.length || q.dataset.seguro) this.g.quitarHoja(id); else { q.dataset.seguro = 1; q.textContent = tr('¿Seguro? Toca otra vez para borrarla'); setTimeout(() => { delete q.dataset.seguro; q.textContent = tr('Quitar hoja'); }, 4000); } });
     new ResizeObserver(() => this.medir()).observe(n); this.toque();
     n.addEventListener('pointerdown', e => this.baja(e)); n.addEventListener('pointermove', e => this.mueve(e)); n.addEventListener('pointerup', e => this.sube(e)); n.addEventListener('pointercancel', e => this.sube(e, true)); n.addEventListener('contextmenu', e => e.target !== q && e.preventDefault());
-    n.addEventListener('touchstart', e => { if (e.target === q) return; const t = e.changedTouches[0]; if (t?.touchType === 'stylus' || activo || performance.now() - ultimoLapiz < 450) e.preventDefault(); }, { passive: false });
+    // En Safari, anular el toque impide que el lápiz desplace la página y que «Garabato» retenga los trazos rápidos.
+    const anula = e => { if (e.target !== q && e.cancelable && (activo || conLapiz() || [...e.changedTouches].some(t => t.touchType === 'stylus'))) e.preventDefault(); }; for (const t of ['touchstart', 'touchmove']) n.addEventListener(t, anula, { passive: false });
     this.lista = almacen.abrir('tinta', id).then(d => { if (d && !this.trazos.length) { this.trazos = descodificar(d.t); this.papel = d.papel || this.papel; this.t0 = d._t; } this.pintar(); });
   }
   numero(i, n) { this.pie.textContent = tr`Hoja ${i} de ${n}`; this.c.setAttribute('aria-label', tr`Hoja manuscrita ${i} de ${n}`); }
-  toque() { this.nodo.style.touchAction = ajustes.dedo ? 'none' : TIPO_LAPIZ ? 'pan-x pan-y pinch-zoom' : 'none'; }
+  toque() { this.nodo.style.touchAction = ajustes.dedo || guarda || !TIPO_LAPIZ ? 'none' : 'pan-x pan-y pinch-zoom'; }
   remoto() { if (this.sucio || activo?.hoja === this) return; const d = almacen.leer('tinta', this.id); if (d && d._t !== this.t0) { this.trazos = descodificar(d.t); this.papel = d.papel || this.papel; this.t0 = d._t; this.hechos = []; this.rehechos = []; this.pintar(); } }
 
   ver(b) { this.visible = b; if (b) { this.medir(); } else if (activo?.hoja !== this) { this.c.width = this.c.height = this.v.width = this.v.height = 0; this.W = 0; } }
@@ -122,23 +135,30 @@ class Hoja {
 
   punto(e) { const r = this.rect; return [(e.clientX - r.left) / r.width * ANCHO, (e.clientY - r.top) / r.width * ANCHO, e.pointerType === 'pen' ? Math.min(1, Math.max(.02, e.pressure)) : .42]; }
   baja(e) {
-    if (e.target.tagName === 'BUTTON' || activo) return; if (e.pointerType === 'pen') { ultimoLapiz = performance.now(); if (ajustes.dedo) ajustar({ dedo: false }); }
-    if (e.pointerType === 'touch' && !ajustes.dedo) { if (!TIPO_LAPIZ) this.arrastre = { id: e.pointerId, y: e.clientY, x: e.clientX }; return; } if (e.pointerType === 'mouse' && e.button !== 0) return;
-    e.preventDefault(); this.nodo.setPointerCapture(e.pointerId); this.rect = this.c.getBoundingClientRect(); const p = this.punto(e), h = e.button === 5 || e.buttons & 32 ? 'g' : util.h; this.g.ultima = this.id;
-    activo = { hoja: this, id: e.pointerId, h, t: h === 'g' ? null : { h, c: util.c, a: util.a, p }, quitados: [], u: p }; if (h === 'g') this.borrar(p, p); else if (h === 'l') { this.x.setTransform(this.e, 0, 0, this.e, 0, 0); trazar(this.x, activo.t, colorCSS(COLORES[util.c])); }
+    if (e.target.tagName === 'BUTTON') return; const pluma = e.pointerType === 'pen', dedo = e.pointerType === 'touch';
+    if (pluma) { lapizCerca(); if (activo?.dedo) activo.hoja.anular(); if (ajustes.dedo) { this.g.hojas.forEach(h => h.sinPalma()); ajustar({ dedo: false }); aviso('El lápiz escribe y el dedo desplaza la hoja. Para escribir también con el dedo, toca el botón de la mano.', 6000); } }
+    if (dedo && !pluma && activo?.dedo && performance.now() - activo.desde < 350) { activo.hoja.anular(); this.arrastre = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+    if (activo) return; if (dedo && !ajustes.dedo) { if (!TIPO_LAPIZ && !conLapiz()) this.arrastre = { id: e.pointerId, y: e.clientY, x: e.clientX }; return; } if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault(); try { this.nodo.setPointerCapture(e.pointerId); } catch { /* el puntero ya se levantó */ } this.rect = this.c.getBoundingClientRect(); const p = this.punto(e), h = e.button === 5 || e.buttons & 32 ? 'g' : util.h; this.g.ultima = this.id;
+    activo = { hoja: this, id: e.pointerId, dedo, desde: performance.now(), h, t: h === 'g' ? null : { h, c: util.c, a: util.a, p }, quitados: [], u: p }; if (h === 'g') this.borrar(p, p); else if (h === 'l') { this.x.setTransform(this.e, 0, 0, this.e, 0, 0); trazar(this.x, activo.t, colorCSS(COLORES[util.c])); }
   }
   mueve(e) {
-    const f = this.arrastre; if (f && f.id === e.pointerId) { const s = this.g.op.desplazable || document.scrollingElement; s.scrollTop -= e.clientY - f.y; s.scrollLeft -= e.clientX - f.x; f.y = e.clientY; f.x = e.clientX; return; }
-    const a = activo; if (!a || a.hoja !== this || a.id !== e.pointerId) return; if (e.pointerType === 'pen') ultimoLapiz = performance.now(); let L = e.getCoalescedEvents?.() || []; if (!L.length) L = [e];
+    if (e.pointerType === 'pen') lapizCerca(); const f = this.arrastre; if (f && f.id === e.pointerId) { this.g.desplazar(e.clientX - f.x, e.clientY - f.y); f.y = e.clientY; f.x = e.clientX; return; }
+    const a = activo; if (!a || a.hoja !== this || a.id !== e.pointerId) return; this.rect = this.c.getBoundingClientRect();
+    let L = e.getCoalescedEvents?.() || []; const u = L.at(-1); if (!u || Math.hypot(u.clientX - e.clientX, u.clientY - e.clientY) > 3) L = [e]; // si los puntos intermedios no acaban donde el evento, no son de fiar
     if (a.h === 'g') { for (const q of L) { const p = this.punto(q); this.borrar(a.u, p); a.u = p; } return; }
     const t = a.t, n0 = t.p.length / 3; for (const q of L) { const p = this.punto(q), u = a.u, d = Math.hypot(p[0] - u[0], p[1] - u[1]); if (d < 1.6) continue; const z = u[2] + (p[2] - u[2]) * .5; t.p.push(p[0], p[1], z); a.u = [p[0], p[1], z]; }
     if (t.p.length / 3 === n0) return; if (t.h === 'm') { const g = this.xv; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.W, this.H); g.scale(this.e, this.e); trazar(g, t, colorCSS('ocre')); } else { this.x.setTransform(this.e, 0, 0, this.e, 0, 0); trazar(this.x, t, colorCSS(COLORES[t.c]), n0); }
   }
   sube(e, cancelado) {
-    if (this.arrastre?.id === e.pointerId) this.arrastre = null; const a = activo; if (!a || a.hoja !== this || a.id !== e.pointerId) return; activo = null; if (e.pointerType === 'pen') ultimoLapiz = performance.now();
+    if (this.arrastre?.id === e.pointerId) this.arrastre = null; const a = activo; if (!a || a.hoja !== this || a.id !== e.pointerId) return; activo = null; if (e.pointerType === 'pen') lapizCerca(); else if (a.dedo) a.t && Object.assign(a.t, { dedo: true, fin: performance.now() });
     if (a.h === 'g') { if (a.quitados.length) this.hecho({ q: a.quitados }); return; }
     if (cancelado && a.t.p.length < 12) { this.pintar(terminar(a.t).caja); return; } const primero = !this.trazos.length; terminar(a.t); this.trazos.push(a.t); if (a.t.h === 'm') { this.xv.setTransform(1, 0, 0, 1, 0, 0); this.xv.clearRect(0, 0, this.W, this.H); this.pintar(a.t.caja); } this.hecho({ t: a.t }); if (primero) this.g.usada();
   }
+  /** Deshace el trazo en curso: era la palma, o el primero de dos dedos. */
+  anular() { const a = activo; activo = null; if (a.h === 'g') { for (const [i, t] of a.quitados.reverse()) this.trazos.splice(i, 0, t); if (a.quitados.length) this.pintar(); return; } if (a.t.h === 'm') { this.xv.setTransform(1, 0, 0, 1, 0, 0); this.xv.clearRect(0, 0, this.W, this.H); } this.pintar(terminar(a.t).caja); }
+  /** Quita lo que dibujó la palma justo antes de que llegara el lápiz por primera vez. */
+  sinPalma() { let o; while ((o = this.hechos.at(-1)) && o.t?.dedo && performance.now() - o.t.fin < PALMA) { this.hechos.pop(); this.trazos = this.trazos.filter(t => t !== o.t); this.pintar(o.t.caja); this.guardar(); } }
   borrar(p, q) {
     const r = 11, c = [Math.min(p[0], q[0]) - r, Math.min(p[1], q[1]) - r, Math.max(p[0], q[0]) + r, Math.max(p[1], q[1]) + r], fuera = this.trazos.filter(t => cruzan(t.caja, c) && toca(t, p, q, r)); if (!fuera.length) return;
     for (const t of fuera) { activo.quitados.push([this.trazos.indexOf(t), t]); this.trazos.splice(this.trazos.indexOf(t), 1); this.pintar(t.caja); }

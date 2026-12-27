@@ -9,7 +9,8 @@
 .herr[aria-pressed=true]{background:var(--papel-3);color:var(--tinta)}
 .herr.grosor i{display:block;width:22px;border-radius:6px;background:currentColor}
 .hojas-lista{padding:14px;overflow-x:auto;--zoom:1}
-.hoja{position:relative;width:calc(100%*var(--zoom));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.hojas{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hoja{position:relative;width:calc(100%*var(--zoom));cursor:crosshair}
 .hoja canvas{display:block;width:100%;aspect-ratio:1000/1414}
 .hoja-tinta{background:var(--papel);box-shadow:0 0 0 1px var(--hilo-2)}
 .hoja-viva{position:absolute;inset:0 0 auto;pointer-events:none}
