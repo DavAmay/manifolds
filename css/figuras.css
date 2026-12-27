@@ -6,7 +6,7 @@
 .vista canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .vista-3d canvas{cursor:grab}.vista-3d canvas:active{cursor:grabbing}
 .vista-3d.activa{outline:1.5px solid var(--hilo-2);outline-offset:-1px;border-radius:6px}
-.vista-titulo{position:absolute;left:4px;top:2px;font-size:13.5px;color:var(--tinta-2);pointer-events:none}
+.vista-titulo{position:absolute;left:4px;top:2px;padding:0 4px;border-radius:3px;font-size:13.5px;color:var(--tinta-2);background:color-mix(in srgb,var(--fig-fondo) 82%,transparent);pointer-events:none}
 .rotulos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .rotulo{position:absolute;left:0;top:0;white-space:nowrap;font-size:15px;line-height:1;text-shadow:0 0 3px var(--fig-fondo),0 0 3px var(--fig-fondo),0 0 5px var(--fig-fondo)}
 .rotulo.eje{font-size:13.5px}.rotulo.chico{font-size:13px;font-family:var(--ui)}
@@ -78,7 +78,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fig-vistas[data-reparto=diagrama] .vista{min-width:0;max-height:none;width:100%}
 .fig-vistas[data-reparto=diagrama] .rotulo{font-size:14px}
 @media(max-width:560px){.fig-vistas[data-reparto=diagrama]{padding-top:36px}.fig.ampliada .fig-vistas[data-reparto=diagrama]{padding-top:0}}
-.dominio .vista-titulo{left:18px;top:15px;text-shadow:0 0 3px var(--fig-fondo),0 0 3px var(--fig-fondo),0 0 5px var(--fig-fondo)}
+.dominio .vista-titulo{left:18px;top:15px;background:none;text-shadow:0 0 3px var(--fig-fondo),0 0 3px var(--fig-fondo),0 0 5px var(--fig-fondo)}
 .dominio.titulo-der .vista-titulo{left:auto;right:18px}
 .dg-h{display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;gap:3px;color:var(--tinta);padding:0 3px}.dg-h svg{width:100%;height:12px}
 .dg-v{display:flex;align-items:center;justify-content:center;gap:7px;height:30px;color:var(--tinta)}.dg-v svg{width:12px;height:26px}

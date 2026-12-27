@@ -28,7 +28,7 @@ Con $k=1$ este cociente ya es geometría. El espacio $I_p/I_p^{\,2}$ tiene dimen
 
 ## Curvas: triedro, curvatura y torsión | #frenet
 
-Con el jet de orden 4 se obtienen $\alpha',\alpha'',\alpha''',\alpha''''$ y se aplican las fórmulas de [[1-5/formulas]], válidas para cualquier parámetro regular:
+Con el jet de orden 4 se obtienen $\alpha',\alpha'',\alpha''',\alpha''''$ y se aplican las fórmulas de la [[1-5/formulas]], válidas para cualquier parámetro regular:
 $$k=\frac{|\alpha'\wedge\alpha''|}{|\alpha'|^3},\qquad \tau=-\frac{\ip{\alpha'\wedge\alpha''}{\alpha'''}}{|\alpha'\wedge\alpha''|^2}.$$
 
 El signo menos es el convenio de do Carmo, $b'=\tau n$. Muchos autores, Lee entre ellos, definen $\tau$ con el signo contrario.
@@ -103,7 +103,7 @@ El método supone que $\nabla F\neq0$ cerca de la superficie, la misma hipótesi
 
 ## Medir curvas con rectas al azar | #crofton
 
-En [[1-7/crofton]] la longitud se estima contando cortes. Las rectas que tocan el disco de radio $R$ se eligen con $\theta$ uniforme en $[0,\pi)$ y $p$ uniforme en $[-R,R]$, que es la medida invariante por movimientos rígidos. Si $\bar n$ es el promedio de cortes de $N$ rectas, el estimador es $\hat l=\pi R\,\bar n$. Su error típico es $\pi R\,\sigma/\sqrt N$, donde $\sigma$ es la desviación del número de cortes. Para ganar una cifra decimal hacen falta cien veces más rectas: es un experimento, no una forma práctica de medir.
+En el [[1-7/crofton]] la longitud se estima contando cortes. Las rectas que tocan el disco de radio $R$ se eligen con $\theta$ uniforme en $[0,\pi)$ y $p$ uniforme en $[-R,R]$, que es la medida invariante por movimientos rígidos. Si $\bar n$ es el promedio de cortes de $N$ rectas, el estimador es $\hat l=\pi R\,\bar n$. Su error típico es $\pi R\,\sigma/\sqrt N$, donde $\sigma$ es la desviación del número de cortes. Para ganar una cifra decimal hacen falta cien veces más rectas: es un experimento, no una forma práctica de medir.
 
 ## La superficie de la portada | #portada
 
