@@ -119,7 +119,7 @@ main{display:block}
 .texto{position:relative}
 .texto p{margin:0;hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}
 .texto p+p{text-indent:1.45em}
-.texto .e-cab+p,.texto .det-cab+p,.texto .demo-cab+p,.texto .pu-cab+p,.texto .demo-et+p,.texto .demo-pie p,.texto .det-ayuda,.texto textarea+p{text-indent:0}
+.texto .e-cab+p,.texto .det-cab+p,.texto .demo-cab+p,.texto .pu-cab+p,.texto .demo-et+p,.texto .demo-pie p,.texto .det-ayuda,.texto .g-paso p,.texto .g-dato p,.texto textarea+p{text-indent:0}
 .texto h2{margin:2em 0 .6em;font-size:1.52em;break-after:avoid}
 .texto h3{margin:1.6em 0 .45em;font-size:1.16em;font-style:italic;font-weight:400;break-after:avoid}
 .texto ul,.texto ol{margin:.65em 0;padding-left:1.5em}
@@ -147,7 +147,7 @@ a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .demo-cab b{font-style:italic;font-weight:400}
 .margen{float:right;margin:.22em 0 0 1em;font-size:.76em;line-height:1.35;font-style:normal;color:var(--tinta-3)}
 @container marco (min-width:1010px){.texto .margen{position:absolute;float:none;left:calc(100% + 30px);width:150px;margin:.25em 0 0}.enunciado.formal .margen{left:calc(100% + 30px)}}
-@container marco (min-width:700px){.enunciado.formal,.detente,.recuerdo,.puente,.errata{margin-inline:-1.1em}}
+@container marco (min-width:700px){.enunciado.formal,.detente,.recuerdo,.puente,.errata{margin-inline:-1.1em}.guiado{margin-inline:0}}
 @container marco (min-width:860px){.lamina{margin-inline:-54px!important}}
 .enunciado.e-ejemplo,.enunciado.e-observacion{break-inside:auto}
 
@@ -164,6 +164,33 @@ a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .demo-pie .b.liso:first-child{margin-left:-10px}
 .b.chico{min-height:40px;padding:0 13px;font-size:14.5px}
 .b.chico[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:var(--papel)}
+
+/* ejercicios por pasos */
+.guiado{margin:1.9em 0;padding:1.05em 0 .3em;border-top:2px solid var(--azul);border-bottom:1px solid var(--azul)}
+.g-pasos{margin:.9em 0 0;padding:0;list-style:none;counter-reset:g}
+.g-paso{counter-increment:g;position:relative;margin:0 0 1.35em;padding-left:2.1em;break-inside:avoid}
+.g-paso[hidden]{display:none}
+.g-paso::before{content:counter(g);position:absolute;left:0;top:.1em;width:1.45em;height:1.45em;border:1.5px solid var(--azul);border-radius:50%;font:500 .82em/1.4em var(--ui);text-align:center;color:var(--azul)}
+.g-paso.hecho::before{background:var(--azul);color:var(--papel)}
+.g-paso>p,.g-dato>p{text-indent:0;margin:0 0 .4em}
+.g-linea{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:.55em}
+.g-et{flex:none}
+.g-campo{flex:1 1 12em;min-width:0;height:44px;padding:0 12px;border:1px solid var(--hilo-2);border-radius:8px;background:var(--papel);color:var(--azul);font:400 17px/1 var(--mono,ui-monospace,Menlo,monospace)}
+.g-campo:focus{outline:2px solid var(--azul);border-color:transparent}
+.g-campo::placeholder{color:var(--tinta-3);opacity:1}
+.g-linea .b.chico{min-height:44px}
+.g-teclas{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.g-teclas[hidden]{display:none}
+.g-tecla{min-width:44px;height:40px;padding:0 9px;border:1px solid var(--hilo-2);border-radius:7px;background:var(--papel);color:var(--tinta);font:400 16px/1 var(--ui);touch-action:manipulation}
+.g-tecla:active{background:var(--azul);color:var(--papel)}
+.g-vista{min-height:1.5em;margin-top:.45em;color:var(--azul)}
+.g-dice{margin:.3em 0 0!important;font-size:.95em;color:var(--tinta-2)}.g-dice:empty{display:none}
+.g-dice.bien{color:var(--verde)}.g-dice.mal{color:var(--rojo)}
+.g-pistas p{margin:.5em 0 0;text-indent:0}.g-pistas b{font-weight:600}
+.g-sol{margin-top:.5em}.g-sol p{margin:.35em 0 0;text-indent:0}
+.g-ops{display:grid;gap:7px;margin-top:.6em}
+.g-op{min-height:44px;padding:.5em .9em;border:1px solid var(--hilo-2);border-radius:8px;background:var(--papel);color:var(--tinta);font:400 1em/1.45 var(--letra);text-align:left}
+.g-op.si{border:2px solid var(--verde)}.g-op.no{border:2px solid var(--rojo)}
+.g-fin{margin:.2em 0 1em}.g-caja{margin-top:.7em}
 
 /* preguntas: papel cuadriculado, porque aquí se escribe */
 .detente,.recuerdo{margin:1.9em 0;padding:1.05em 1.1em 1.15em;border:1.5px solid var(--azul);border-radius:12px;background-color:var(--papel)}
@@ -235,7 +262,7 @@ textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:trans
 .pag-pie{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;font-size:14.5px;color:var(--tinta-2);font-variant-numeric:tabular-nums}
 .pag-pie span[role=status]{min-width:10.5em;text-align:center}
 
-@media print{.barra,.demo-pie,.det-pie,.pag-pie{display:none}}
+@media print{.barra,.demo-pie,.det-pie,.pag-pie,.g-teclas,.g-linea .b{display:none}}
 
 /* laboratorio */
 .lab .segmento{max-width:560px;margin:.4em 0 1em}

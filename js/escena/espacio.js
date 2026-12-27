@@ -81,7 +81,7 @@ export class Espacio extends Vista {
         const l = o.v ? norma(o.v) : 0; if (!o.p || !(l > 1e-9)) { o.punta = null; asta.buf.n = 0; return; }
         const d = o.v.map(x => x / l), q = Math.min(est.cabeza * M.mundoPorPx, .45 * l), r = q * .34, e1 = ortogonal(d), e2 = cruz(d, e1); o.punta = [0, 1, 2].map(i => o.p[i] + o.v[i]); o.e1 = e1.map(x => x * r); o.e2 = e2.map(x => x * r); o.e3 = d.map(x => x * q);
         asta.puntos([o.p, [0, 1, 2].map(i => o.punta[i] - .85 * q * d[i])]);
-        if (o.lab) { const a = vista.proyectar(o.p), b = vista.proyectar(o.punta); if (a && b) { const x = b[0] - a[0], y = b[1] - a[1], n = Math.hypot(x, y); if (n > 8) { o.lab.dx = x / n * 15; o.lab.dy = y / n * 13; } else { o.lab.dx = 13; o.lab.dy = -11; } } }
+        if (o.lab) { const a = vista.proyectar(o.p), b = vista.proyectar(o.punta); if (a && b) { const x = b[0] - a[0], y = b[1] - a[1], n = Math.hypot(x, y); if (n > 8) { o.lab.dx = x / n * (7 + Math.max(8, o.lab.medio())); o.lab.dy = y / n * 13; } else { o.lab.dx = 13; o.lab.dy = -11; } } }
       } });
     const ver = o.ver; o.ver = b => { asta.ver(b); return ver(b); };
     if (op.tex) o.lab = this.rotulo(op.tex, { color: est.color }); Object.defineProperty(o, 'estilo', { get: () => ({ color: colorGL(est.color), oculta: est.oculta }) }); return o;

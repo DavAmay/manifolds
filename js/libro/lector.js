@@ -7,17 +7,18 @@ import { cargar, doc, html, linea, tarjetasDe } from './contenido.js';
 import { montarFigura, figurasDefinidas } from '../escena/figura.js';
 import { calificar, programarSeccion } from './repaso.js';
 import { estadoDe } from './taller.js';
+import { montarGuiado, montarPractica } from './guiado.js';
 
 export const progreso = sec => almacen.leer('progreso', sec) || {};
 export const anotar = (sec, f) => almacen.cambiar('progreso', sec, f);
 const enMapa = (sec, campo, id, v) => anotar(sec, a => ({ [campo]: { ...a[campo], [id]: { ...a[campo]?.[id], ...v, f: Date.now() } } }));
 
 // ---------- figuras: se montan al acercarse y se sueltan al cambiar de página ----------
-const MODULOS = { cap1: () => import('../figuras/cap1.js'), cap2: () => import('../figuras/cap2.js'), portada: () => import('../figuras/portada.js'), apendice: () => import('../figuras/apendice.js'), laboratorio: () => import('../figuras/laboratorio.js') };
+const MODULOS = { cap1: () => import('../figuras/cap1.js'), cap2: () => import('../figuras/cap2.js'), diagrama: () => import('../figuras/diagrama.js'), portada: () => import('../figuras/portada.js'), apendice: () => import('../figuras/apendice.js'), laboratorio: () => import('../figuras/laboratorio.js') };
 export class Figuras {
   constructor(preferido) { this.vivas = []; this.pref = preferido; this.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { this.io.unobserve(e.target); this.montar(e.target); } }), { rootMargin: '900px' }); }
   buscar(raiz) { raiz.querySelectorAll('[data-figura]').forEach(n => this.io.observe(n)); return this; }
-  async montar(n) { const id = n.dataset.figura; for (const m of [this.pref, ...Object.keys(MODULOS)]) { if (figurasDefinidas().includes(id)) break; if (MODULOS[m]) await MODULOS[m]().catch(e => console.error(e)); } if (this.muerto) return; n.classList.remove('lamina-hueco'); const f = await montarFigura(n, id); if (f) this.vivas.push(f); this.alMontar?.(); }
+  async montar(n) { const id = n.dataset.figura; for (const m of [this.pref, ...Object.keys(MODULOS)]) { if (figurasDefinidas().includes(id)) break; if (MODULOS[m]) await MODULOS[m]().catch(e => console.error(e)); } if (this.muerto) return; n.classList.remove('lamina-hueco'); const f = await montarFigura(n, id, { caso: n.dataset.caso, modo: n.dataset.modo }); if (f) this.vivas.push(f); this.alMontar?.(); }
   soltar() { this.muerto = true; this.io.disconnect(); this.vivas.forEach(f => f.soltar()); }
 }
 
@@ -70,7 +71,7 @@ export async function abrirSeccion(raiz, sec, ancla, { abrirCuaderno }) {
   leida.addEventListener('click', () => { const l = progreso(sec).leida; anotar(sec, { leida: l ? null : Date.now() }); if (!l) { programarSeccion(sec, tarjetasDe(sec)); aviso('Sus definiciones, teoremas y preguntas empezarán a aparecer en tu repaso.'); } pintaLeida(); }); pintaLeida();
   fin.append(h('nav', { class: 'sec-nav', 'aria-label': 'Secciones vecinas' }, leida, ant ? h('a', { class: 'b', href: `#dc-${ant.id}` }, icono('atras'), `§${ant.id}`) : null, sig ? h('a', { class: 'b', href: `#dc-${sig.id}` }, `§${sig.id} ${sig.titulo}`, icono('adelante')) : null)); art.append(fin);
   const marco = h('div', { class: 'marco' }, art); raiz.append(marco); const cambio = () => abierta?.paginas?.recalcular(true);
-  const repintar = [...[...art.querySelectorAll('.demo')].map(n => montarDemo(n, sec, cambio)), ...[...art.querySelectorAll('.detente[data-detente]')].map(n => montarDetente(n, sec, cambio))]; art.querySelectorAll('[data-antes]').forEach(n => montarAntes(n, sec)); art.querySelectorAll('[data-cierre]').forEach(n => montarCierre(n, sec, cambio)); art.querySelectorAll('[data-recuerdo]').forEach(n => montarRecuerdo(n, sec, cambio, abrirCuaderno));
+  const repintar = [...[...art.querySelectorAll('.demo')].map(n => montarDemo(n, sec, cambio)), ...[...art.querySelectorAll('.detente[data-detente]')].map(n => montarDetente(n, sec, cambio)), ...[...art.querySelectorAll('[data-guiado]')].map(n => montarGuiado(n, sec, cambio, abrirCuaderno)), ...[...art.querySelectorAll('[data-practica]')].map(n => montarPractica(n, sec, cambio))]; art.querySelectorAll('[data-antes]').forEach(n => montarAntes(n, sec)); art.querySelectorAll('[data-cierre]').forEach(n => montarCierre(n, sec, cambio)); art.querySelectorAll('[data-recuerdo]').forEach(n => montarRecuerdo(n, sec, cambio, abrirCuaderno));
   abierta.figs.alMontar = cambio; abierta.figs.buscar(art); if (!progreso(sec).abierta) anotar(sec, { abierta: Date.now() }); estudiar('s:' + sec);
   // posición: se guarda el primer bloque visible, que no depende del tamaño de letra ni del dispositivo
   const hijos = () => [...cuerpo.children, ...fin.children]; let r = 0;

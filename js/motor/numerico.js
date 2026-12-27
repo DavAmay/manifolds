@@ -42,3 +42,15 @@ export function rk4(f, y0, t0, t1, n) {
 export const lin = (a, b, n) => { const r = new Float64Array(n); for (let i = 0; i < n; i++) r[i] = n === 1 ? a : a + (b - a) * i / (n - 1); return r; };
 /** Generador reproducible (mulberry32), para que los experimentos se puedan repetir. */
 export const azar = semilla => () => { semilla = semilla + 0x6D2B79F5 | 0; let t = Math.imul(semilla ^ semilla >>> 15, 1 | semilla); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+/** Curvas de nivel por cuadrados marchantes. F: valores en (nx+1)×(ny+1) nodos, por filas de y constante.
+ *  Devuelve segmentos [p, q, null, p, q, null, …] de todos los niveles pedidos. */
+export function contornos(F, [a, b], [c, d], niveles, nx, ny) {
+  const L = [], hx = (b - a) / nx, hy = (d - c) / ny, V = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  for (const z of niveles) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const f = V.map(([p, q]) => F[(j + q) * (nx + 1) + i + p] - z), P = [];
+    for (let k = 0; k < 4; k++) { const m = (k + 1) % 4; if (f[k] < 0 !== f[m] < 0) { const t = f[k] / (f[k] - f[m]); P.push([a + hx * (i + V[k][0] + t * (V[m][0] - V[k][0])), c + hy * (j + V[k][1] + t * (V[m][1] - V[k][1]))]); } }
+    if (P.length === 2) L.push(P[0], P[1], null);
+    else if (P.length === 4) { const s = (f[0] + f[1] + f[2] + f[3]) / 4 < 0 === f[0] < 0; L.push(P[s ? 0 : 0], P[s ? 1 : 3], null, P[s ? 2 : 1], P[s ? 3 : 2], null); }
+  }
+  return L;
+}

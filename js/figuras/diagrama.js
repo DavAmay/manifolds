@@ -1,0 +1,117 @@
+// El diagrama completo de una aplicación φ: S₁ → S₂. Arriba las superficies, en medio su expresión en
+// cartas φ̂ = y⁻¹∘φ∘x y abajo los planos tangentes con dφ_p. Una sola cuadrícula, la de U₁, se dibuja en
+// los cuatro sitios adonde la llevan x, φ y φ̂. Todo sale de φ̂ y de las dos parametrizaciones con jets.
+import { definir, pi } from '../escena/figura.js';
+import { numero, texHTML } from '../escena/vista.js';
+import { Superficie } from '../motor/superficies.js';
+import { componentes, aTeX } from '../motor/expresion.js';
+import { Cinta } from '../motor/cinta.js';
+import { por, suma, cruz, norma, punto, acotar, TAU } from '../motor/vec.js';
+
+const PI = Math.PI;
+const ESFERA = { f: '(sin(u) cos(v), sin(u) sin(v), cos(u))', D: [[0, PI], [0, TAU]], cierra: [false, true], paso: [PI / 8, PI / 8], r: 1.32 };
+const CILINDRO = (h, r) => ({ f: '(cos(u), sin(u), v)', D: [[0, TAU], [-h, h]], cierra: [true, false], paso: [PI / 8, h / 4], r, el: .3 });
+const PLANO = (a, b, r, p = .5) => ({ f: '(u, v, 0)', D: [[-a, a], [-b, b]], cierra: [false, false], paso: [p, p], r, el: .85, igual: true });
+const TORO = { f: '((2 + cos(u)) cos(v), (2 + cos(u)) sin(v), sin(u))', D: [[0, TAU], [0, TAU]], cierra: [true, true], paso: [PI / 4, PI / 8], r: 3.1, el: .7 };
+
+/** Cada caso: S₁ = X.f(X.D), S₂ = Y.f(Y.D), φ̂ = f en coordenadas; g es φ sin coordenadas; p, un parámetro opcional. */
+export const CASOS = {
+  giro: { n: 'Rotación', X: ESFERA, Y: ESFERA, f: '(u, v + a)', g: '\\varphi=\\text{giro de ángulo }a\\text{ alrededor del eje }z', p: { min: 0, max: TAU, valor: 1.1, formato: pi() }, q: [1.15, 4.75], nota: 'Isometría: el disco unidad va a un disco unidad. En estas coordenadas la matriz de <i>dφ</i> es la identidad, aunque <i>φ</i> no lo sea.' },
+  antipodal: { n: 'Antipodal', X: ESFERA, Y: { ...ESFERA, az: PI - .85 }, f: '(pi - u, v + pi)', g: '\\varphi(p)=-p', q: [1.05, 5.2], nota: 'El determinante es −1: <i>φ</i> conserva las longitudes e invierte el sentido de giro dentro de la superficie. <i>S</i>₂ se ve desde el lado opuesto.' },
+  enrollar: { n: 'Enrollar el plano', X: { ...PLANO(PI, 1, 2.5), paso: [PI / 8, .25] }, Y: CILINDRO(1, 1.5), f: '(u, v)', g: '\\varphi(x,y,0)=(\\cos x,\\ \\sin x,\\ y)', q: [-.7, .15], nota: 'Conserva longitudes y ángulos: los dos estiramientos valen 1 en todos los puntos.' },
+  arquimedes: { n: 'Esfera a cilindro', X: ESFERA, Y: CILINDRO(1, 1.5), f: '(v, cos(u))', g: '\\varphi(x,y,z)=\\left(\\tfrac{x}{\\sqrt{x^2+y^2}},\\ \\tfrac{y}{\\sqrt{x^2+y^2}},\\ z\\right)', m: .12, q: [.8, 5.5], nota: 'Un estiramiento es el inverso del otro, así que las áreas no cambian. Los ángulos sí.' },
+  mercator: { n: 'Mercator', X: ESFERA, Y: { ...CILINDRO(2, 2.2), paso: [PI / 8, .5] }, f: '(v, -log(tan(u/2)))', g: '\\varphi(\\text{colatitud }u,\\ \\text{longitud }v)=\\left(\\cos v,\\ \\sin v,\\ -\\log\\tan\\tfrac u2\\right)', m: .28, q: [.95, 5.5], nota: 'Los dos estiramientos son iguales: se conservan los ángulos. El tamaño crece hacia los polos.' },
+  elipsoide: { n: 'Esfera a elipsoide', X: ESFERA, Y: { ...ESFERA, f: '(3/2 sin(u) cos(v), 4/5 sin(u) sin(v), 11/10 cos(u))', r: 1.55 }, f: '(u, v)', g: '\\varphi(x,y,z)=\\left(\\tfrac32x,\\ \\tfrac45y,\\ \\tfrac{11}{10}z\\right)', q: [1.1, 5.4], nota: 'La matriz es la identidad porque las dos parametrizaciones usan los mismos parámetros. La deformación se ve en el disco, que va a una elipse.' },
+  paraboloide: { n: 'Paraboloide a plano', X: { f: '(u, v, u^2 + v^2)', D: [[-1, 1], [-1, 1]], cierra: [false, false], paso: [.25, .25], r: 1.75, c: [0, 0, .8], el: .35, igual: true }, Y: PLANO(1, 1, 1.5, .25), f: '(u, v)', g: '\\varphi(x,y,z)=(x,y,0)', q: [.45, -.5], k: .6, nota: 'La proyección acorta, pero nunca anula un vector tangente: los dos estiramientos son positivos.' },
+  proyeccion: { n: 'Proyección de la esfera', X: ESFERA, Y: PLANO(1.15, 1.15, 1.6, .25), f: '(sin(u) cos(v), sin(u) sin(v))', g: '\\varphi(x,y,z)=(x,y,0)', q: [.75, 5.4], nota: 'Lleva <i>p</i> al ecuador (<i>u</i> = π/2): un estiramiento se hace 0, el determinante también, y el disco se aplasta en un segmento.' },
+  estereografica: { n: 'Estereográfica', X: { ...ESFERA, f: '(sin(u) cos(v), sin(u) sin(v), 1 + cos(u))', D: [[.7, PI], [0, TAU]], c: [0, 0, 1], entera: '(sin(u) cos(v), sin(u) sin(v), 1 + cos(u))' }, Y: PLANO(5.4, 5.4, 6.8), f: '(2 cot(u/2) cos(v), 2 cot(u/2) sin(v))', g: '\\varphi(x,y,z)=\\left(\\tfrac{2x}{2-z},\\ \\tfrac{2y}{2-z},\\ 0\\right)', m: .1, k: .55, kk: 1.6, q: [1.5, 5.2], nota: 'Conforme: el disco va a un disco. Cerca del polo norte se agranda sin límite.' },
+  hiperboloide: { n: 'Esfera a hiperboloide', X: ESFERA, Y: { f: '(cosh(v) cos(u), cosh(v) sin(u), sinh(v))', D: [[0, TAU], [-1.1, 1.1]], cierra: [true, false], paso: [PI / 8, .22], r: 2, el: .3 }, f: '(v, log(cos(u) + sqrt(1 + cos(u)^2)))', g: '\\varphi:\\ \\text{misma altura } z \\text{ y misma dirección}', m: .15, q: [1.05, 5.4], nota: 'Cada paralelo de la esfera va al paralelo del hiperboloide que está a la misma altura.' },
+  catenoide: { n: 'Catenoide a helicoide', X: { f: '(cosh(v) cos(u), cosh(v) sin(u), v)', D: [[0, TAU], [-1.3, 1.3]], cierra: [true, false], paso: [PI / 8, .325], r: 2.2, el: .3 }, Y: { f: '(sinh(v) sin(u), -sinh(v) cos(u), u)', D: [[0, TAU], [-1.3, 1.3]], cierra: [false, false], paso: [PI / 8, .325], r: 3.4, c: [0, 0, PI], el: .3 }, f: '(u, v)', g: '\\varphi:\\ \\text{mismos parámetros } (u,v)', q: [5.2, .55], k: .5, nota: 'Isometría local entre dos superficies de formas muy distintas: los dos estiramientos valen 1 en todos los puntos.' },
+  cubierta: { n: 'Toro dos veces', X: TORO, Y: TORO, f: '(u, 2v)', g: '\\varphi:\\ \\text{dobla el ángulo } v', q: [.9, 5.65], k: .5, nota: 'Difeomorfismo local en todos los puntos, pero no es inyectiva: cada punto de la imagen viene de dos.' },
+  cuadrado: { n: 'ζ ↦ ζ² en la esfera', X: ESFERA, Y: ESFERA, f: '(2 atan(tan(u/2)^2), 2v)', g: '\\varphi=\\pi_N^{-1}\\circ(\\zeta\\mapsto\\zeta^2)\\circ\\pi_N', m: .06, q: [1.25, 5.63], nota: 'Conforme salvo en los dos polos, donde <i>dφ</i> = 0. Acerca <i>p</i> a un polo y mira los estiramientos.' },
+  identidad: { n: 'Cambio de cartas', X: { f: '(2u/(u^2+v^2+1), 2v/(u^2+v^2+1), (u^2+v^2-1)/(u^2+v^2+1))', D: [[-2, 2], [-2, 2]], cierra: [false, false], paso: [.5, .5], r: 1.32, igual: true, entera: ESFERA.f }, Y: { f: '(2u/(u^2+v^2+1), 2v/(u^2+v^2+1), (1-u^2-v^2)/(u^2+v^2+1))', D: [[-2, 2], [-2, 2]], cierra: [false, false], paso: [.5, .5], r: 1.32, igual: true, entera: ESFERA.f }, f: '(u/(u^2+v^2), v/(u^2+v^2))', g: '\\varphi=\\id_{S^2},\\qquad \\x=\\pi_N^{-1},\\quad \\y=\\pi_S^{-1}', carta: 'La expresión en cartas de la identidad es el cambio de coordenadas <i>h</i> = <b>y</b>⁻¹∘<b>x</b>. Aquí es la inversión: las rectas van a circunferencias que pasan por el origen, o a rectas.', q: [.72, -.8], hueco: .12, k: .5, nota: 'Con <i>φ</i> igual a la identidad, su expresión en cartas es el cambio de coordenadas. La matriz convierte componentes de una base en componentes de la otra.' }
+};
+const FLECHA_H = '<svg viewBox="0 0 60 12" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M0 6h57M50 1.500 58 6l-8 4.500" fill="none" stroke="currentColor" stroke-width="1.400"/></svg>';
+const flechaV = arriba => `<svg viewBox="0 0 12 26" aria-hidden="true"><path d="${arriba ? 'M6 26V3M1.500 10 6 2l4.500 8' : 'M6 0v23M1.500 16 6 24l4.500-8'}" fill="none" stroke="currentColor" stroke-width="1.400"/></svg>`;
+const V3 = (r, N, m, q) => [r[0][m * N + q], r[1][m * N + q], r[2][m * N + q]];
+
+definir('diagrama', (fig, op) => {
+  const lista = (op.caso ? op.caso.split(',') : Object.keys(CASOS)).filter(k => CASOS[k]);
+  fig.reparto('diagrama'); const D = fig.dVistas, cel = (cl, html) => { const e = document.createElement('div'); e.className = cl; e.innerHTML = html; D.append(e); return e; };
+  const E1 = fig.espacio({ razon: '6 / 5', titulo: 'S_1', tituloTeX: true }); cel('dg-h', texHTML('\\varphi') + FLECHA_H); const E2 = fig.espacio({ razon: '6 / 5', titulo: 'S_2', tituloTeX: true });
+  cel('dg-v', flechaV(true) + texHTML('\\x')); cel('', ''); cel('dg-v', flechaV(true) + texHTML('\\y'));
+  const U1 = fig.plano({ igual: false, margen: 12, razon: '8 / 5', clase: 'dominio', titulo: 'U_1', tituloTeX: true }); cel('dg-h', texHTML('\\hat\\varphi') + FLECHA_H); const U2 = fig.plano({ igual: false, margen: 12, razon: '8 / 5', clase: 'dominio', titulo: 'U_2', tituloTeX: true });
+  const conT = op.modo !== 'cartas', antes = D.childElementCount;
+  cel('dg-v', flechaV(false) + texHTML('d\\x_q')); cel('', ''); cel('dg-v', flechaV(false) + texHTML('d\\y_{\\hat\\varphi(q)}'));
+  const T1 = fig.plano({ razon: '8 / 5', titulo: 'T_pS_1', tituloTeX: true }); cel('dg-h', texHTML('d\\varphi_p') + FLECHA_H); const T2 = fig.plano({ razon: '8 / 5', titulo: 'T_{\\varphi(p)}S_2', tituloTeX: true });
+  if (!conT) [...D.children].slice(antes).forEach(e => e.style.display = 'none'); // sin la fila de los planos tangentes
+  // las dos superficies
+  const lado = (E, malla) => ({ fondo: E.superficie({ alfa: .16, borde: 0, contorno: 1, color: 'yeso' }), s: E.superficie(malla ? {} : { lineas: [0, 0] }), red: E.linea({ color: 'grabado', ancho: 1.1, oculta: 0, capa: 1.05 }), cu: E.linea({ color: 'azul', ancho: 2.2, oculta: .2, capa: 1.2 }), cv: E.linea({ color: 'rojo', ancho: 2.2, oculta: .2, capa: 1.2 }), al: E.linea({ color: 'tinta', ancho: 2.6, oculta: .25, capa: 1.25 }), pl: E.parche({ color: 'azul', alfa: .15 }), di: E.linea({ color: 'ocre', ancho: 2, oculta: .4, capa: 1.3 }), a: E.flecha({ color: 'azul', ancho: 2.6, cabeza: 11 }), b: E.flecha({ color: 'rojo', ancho: 2.6, cabeza: 11 }), w: E.flecha({ color: 'tinta', ancho: 3, cabeza: 12, tex: malla ? 'w' : 'd\\varphi_p(w)' }), m: E.punto({ color: 'ocre', tam: 8 }), p: E.punto({ tam: 8, tex: malla ? 'p' : '\\varphi(p)', dx: malla ? -12 : -20, dy: 14 }) });
+  const A = lado(E1, true), B = lado(E2, false);
+  const carta = (P, uno) => ({ marco: P.linea({ color: 'linea', ancho: 1.2, cerrar: true, relleno: 'tinta', alfaRelleno: .035 }), red: P.linea({ color: 'grabado', ancho: .8, alfa: .55 }), cu: P.linea({ color: 'azul', ancho: 1.8 }), cv: P.linea({ color: 'rojo', ancho: 1.8 }), al: P.linea({ color: 'tinta', ancho: 2 }), a: P.flecha({ color: 'azul', cabeza: 10 }), b: P.flecha({ color: 'rojo', cabeza: 10 }), w: P.flecha({ color: 'tinta', ancho: 2.6, cabeza: 10 }), m: P.punto({ color: 'ocre', tam: 7 }), p: P.punto({ tam: 7, tex: uno ? 'q' : '\\hat\\varphi(q)', dx: uno ? -11 : -20, dy: 13 }) });
+  const C1 = carta(U1, true), C2 = carta(U2, false);
+  const plano = (P, uno) => ({ di: P.linea({ color: 'ocre', ancho: 1.8, cerrar: true, relleno: 'ocre', alfaRelleno: .13 }), ya: uno ? null : P.flecha({ color: 'tenue', ancho: 1.3, cabeza: 8, tex: '\\y_{\\bar u}' }), yb: uno ? null : P.flecha({ color: 'tenue', ancho: 1.3, cabeza: 8, tex: '\\y_{\\bar v}' }), a: P.flecha({ color: 'azul', cabeza: 10, tex: uno ? '\\x_u' : 'd\\varphi_p(\\x_u)' }), b: P.flecha({ color: 'rojo', cabeza: 10, tex: uno ? '\\x_v' : 'd\\varphi_p(\\x_v)' }), w: P.flecha({ color: 'tinta', ancho: 2.8, cabeza: 11, tex: uno ? 'w' : '' }), o: P.punto({ tam: 6 }) });
+  const Q1 = plano(T1, true), Q2 = plano(T2, false);
+
+  const LJ = document.createElement('div'); fig.dFormula.after(LJ); LJ.className = 'fig-formula'; const flechas = ['a', 'b', 'w', 'pl', 'di']; const Lw = fig.lectura('|w|'), Ld = fig.lectura('|d\\varphi_p(w)|'), Ls = fig.lectura('\\text{estiramientos}', { color: 'ocre' });
+  if (lista.length > 1) fig.opciones('caso', { lista: lista.map(k => [k, CASOS[k].n]), etiqueta: '' }); else fig.v.caso = lista[0];
+  const da = fig.deslizador('a', { min: 0, max: TAU, valor: 1.1, formato: pi(), anim: { dur: 9 } }), dt = fig.deslizador('t', { min: -1, max: 1, valor: 0, color: 'ocre', anim: { dur: 5, modo: 'vaiven' } });
+  fig.casilla('al', { texto: 'una curva α y su imagen φ∘α', valor: false }); if (conT) fig.casilla('di', { texto: 'disco unidad y su imagen', valor: true, color: 'ocre' }); else for (const l of [Lw, Ld, Ls]) l.ver(false); const nota = fig.nota();
+  let c = null, X, Y, F, cual = '', llave = '', q = [1, 1]; const w = fig.v.w = [.8, .55];
+  const limites = () => { const m = c.m ?? .02; return c.X.D.map(([a, b], i) => c.X.cierra[i] ? [a, b] : [a + m, b - m]); };
+  const mover = (u, v) => { const L = limites(); q = [u, v].map((x, i) => c.X.cierra[i] ? L[i][0] + ((x - L[i][0]) % (L[i][1] - L[i][0]) + (L[i][1] - L[i][0])) % (L[i][1] - L[i][0]) : acotar(x, ...L[i])); if (c.hueco && Math.hypot(...q) < c.hueco) { const r = Math.hypot(...q) || 1e-9; q = q.map(x => x * c.hueco / r); } fig.cambiar(); };
+  const teclado = (dx, dy) => mover(q[0] + dx * (c.X.D[0][1] - c.X.D[0][0]) / 60, q[1] + dy * (c.X.D[1][1] - c.X.D[1][0]) / 60);
+  E1.asaEn(A.s, () => X && X.punto(...q), mover, { etiqueta: 'Punto p de la primera superficie', teclado }); U1.asa(() => c && q, e => mover(...U1.mundo(e.x, e.y)), { etiqueta: 'Punto q del dominio', teclado });
+  let M1 = [[1, 0], [0, 1]]; T1.asa(() => c && [M1[0][0] * w[0] + M1[0][1] * w[1], M1[1][1] * w[1]], e => { const [x, y] = T1.mundo(e.x, e.y), b = y / M1[1][1], a = (x - M1[0][1] * b) / M1[0][0], k = Math.min(1, 3 / (Math.hypot(x, y) || 1)); w[0] = a * k; w[1] = b * k; }, { etiqueta: 'Extremo del vector w', teclado: (dx, dy) => { w[0] += dx * .05; w[1] += dy * .05; } });
+
+  /** φ̂ sobre una lista de puntos del dominio, llevada al rectángulo U₂ si S₂ se cierra. */
+  const llevar = (us, vs) => { const n = us.length, r = F.evaluar(n, [us, vs], X.params), N = F.paso, s = [new Float64Array(n), new Float64Array(n)]; for (let i = 0; i < 2; i++) for (let k = 0; k < n; k++) s[i][k] = r[i][k]; void N; return s; };
+  const reducir = (x, i) => { if (!c.Y.cierra[i]) return x; const [a, b] = c.Y.D[i], T = b - a; return a + (((x - a) % T) + T) % T; };
+  /** tramos de n puntos: en S con la superficie indicada, y en U₂ cortados donde saltan de un borde al otro */
+  const enS = (S, [us, vs], n, sirve) => { const r = S.c1.evaluar(us.length, [us, vs], S.params), p = []; for (let k = 0; k < us.length; k++) { if (k && k % n === 0) p.push(null); p.push(sirve && !sirve(us[k], vs[k]) ? null : [r[0][k], r[1][k], r[2][k]]); } return p; };
+  const enU2 = ([us, vs], n) => { const p = [], D = c.Y.D; let u; for (let k = 0; k < us.length; k++) { const z = [reducir(us[k], 0), reducir(vs[k], 1)]; if (k % n === 0) p.push(null); else if (u && (Math.abs(z[0] - u[0]) > (D[0][1] - D[0][0]) / 2 && c.Y.cierra[0] || Math.abs(z[1] - u[1]) > (D[1][1] - D[1][0]) / 2 && c.Y.cierra[1])) p.push(null); p.push(z); u = z; } return p; };
+  const dentro = (u, v) => c.Y.D.every(([a, b], i) => c.Y.cierra[i] || ((i ? v : u) >= a - 1e-9 && (i ? v : u) <= b + 1e-9));
+  const tramo = (f, a, b, n = 121) => { const us = new Float64Array(n), vs = new Float64Array(n); for (let k = 0; k < n; k++) [us[k], vs[k]] = f(a + (b - a) * k / (n - 1)); return [us, vs]; };
+
+  function abrir(k) {
+    c = CASOS[k]; const pr = c.p ? { a: c.p.valor } : {}; X = new Superficie(c.X.f, { u: c.X.D[0], v: c.X.D[1], cierraU: c.X.cierra[0], cierraV: c.X.cierra[1], params: pr }); Y = new Superficie(c.Y.f, { u: c.Y.D[0], v: c.Y.D[1], cierraU: c.Y.cierra[0], cierraV: c.Y.cierra[1] });
+    F = new Cinta(c.arbol ||= componentes(c.f, ['u', 'v', 'a']), ['u', 'v'], 1, ['a']); q = c.q.slice(); da.ver(!!c.p); if (c.p) { da.limites(c.p.min, c.p.max); da.poner(c.p.valor); }
+    for (const [E, L, o, S] of [[E1, A, c.X, X], [E2, B, c.Y, Y]]) { Object.assign(E.cam, { radio: o.r, centro: o.c || [0, 0, 0], el: o.el ?? .38, az: o.az ?? -.85, zoom: 1 }); Object.assign(E.inicial, E.cam); L.s.poner({ lineas: L === A ? o.paso : [0, 0], dorso: o.entera ? 'yeso' : 'yeso-dorso' }); L.s.desde(S, 96, 96); L.fondo.ver(!!o.entera); if (o.entera) L.fondo.desde(new Superficie(o.entera, { u: [0, PI], v: [0, TAU], cierraV: true }), 48, 64); }
+    for (const [P, L, o] of [[U1, C1, c.X], [U2, C2, c.Y]]) { const [[a, b], [e, f]] = o.D; P.op.igual = !!o.igual; P.ventana([a, b], [e, f]); L.marco.puntos([[a, e], [b, e], [b, f], [a, f]]); }
+    nota.poner(conT ? c.nota || '' : c.carta || ''); llave = '';
+  }
+  function cuadricula() { // las dos familias de curvas coordenadas de U₁ y sus tres imágenes
+    const [[a, b], [e, f]] = c.X.D, m = 73, us = [], vs = []; [[0, a, b, e, f], [1, e, f, a, b]].forEach(([i, k0, k1, s0, s1]) => { const p = c.X.paso[i]; for (let k = Math.ceil(k0 / p - 1e-9); k * p <= k1 + 1e-9; k++) for (let j = 0; j < m; j++) { const t = s0 + (s1 - s0) * j / (m - 1); us.push(i ? t : k * p); vs.push(i ? k * p : t); } });
+    const L = [Float64Array.from(us), Float64Array.from(vs)], I = llevar(...L), corta = []; for (let k = 0; k < us.length; k++) { if (k % m === 0) corta.push(null); corta.push([us[k], vs[k]]); }
+    C1.red.puntos(corta); B.red.puntos(enS(Y, I, m, dentro)); C2.red.puntos(enU2(I, m).map(z => z && dentro(...z) ? z : null));
+  }
+  let RT = 0;
+  fig.al(v => {
+    if (v.caso !== cual) { cual = v.caso; abrir(cual); v = fig.v; } X.params.a = v.a; const ll = cual + v.a; if (ll !== llave) { llave = ll; cuadricula(); }
+    const s = X.en(...q), r = F.evaluar(1, q, X.params), N = F.paso, J = [[r[0][N], r[0][2 * N]], [r[1][N], r[1][2 * N]]], qq = [reducir(r[0][0], 0), reducir(r[1][0], 1)], t = Y.en(r[0][0], r[1][0]), fuera = !dentro(...qq);
+    const D1 = (a, b) => suma(por(a, s.xu), por(b, s.xv)), D2 = (a, b) => suma(por(J[0][0] * a + J[0][1] * b, t.xu), por(J[1][0] * a + J[1][1] * b, t.xv)), k1 = c.k ?? .42, k2 = c.kk ?? k1;
+    A.p.poner(s.x); B.p.poner(fuera ? null : t.x); A.a.poner(s.x, por(k1, s.xu)); A.b.poner(s.x, por(k1, s.xv)); A.w.poner(s.x, por(k1, D1(...w))); B.a.poner(t.x, por(k2, D2(1, 0))); B.b.poner(t.x, por(k2, D2(0, 1))); B.w.poner(t.x, por(k2, D2(...w))); for (const o of [B.a, B.b, B.w]) o.ver(!fuera);
+    // referencias ortonormales de los dos planos tangentes
+    const e1 = por(1 / norma(s.xu), s.xu), e2 = cruz(s.N, e1), f1 = por(1 / norma(t.xu), t.xu), f2 = t.N ? cruz(t.N, f1) : [0, 0, 0], en2 = z => [punto(z, f1), punto(z, f2)]; M1 = [[punto(s.xu, e1), punto(s.xv, e1)], [0, punto(s.xv, e2)]];
+    const deE = (x, y) => { const b = y / M1[1][1]; return [(x - M1[0][1] * b) / M1[0][0], b]; }, circ = Array.from({ length: 97 }, (_, i) => [Math.cos(TAU * i / 96), Math.sin(TAU * i / 96)]), im = circ.map(([x, y]) => D2(...deE(x, y)));
+    A.di.ver(v.di); B.di.ver(v.di && !fuera); Q1.di.ver(v.di); Q2.di.ver(v.di); if (v.di) { A.di.puntos(circ.map(([x, y]) => suma(s.x, por(k1, suma(por(x, e1), por(y, e2)))))); B.di.puntos(im.map(z => suma(t.x, por(k2, z)))); Q1.di.puntos(circ); Q2.di.puntos(im.map(en2)); }
+    const g = 1.25 * k1, h = 1.25 * k2; A.pl.paralelogramo(s.x, por(g, e1), por(g, e2)); B.pl.ver(!!t.N && !fuera); if (t.N) B.pl.paralelogramo(t.x, por(h, f1), por(h, f2));
+    // curvas coordenadas por p y sus imágenes
+    const [[a0, b0], [a1, b1]] = c.X.D, cu = tramo(x => [x, q[1]], a0, b0), cv = tramo(x => [q[0], x], a1, b1), Icu = llevar(...cu), Icv = llevar(...cv), lis = L => Array.from(L[0], (x, i) => [x, L[1][i]]);
+    A.cu.puntos(enS(X, cu, 121)); A.cv.puntos(enS(X, cv, 121)); B.cu.puntos(enS(Y, Icu, 121, dentro)); B.cv.puntos(enS(Y, Icv, 121, dentro)); C1.cu.puntos(lis(cu)); C1.cv.puntos(lis(cv)); C2.cu.puntos(enU2(Icu, 121).map(z => z && dentro(...z) ? z : null)); C2.cv.puntos(enU2(Icv, 121).map(z => z && dentro(...z) ? z : null));
+    // la curva α(t) = x(q + t w)
+    const cerca = x => c.X.D.every(([a, b], i) => c.X.cierra[i] || (x[i] >= a && x[i] <= b)), al = v.al, kc = c.X.igual ? .7 : 1, rec = x => [q[0] + kc * x * w[0], q[1] + kc * x * w[1]]; for (const o of [A.al, B.al, C1.al, C2.al]) o.ver(al); dt.ver(al); for (const o of [A.m, B.m, C1.m, C2.m]) o.ver(al);
+    if (al) { const L = tramo(rec, -1, 1), ok = lis(L).map(cerca), I = llevar(...L); A.al.puntos(enS(X, L, 121).map((z, i) => ok[i] ? z : null)); C1.al.puntos(lis(L).map((z, i) => ok[i] ? z : null)); const g2 = enU2(I, 121); C2.al.puntos(g2.map(z => z && dentro(...z) ? z : null)); B.al.puntos(enS(Y, I, 121, dentro).map((z, i) => ok[i] ? z : null)); const z = rec(v.t), hay = cerca(z), y = F.evaluar(1, z, X.params); A.m.poner(hay ? X.punto(...z) : null); C1.m.poner(hay ? z : null); const zz = [reducir(y[0][0], 0), reducir(y[1][0], 1)]; B.m.poner(hay && dentro(...zz) ? Y.punto(...zz) : null); C2.m.poner(hay && dentro(...zz) ? zz : null); }
+    // cartas
+    const kU = (c.kU ?? (c.X.igual ? .5 : .75)); C1.p.poner(q); C1.a.poner(q, [kU, 0]); C1.b.poner(q, [0, kU]); C1.w.poner(q, [kU * w[0], kU * w[1]]); C2.p.poner(fuera ? null : qq); const kV = c.kV ?? kU; for (const [o, a, b] of [[C2.a, 1, 0], [C2.b, 0, 1], [C2.w, ...w]]) o.poner(fuera ? null : qq, [kV * (J[0][0] * a + J[0][1] * b), kV * (J[1][0] * a + J[1][1] * b)]);
+    // planos tangentes de frente
+    const W1 = [M1[0][0] * w[0] + M1[0][1] * w[1], M1[1][1] * w[1]], a2 = en2(D2(1, 0)), b2 = en2(D2(0, 1)), w2 = en2(D2(...w)); Q1.o.poner([0, 0]); Q2.o.poner([0, 0]); Q1.a.poner([0, 0], [M1[0][0], 0]); Q1.b.poner([0, 0], [M1[0][1], M1[1][1]]); Q1.w.poner([0, 0], W1); Q2.a.poner([0, 0], a2); Q2.b.poner([0, 0], b2); Q2.w.poner([0, 0], w2); Q2.ya.poner([0, 0], en2(t.xu)); Q2.yb.poner([0, 0], en2(t.xv)); const igualBase = Math.hypot(J[0][0] - 1, J[0][1], J[1][0], J[1][1] - 1) < 1e-9; Q2.ya.ver(!igualBase); Q2.yb.ver(!igualBase);
+    const tam = (...L) => Math.max(1, ...L.map(z => Math.hypot(...z))) * 1.42, esc = R => 1.25 ** Math.ceil(Math.log(R) / Math.log(1.25)), R = esc(Math.min(6, tam([M1[0][0], 0], [M1[0][1], M1[1][1]], W1, a2, b2, w2))); if (R !== RT) { RT = R; T1.ventana([-R * 1.6, R * 1.6], [-R, R]); T2.ventana([-R * 1.6, R * 1.6], [-R, R]); }
+    if (!conT) for (const L of [A, B, C1, C2]) for (const k of flechas) L[k]?.ver(false);
+    // estiramientos: valores singulares de dφ_p en las referencias ortonormales
+    const c1 = en2(D2(...deE(1, 0))), c2 = en2(D2(...deE(0, 1))), tr = c1[0] ** 2 + c1[1] ** 2 + c2[0] ** 2 + c2[1] ** 2, de = Math.abs(c1[0] * c2[1] - c1[1] * c2[0]), ra = Math.sqrt(Math.max(0, tr * tr / 4 - de * de)), s1 = Math.sqrt(tr / 2 + ra), s2 = s1 > 1e-12 ? de / s1 : 0;
+    const m = (x, col) => `\\${col}{${numero(x, 2).replace(',', '{,}').replace('−', '-')}}`; fig.formula(c.g); const tj = `\\hat\\varphi(u,v)=${aTeX({ op: 'vec', xs: c.arbol })}` + (!conT ? '' : `\\qquad d\\varphi_p=\\begin{pmatrix}${m(J[0][0], 'azul')}&${m(J[0][1], 'rojo')}\\\\ ${m(J[1][0], 'azul')}&${m(J[1][1], 'rojo')}\\end{pmatrix}`); if (LJ._t !== tj) { LJ._t = tj; LJ.innerHTML = texHTML(tj, true); }
+    Lw.poner(Math.hypot(...W1)); Ld.poner(Math.hypot(...w2)); Ls.poner(`${numero(s1)} y ${numero(s2)}`);
+  });
+});
+export { V3 };

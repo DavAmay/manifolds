@@ -40,7 +40,7 @@ export class Vista {
   /** Rótulo en TeX anclado a un punto de la escena; dx, dy en píxeles. */
   rotulo(tex, { color = 'tinta', dx = 0, dy = -14, texto = false, clase = '' } = {}) {
     const e = document.createElement('span'); e.className = 'rotulo ' + clase; if (texto) e.textContent = tex; else e.innerHTML = texHTML(tex); e.style.color = `var(--fig-${color}, ${color})`; this.capa.append(e);
-    const vista = this, r = { e, p: null, dx, dy, tex, visible: true, poner(p, ox, oy) { r.p = p; if (ox !== undefined) { r.dx = ox; r.dy = oy; } vista.sucia = true; return r; }, ver(b) { r.visible = b; vista.sucia = true; return r; }, texto(t) { if (t !== r.tex) { r.tex = t; if (texto) e.textContent = t; else e.innerHTML = texHTML(t); } return r; } };
+    const vista = this, r = { e, p: null, dx, dy, tex, visible: true, an: 0, /** media anchura en píxeles */ medio() { return r.an ||= e.offsetWidth / 2 || 0; }, poner(p, ox, oy) { r.p = p; if (ox !== undefined) { r.dx = ox; r.dy = oy; } vista.sucia = true; return r; }, ver(b) { r.visible = b; vista.sucia = true; return r; }, texto(t) { if (t !== r.tex) { r.tex = t; r.an = 0; if (texto) e.textContent = t; else e.innerHTML = texHTML(t); } return r; } };
     this.rotulos.push(r); return r;
   }
   colocarRotulos(proy) {

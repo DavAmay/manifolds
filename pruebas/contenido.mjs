@@ -4,6 +4,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 const raiz = new URL('..', import.meta.url), lee = f => readFileSync(new URL(f, raiz), 'utf8');
 const umd = { exports: {} }; new Function('module', 'exports', lee('vendor/katex/katex.min.js'))(umd, umd.exports); const katex = umd.exports; globalThis.window = { katex };
 const { analizar, numerar, recorrer, aHTML, aTexto, enLinea } = await import('../js/libro/marcado.js'), { MACROS } = await import('../js/escena/vista.js');
+const { leerRespuesta, comparar, listaVars, leerDominio } = await import('../js/motor/respuesta.js'), { GENERADORES } = await import('../js/libro/practica.js');
 const { SECCIONES } = await import('../js/libro/indice.js'), { analizarEjercicios } = await import('../js/libro/contenido.js');
 const figuras = new Set(readdirSync(new URL('js/figuras/', raiz)).flatMap(f => [...lee('js/figuras/' + f).matchAll(/definir\('([\w-]+)'/g)].map(m => m[1])));
 const solo = process.argv.slice(2), fallos = [], docs = new Map(); const mal = (s, m) => fallos.push(`${s}: ${m}`);
@@ -11,7 +12,7 @@ for (const { id } of SECCIONES) {
   if (!existsSync(new URL(`contenido/${id}.md`, raiz))) { mal(id, 'falta el texto'); continue; }
   try { const d = analizar(lee(`contenido/${id}.md`)); d.etiquetas = numerar(id, d); d.ej = existsSync(new URL(`contenido/${id}.ej.md`, raiz)) ? analizarEjercicios(lee(`contenido/${id}.ej.md`), id) : []; docs.set(id, d); } catch (e) { mal(id, e.message); }
 }
-let nF = 0, nR = 0, nE = 0; const usadas = new Set();
+let nF = 0, nR = 0, nE = 0, nG = 0; const usadas = new Set();
 for (const [sec, d] of docs) {
   const formulas = [], ref = id => { nR++; const [s, k] = id.includes('/') ? id.split('/') : [sec, id]; if (!docs.get(s)?.etiquetas.has(k)) mal(sec, `referencia rota [[${id}]]`); return 'REF'; }, ctx = { sec, ref, formulas };
   let h = ''; try { h = aHTML(d.bloques, ctx) + aHTML(d.bloques.filter(b => b.tipo === 'antes'), { ...ctx, final: true }); for (const o of [...(d.meta.objetivo || []), ...(d.meta.libro || [])]) h += enLinea(o, ctx); } catch (e) { mal(sec, e.message); }
@@ -23,10 +24,14 @@ for (const [sec, d] of docs) {
     if (b.t !== 'bloque') return; const p = Object.fromEntries(b.partes.map(x => [x.nombre, x.pasos.flat()]));
     if (b.tipo === 'figura') { usadas.add(b.fig); if (!figuras.has(b.fig)) mal(sec, `figura inexistente «${b.fig}»`); }
     if (b.tipo === 'demostracion') { if (!p.prueba?.length) mal(sec, `demostración sin prueba (línea ${b.linea})`); if (!p.idea?.length) mal(sec, `demostración sin idea (línea ${b.linea})`); }
+    if (b.tipo === 'practica' && !GENERADORES[b.titulo.split(/\s+/)[0]]) mal(sec, `práctica inexistente «${b.titulo}»`);
+    if (b.tipo === 'guiado') { const P = b.partes.filter(x => x.nombre === 'paso'); if (!P.length) mal(sec, `guiado sin pasos (línea ${b.linea})`); P.forEach((x, i) => { nG++; const donde = `guiado «${b.titulo}», paso ${i + 1}`, C = x.pasos.flat().filter(z => z.t === 'campo'), c = Object.fromEntries(C.map(z => [z.k, z.v])), ops = C.filter(z => z.k === 'opcion'), v = listaVars(c.vars);
+      if (ops.length ? ops.filter(o => o.v[0] === '+').length !== 1 || c.respuesta : !c.respuesta) return mal(sec, `${donde}: hace falta una respuesta, o varias opciones con una sola correcta`); if (!c.pista && !ops.length) mal(sec, `${donde}: sin pista`); if (ops.length) return;
+      try { const r = leerRespuesta(c.respuesta, v), o = { dominio: leerDominio(c.dominio), proporcional: !!c.proporcional }; if (!comparar(r, leerRespuesta(c.respuesta, v), v, o).ok) mal(sec, `${donde}: la respuesta no está definida en el dominio de comparación`); for (const z of C.filter(z => z.k === 'error')) if (comparar(leerRespuesta(z.v.split(/\s=>\s/)[0], v), r, v, o).ok) mal(sec, `${donde}: el error previsto coincide con la respuesta`); } catch (e) { mal(sec, `${donde}: ${e.message}`); } }); }
     if (['detente', 'antes'].includes(b.tipo) && !p.respuesta?.length) mal(sec, `pregunta sin respuesta (línea ${b.linea})`); if (b.tipo === 'recuerdo' && !p.compara?.length) mal(sec, `recuerdo sin comparación (línea ${b.linea})`);
   });
   if (!solo.length || solo.includes(sec)) console.log(sec.padEnd(5), String(aTexto(d.bloques).split(/\s+/).length).padStart(6), 'palabras', String(formulas.length).padStart(4), 'fórmulas', String(d.ej.length).padStart(3), 'ejercicios');
 }
 const V = fallos.filter(f => !solo.length || solo.some(s => f.startsWith(s + ':')));
 for (const f of figuras) if (!usadas.has(f) && !solo.length && !['portada', 'deformacion'].includes(f)) console.log(`aviso: la figura «${f}» no se usa en ningún texto`);
-console.log(`\n${nF} fórmulas, ${nR} referencias, ${nE} ejercicios. ${V.length ? V.length + ' problemas:' : 'Sin problemas.'}`); V.forEach(f => console.log('  ' + f)); process.exit(V.length ? 1 : 0);
+console.log(`\n${nF} fórmulas, ${nR} referencias, ${nE} ejercicios, ${nG} pasos guiados. ${V.length ? V.length + ' problemas:' : 'Sin problemas.'}`); V.forEach(f => console.log('  ' + f)); process.exit(V.length ? 1 : 0);

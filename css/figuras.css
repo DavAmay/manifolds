@@ -68,3 +68,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .entrada input{height:44px;border:1px solid var(--hilo-2);border-radius:8px;background:var(--papel);padding:0 12px;font-size:16px;font-family:ui-monospace,Menlo,Consolas,monospace;width:100%}
 .entrada small{grid-column:2;color:var(--rojo);font-size:14px}.entrada small:empty{display:none}
 .entrada.mal input{border-color:var(--rojo)}
+/* diagrama de una aplicación: superficies, cartas y planos tangentes */
+.fig-vistas[data-reparto=diagrama]{display:grid;grid-template-columns:minmax(0,1fr) clamp(38px,10%,72px) minmax(0,1fr);gap:0}
+.fig-vistas[data-reparto=diagrama] .vista{min-width:0;max-height:none;width:100%}
+.fig-vistas[data-reparto=diagrama] .rotulo{font-size:14px}
+.dominio .vista-titulo{left:18px;top:15px;text-shadow:0 0 3px var(--fig-fondo),0 0 3px var(--fig-fondo),0 0 5px var(--fig-fondo)}
+.dg-h{display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;gap:3px;color:var(--tinta);padding:0 3px}.dg-h svg{width:100%;height:12px}
+.dg-v{display:flex;align-items:center;justify-content:center;gap:7px;height:30px;color:var(--tinta)}.dg-v svg{width:12px;height:26px}
+.fig.ampliada .fig-vistas[data-reparto=diagrama]{grid-template-rows:1.5fr 30px 1fr 30px 1fr;align-items:stretch}
