@@ -1,6 +1,6 @@
 # Cómo se escribe una sección
 
-Cada sección tiene dos archivos en `contenido/`: el texto (`2-4.md`) y la guía de sus ejercicios (`2-4.ej.md`). Se dan de alta en `js/libro/indice.js`. Al terminar hay que pasar `node pruebas/contenido.mjs`, que revisa las fórmulas, las referencias, las figuras y las respuestas de los ejercicios guiados.
+Cada sección tiene dos archivos en `contenido/`: el texto (`2-4.md`) y la guía de sus ejercicios (`2-4.ej.md`). Se dan de alta en `js/libro/indice.js`. Al terminar hay que pasar `node pruebas/contenido.mjs`, que revisa las fórmulas, las referencias, las figuras y las respuestas de los ejercicios guiados. El español es el idioma de origen; más abajo se explica [cómo se traduce](#la-versión-en-inglés).
 
 ## Reglas de fondo
 
@@ -86,3 +86,18 @@ El asterisco indica que el libro da una indicación al final, y el segundo campo
 ## Figuras
 
 Viven en `js/figuras/` y se declaran con `definir(id, (fig, op) => { … })`. Las del laboratorio (`lab-curva`, `lab-superficie`, `lab-nivel`, `lab-aplicacion`) aceptan sus datos en la propia línea, y con ellas basta para casi todos los ejercicios. Para una aplicación entre superficies está `diagrama`, que dibuja a la vez las superficies, las cartas y los planos tangentes. `pruebas/figura.html?m=cap2&f=carta` muestra una figura suelta.
+
+## La versión en inglés
+
+El texto en inglés de `contenido/2-4.md` está en `contenido/en/2-4.md`, y el de sus ejercicios, en `contenido/en/2-4.ej.md`. Si falta alguno, la página muestra el texto en español con un aviso.
+
+- Los dos archivos tienen los mismos bloques, en el mismo orden y con los mismos `#id`. Las palabras del formato no se traducen: `:::proposicion`, `--- idea`, `respuesta:`, `pista:`, `objetivo:`, `dC p. 83`.
+- Las fórmulas son iguales, salvo lo que va dentro de `\text{…}`. También son iguales `respuesta`, `vars`, `dominio` y la fórmula de cada `error`.
+- En el archivo de ejercicios solo van la línea `## 6 | 88 | Tema`, `errata:` y `pista:`. `clave`, `figura` y `criterio` se toman del archivo en español.
+- Se traduce el sentido, no la frase, y se evita acercarse a la redacción de los libros. Ortografía estadounidense, comillas “ ” y apóstrofo ’.
+
+Las cadenas de la interfaz y de las figuras se escriben en español en el código, dentro de `` T`…` `` o de las funciones que ya traducen (`h`, `fig.deslizador`, `fig.nota`…), y su traducción se añade a `js/idioma/en.js`. La clave es la propia cadena en español, con `{0}`, `{1}`… en lugar de los valores.
+
+`node pruebas/idioma.mjs` compara los dos idiomas fragmento por fragmento, y `pruebas/figura.html?m=cap2&f=carta&idioma=en` muestra una figura en inglés.
+
+Vocabulario: *trace* (traza), *speed* (rapidez), *velocity* (velocidad), *cusp* (cúspide), *one-to-one* (inyectiva, para aplicaciones), *injective* (inyectiva, para diferenciales), *onto* (sobreyectiva), *arc length*, *trihedron*, *vector product*, *chart* (carta), *level set* (nivel), *stretch factor* (estiramiento), *workshop* (taller), *blank page* (hoja en blanco), *misprint* (errata).

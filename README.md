@@ -1,7 +1,7 @@
 # variedades
 Curvas, superficies y variedades: libro interactivo de geometría diferencial
 
-Un curso en español, a nivel de posgrado, para estudiar por cuenta propia. Sigue la estructura de do Carmo, *Differential Geometry of Curves and Surfaces* (1976), y después la de Jeffrey M. Lee, *Manifolds and Differential Geometry* (GSM 107). Las explicaciones y las demostraciones están escritas para este sitio. Los ejercicios se señalan por libro, sección y número: hay que tener el libro a mano.
+Un curso a nivel de posgrado, en español y en inglés, para estudiar por cuenta propia. Sigue la estructura de do Carmo, *Differential Geometry of Curves and Surfaces* (1976), y después la de Jeffrey M. Lee, *Manifolds and Differential Geometry* (GSM 107). Las explicaciones y las demostraciones están escritas para este sitio. Los ejercicios se señalan por libro, sección y número: hay que tener el libro a mano.
 
 Por ahora están completos los capítulos 1 (curvas) y 2 (superficies regulares) de do Carmo.
 
@@ -12,6 +12,7 @@ Por ahora están completos los capítulos 1 (curvas) y 2 (superficies regulares)
 - **Ejercicios guiados** de cálculo, paso a paso, que la propia página comprueba y en los que reconoce los errores más comunes; y ejercicios de práctica generados al azar.
 - **Taller** para resolver ejercicios a mano, con teclado o con fotos, con pistas que tardan en abrirse y revisión de Claude.
 - **Cuaderno**, **repaso espaciado**, **laboratorio** para curvas y superficies propias, y un **apéndice** que explica los modelos.
+- **Dos idiomas.** Se cambia en la portada, en el índice o en los ajustes de lectura («Aa»), y la página conserva el sitio donde ibas y todo tu trabajo.
 
 ## Cómo verlo en tu computador
 
@@ -27,12 +28,13 @@ y abrir `http://localhost:8000`. No hay compilación ni dependencias que instala
 
 | Carpeta | Contenido |
 | --- | --- |
-| `contenido/` | Textos (`1-5.md`) y guías de los ejercicios (`1-5.ej.md`) |
+| `contenido/` | Textos (`1-5.md`) y guías de los ejercicios (`1-5.ej.md`), en español; la versión en inglés está en `contenido/en/` |
 | `js/motor/` | Matemática: expresiones, jets, curvas, superficies, SE(3) |
 | `js/escena/` | Dibujo en 3D (WebGL2) y 2D, y controles de las figuras |
 | `js/figuras/` | Las figuras de cada capítulo |
 | `js/libro/` | Lector, taller, cuaderno, repaso, laboratorio y apéndice |
-| `pruebas/` | `node pruebas/motor.mjs`, `node pruebas/contenido.mjs` y `node pruebas/practica.mjs` |
+| `js/idioma/` | El cambio de idioma y el diccionario inglés de la interfaz y las figuras |
+| `pruebas/` | `node pruebas/motor.mjs`, `node pruebas/contenido.mjs`, `node pruebas/practica.mjs` y `node pruebas/idioma.mjs` |
 | `docs/` | [Cómo se escribe una sección](docs/CONTENIDO.md), [protocolo de revisión](docs/PROTOCOLO_REVISION.md) para Claude Code y [notas para una futura app](docs/APP.md) |
 
 Incluye copias de [KaTeX](https://katex.org) (MIT) y de las tipografías STIX Two Text, Old Standard TT e Instrument Sans (SIL OFL).

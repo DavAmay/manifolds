@@ -10,7 +10,7 @@
 //   :::practica id            ejercicio con datos al azar (js/libro/practica.js)
 //   :::figura id caso1,caso2 modo   una figura, con los casos y el modo que admita (js/figuras/diagrama.js)
 import { texHTML } from '../escena/vista.js';
-import { T } from '../idioma/idioma.js';
+import { T, idioma } from '../idioma/idioma.js';
 
 export const NOMBRES = { definicion: 'Definición', proposicion: 'Proposición', teorema: 'Teorema', lema: 'Lema', corolario: 'Corolario', ejemplo: 'Ejemplo', observacion: 'Observación' };
 const ENUNCIADOS = new Set(['definicion', 'proposicion', 'teorema', 'lema', 'corolario']);
@@ -32,7 +32,7 @@ export function analizar(texto) {
       if (dentro && (m = /^--- (\S+)\s*$/.exec(s))) { partes.push({ nombre: m[1], pasos: [[]] }); continue; }
       if (dentro && s.trim() === '+++') { partes.at(-1).pasos.push([]); continue; }
       if (tipo === 'guiado' && (m = CAMPO.exec(s))) { pon({ t: 'campo', k: m[1], v: m[2] }); continue; }
-      if (m = ABRE.exec(s)) { const [, tipo, resto] = m, n0 = i + 1, b = { t: 'bloque', tipo, titulo: '', linea: n0 }; for (const q of resto.split(/(?:^|\s)\|\s/).map(x => x.trim()).filter(Boolean)) if (q[0] === '#') b.id = q.slice(1); else if (/^(dC|Lee|Lang)\b/.test(q)) b.ref = q; else b.titulo = q; i++; b.partes = hijos(true, tipo); if (i >= L.length) { i = n0 - 1; falla(`el bloque «${tipo}» no se cierra`); } pon(b); continue; }
+      if (m = ABRE.exec(s)) { const [, tipo, resto] = m, n0 = i + 1, b = { t: 'bloque', tipo, titulo: '', linea: n0 }; for (const q of resto.split(/(?:^|\s)\|\s/).map(x => x.trim()).filter(Boolean)) if (q[0] === '#') b.id = q.slice(1); else if (/^(dC|Lee|Lang) (pp?\. |§)/.test(q)) b.ref = q; else b.titulo = q; i++; b.partes = hijos(true, tipo); if (i >= L.length) { i = n0 - 1; falla(`el bloque «${tipo}» no se cierra`); } pon(b); continue; }
       if (s.startsWith('$$')) { let f = s.slice(2); while (!f.trimEnd().endsWith('$$')) { if (++i >= L.length) falla('fórmula sin cerrar'); f += '\n' + L[i]; } pon({ t: 'formula', tex: f.trimEnd().slice(0, -2).trim() }); continue; }
       if (m = /^(##+) (.+?)(?: \| #(\S+))?$/.exec(s)) { pon({ t: 'titulo', n: m[1].length, texto: m[2], id: m[3] }); continue; }
       if (m = /^(- |\d+\. )/.exec(s)) { const num = m[0] !== '- ', it = []; for (; i < L.length; i++) { const q = /^(- |\d+\. )(.*)$/.exec(L[i]); if (q && (q[1] !== '- ') === num) it.push(q[2]); else if (/^\s{2,}\S/.test(L[i])) it[it.length - 1] += '\n' + L[i].trim(); else break; } i--; pon({ t: 'lista', num, items: it }); continue; }
@@ -77,7 +77,7 @@ export function enLinea(s, ctx = {}) {
   return s;
 }
 const qed = () => `<span class="qed" role="img" aria-label="${T('Fin de la demostración')}"></span>`, fin = h => /<\/p>$/.test(h) ? h.replace(/<\/p>$/, qed() + '</p>') : h + qed();
-const REF = r => escapar(r).replace(/^dC/, 'do Carmo').replace(/(§|pp?\.) /g, '$1\u00a0');
+const REF = r => escapar(idioma() === 'en' ? r.replace(/ y /g, ' and ').replace(/\bcap\. /g, 'ch. ') : r).replace(/^dC/, 'do Carmo').replace(/(§|pp?\.) /g, '$1\u00a0');
 
 export function aHTML(bloques, ctx = {}) {
   const li = s => enLinea(s, ctx), gid = id => ctx.sec ? `dc-${ctx.sec}-${id}` : id, H = b => aHTML(b, ctx);

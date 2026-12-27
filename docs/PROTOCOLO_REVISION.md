@@ -25,6 +25,8 @@ Este protocolo es para la sesión de Claude Code que cuida el sitio. La página 
    `f` y `_t` son la hora actual en milisegundos. Sin `_t` reciente la página ignora el documento, porque siempre gana el más nuevo.
 6. **Responder al comentario** con una o dos frases: el veredicto y la pregunta principal. El detalle queda en la página.
 
+Si el comentario avisa de que la página está en inglés, la revisión y la respuesta van en inglés. Los rótulos `@@…` y las palabras `ok`, `hueco`, `error`, `correcta`… se dejan como están, porque la página los reconoce así en los dos idiomas.
+
 ## Formato de `crudo`
 
 ```
