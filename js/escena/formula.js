@@ -120,13 +120,13 @@ function bloqueDe(e) { let p = e.parentElement; while (p?.parentElement && /^(in
 const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(es => { for (const { target: b } of es) { const d = bloques.get(b); if (d && d.clave !== clave(b)) pedir(d.els); } });
 const clave = b => `${b.clientWidth} ${getComputedStyle(b).fontSize}`;
 
-/** Ajusta las fórmulas pendientes, o las que se indiquen. Primero mide todas y después escribe. */
+/** Ajusta las fórmulas pendientes, o las que se indiquen. Primero mide todas y después escribe. A una de bloque se le quitan 2 px: KaTeX deja a la derecha de los subíndices una tira invisible de ese ancho, y sin ellos la fórmula se podría desplazar. */
 export function ajustar(lista) {
   const L = [...(lista || pendientes)].filter(e => e.isConnected); if (!lista) { pendientes.clear(); cita = ''; } if (!L.length) return; let cambio = false;
   const B = new Map(), de = b => { let d = B.get(b); if (!d) B.set(b, d = estilo(b)); return d; }, bloq = [], lin = [];
   for (const e of L) {
     const b = bloqueDe(e); if (!b) continue; if (e._b !== b) { salir(e); e._b = b; let d = bloques.get(b); if (!d) { bloques.set(b, d = { els: new Set() }); ro?.observe(b); } d.els.add(e); }
-    if (e.classList.contains('katex-display')) { const C = e.clientWidth; if (C) bloq.push([e, C, [...e.querySelectorAll(':scope>.fila')].map(f => { const s = escalaDe(f), w = bases(f).map(x => x.getBoundingClientRect().width / s); return { f, w, k: f.dataset.k || '', em: parseFloat(getComputedStyle(f).fontSize) / s }; })]); }
+    if (e.classList.contains('katex-display')) { const C = e.clientWidth - 2; if (C > 0) bloq.push([e, C, [...e.querySelectorAll(':scope>.fila')].map(f => { const s = escalaDe(f), w = bases(f).map(x => x.getBoundingClientRect().width / s); return { f, w, k: f.dataset.k || '', em: parseFloat(getComputedStyle(f).fontSize) / s }; })]); }
     else { const d = de(b), s = escalaDe(e), w = bases(e).map(x => x.getBoundingClientRect().width / s), W = w.reduce((a, x) => a + x, 0) + (e.lastChild?.nodeType === 3 ? e.lastChild.length * d.em * .3 : 0); if (d.C > 0 && W) lin.push({ e, w, W, C: d.C, k: e.dataset.k || '' }); }
   }
   for (const [e, C, F] of bloq) {
