@@ -42,8 +42,16 @@ a{color:var(--azul);text-underline-offset:.18em;text-decoration-thickness:1px}
 h1,h2,h3{font-family:var(--titulo);line-height:1.12;margin:0;font-weight:700;text-wrap:balance}
 svg{display:block}
 .katex{font-size:1.06em;line-height:1.2}
-.katex-display.varias{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.45em 2em}
-.katex-display{margin:.95em 0;overflow-x:auto;overflow-y:hidden;padding:.15em 0;scrollbar-width:thin}
+/* Fórmulas: el navegador no parte ninguna; los cortes los decide js/escena/formula.js */
+.nb,.tr{white-space:nowrap}
+.katex-display{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.45em 2em;margin:.95em 0;padding:.15em 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.katex-display.desborda{justify-content:flex-start}
+.fila{flex:0 1 auto;max-width:100%;font-size:calc(1em*var(--fx,1))}
+.fila>.katex,.fila>.katex>.katex-html{display:block;text-align:left;white-space:nowrap}
+.fila.partida>.katex>.katex-html{line-height:1.75}
+.fila.partida .katex-base{padding-block:.12em}
+x-tex.nb{font-size:calc(1em*var(--fx,1))}
+x-tex.suelta .katex-html{white-space:normal}
 .m-azul{color:var(--azul)}.m-rojo{color:var(--rojo)}.m-verde{color:var(--verde)}.m-ocre{color:var(--ocre)}.m-tenue{color:var(--tinta-3)}
 [hidden]{display:none!important}
 .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

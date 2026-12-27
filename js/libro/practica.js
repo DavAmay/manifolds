@@ -1,10 +1,10 @@
 // Ejercicios de cálculo con datos al azar. Las respuestas salen de la derivación simbólica (js/motor/simbolico.js).
 import { aTeX } from '../motor/expresion.js';
-import { texHTML } from '../escena/vista.js';
+import { texHTML, texLinea } from '../escena/formula.js';
 import { T as tr } from '../idioma/idioma.js';
 import { simplificar, derivar, primeraForma, productoCruz, productoPunto, corchete, derivada, jacobiana, sustituye, vec, lista } from '../motor/simbolico.js';
 
-const T = (t, b) => texHTML(t, b), tex = e => aTeX(e), num = x => (x < 0 ? '−' : '') + Math.abs(x);
+const T = (t, b) => b ? texHTML(t, true) : texLinea(t), tex = e => aTeX(e), num = x => (x < 0 ? '−' : '') + Math.abs(x);
 /** Árbol → texto que entiende analizar(). */
 export const texto = e => { const t = texto; switch (e.op) { case 'num': return e.v < 0 ? `(${e.v})` : String(e.v); case 'pi': return 'pi'; case 'e': return 'e'; case 'var': return e.n; case 'neg': return `(-${t(e.a)})`; case 'vec': return `(${e.xs.map(t).join(',')})`; case 'f': return `${e.f}(${t(e.a)})`; case '^': return `(${t(e.a)})^(${t(e.b)})`; default: return `(${t(e.a)}${e.op}${t(e.b)})`; } };
 const paso = (html, r, vars, extra = {}) => ({ html: `<p>${html}</p>`, respuesta: Array.isArray(r) ? texto(vec(r)) : texto(typeof r === 'string' ? lista(r)[0] : r), vars, ...extra });

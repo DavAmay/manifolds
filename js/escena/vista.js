@@ -1,28 +1,9 @@
 // Base común de las vistas 2D y 3D: tamaño, nitidez y rótulos en KaTeX sobre el lienzo.
 import { colorCSS } from './paleta.js';
 import { T, idioma } from '../idioma/idioma.js';
+import { texHTML, texLinea, MACROS, macros } from './formula.js';
 
-const cacheTeX = new Map();
-export function texHTML(tex, bloque = false) {
-  const k = idioma() + (bloque ? 'B' : '') + tex; if (cacheTeX.has(k)) return cacheTeX.get(k); tex = traducirTeX(tex);
-  const uno = t => window.katex.renderToString(t, { displayMode: bloque, throwOnError: false, trust: c => c.command === '\\htmlClass', strict: false, macros: macros() });
-  let h; try { const P = bloque ? partes(tex) : [tex]; h = P.length < 2 ? uno(tex) : `<span class="katex-display varias">${P.map(t => uno(t).replace(/^<span class="katex-display">([^]*)<\/span>$/, '$1')).join('')}</span>`; } catch (e) { h = tex.replace(/[&<>]/g, ''); }
-  if (cacheTeX.size > 1500) cacheTeX.clear(); cacheTeX.set(k, h); return h;
-}
-/** Traduce las palabras que van dentro de una fórmula, en \text{…}. */
-const traducirTeX = tex => idioma() === 'es' ? tex : tex.replace(/\\text\{(\s*)([^{}]*?)(\s*)\}/g, (_, a, s, b) => `\\text{${a}${T(s)}${b}}`);
-/** Una fórmula con \qquad son varias, una al lado de otra: si la columna es estrecha, cada una baja a su línea. */
-function partes(t) {
-  const r = ['']; let n = 0; for (const [s] of t.matchAll(/\\[A-Za-z]+|\\.|[{}]|[^\\{}]+/gs)) { if (s === '\\qquad' && !n) { r.push(''); continue; } if (/^(\{|\\left|\\begin)$/.test(s)) n++; else if (/^(\}|\\right|\\end)$/.test(s)) n--; r[r.length - 1] += s; } return r.map(x => x.trim()).filter(Boolean);
-}
-/** Macros del libro. Los colores son los de las figuras. */
-export const MACROS = {
-  '\\azul': '\\htmlClass{m-azul}{#1}', '\\rojo': '\\htmlClass{m-rojo}{#1}', '\\verde': '\\htmlClass{m-verde}{#1}', '\\ocre': '\\htmlClass{m-ocre}{#1}', '\\tenue': '\\htmlClass{m-tenue}{#1}',
-  '\\R': '\\mathbb{R}', '\\C': '\\mathbb{C}', '\\Z': '\\mathbb{Z}', '\\x': '\\mathbf{x}', '\\y': '\\mathbf{y}', '\\ip': '\\left\\langle #1,\\,#2\\right\\rangle', '\\norma': '\\left|#1\\right|', '\\dd': '\\mathop{}\\!d',
-  '\\sin': '\\operatorname{sen}', '\\sinh': '\\operatorname{senh}', '\\tr': '\\operatorname{tr}', '\\sgn': '\\operatorname{sgn}', '\\SO': '\\mathrm{SO}', '\\SE': '\\mathrm{SE}', '\\so': '\\mathfrak{so}', '\\se': '\\mathfrak{se}', '\\id': '\\mathrm{id}', '\\parc': '\\frac{\\partial #1}{\\partial #2}'
-};
-/** Las macros en el idioma actual: «sen» en español, «sin» en inglés. */
-export const macros = () => idioma() === 'es' ? { ...MACROS } : { ...MACROS, '\\sin': '\\operatorname{sin}', '\\sinh': '\\operatorname{sinh}' };
+export { texHTML, texLinea, MACROS, macros };
 export const numero = (v, d = 3) => {
   if (v === null || v === undefined || Number.isNaN(v)) return '—'; if (!Number.isFinite(v)) return v > 0 ? '∞' : '−∞';
   const r = Math.abs(v) < 0.5 * 10 ** -d ? 0 : v, s = r.toFixed(d).replace('-', '−'); return idioma() === 'es' ? s.replace('.', ',') : s;

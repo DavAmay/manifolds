@@ -9,7 +9,7 @@
 //   :::guiado …               ejercicio por pasos: «--- paso» con respuesta:, etiqueta:, vars:, pista:, explica:, error: a => b, opcion: +/− …
 //   :::practica id            ejercicio con datos al azar (js/libro/practica.js)
 //   :::figura id caso1,caso2 modo   una figura, con los casos y el modo que admita (js/figuras/diagrama.js)
-import { texHTML } from '../escena/vista.js';
+import { texHTML, texLinea } from '../escena/formula.js';
 import { T, idioma } from '../idioma/idioma.js';
 
 export const NOMBRES = { definicion: 'Definición', proposicion: 'Proposición', teorema: 'Teorema', lema: 'Lema', corolario: 'Corolario', ejemplo: 'Ejemplo', observacion: 'Observación' };
@@ -66,7 +66,7 @@ export function numerar(sec, doc) {
 export const formula = (tex, bloque) => texHTML(tex, bloque);
 export function enLinea(s, ctx = {}) {
   const g = [], G = h => `\u0001${g.push(h) - 1}\u0002`;
-  s = s.replace(/\$([^$]+)\$([.,;:!?)»”…]*)/g, (_, t, p) => { t = t.replace(/\n/g, ' '); ctx.formulas?.push(t); const h = texHTML(t); return G(p || t.length < 34 ? `<span class="nb${t.length < 27 ? '' : t.length < 34 ? ' media' : ' larga'}">${h}${p}</span>` : h); });
+  s = s.replace(/\$([^$]+)\$([.,;:!?)»”…]*)/g, (_, t, p) => { t = t.replace(/\n/g, ' '); ctx.formulas?.push(t); return G(texLinea(t, p)); });
   s = s.replace(/`([^`\n]+)`/g, (_, t) => G(`<code>${escapar(t)}</code>`));
   s = escapar(s);
   s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, id, txt) => G(ctx.ref ? ctx.ref(id, txt) : txt || id));

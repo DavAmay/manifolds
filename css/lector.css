@@ -130,9 +130,6 @@ main{display:block}
 .texto li{margin:.3em 0;padding-left:.15em}
 .texto ol>li::marker{font-variant-numeric:tabular-nums;color:var(--tinta-2)}
 .texto .katex-display{break-inside:avoid}
-.nb{white-space:nowrap}@container marco (max-width:420px){.nb.media,.nb.media .katex-html{white-space:normal}}
-/* en columnas estrechas las fórmulas se parten después de una relación, nunca dentro de un bloque ni antes del signo de puntuación */
-@container marco (max-width:560px){.nb.larga .katex-html{white-space:normal}.texto .katex-display>.katex{white-space:normal}.texto .katex-display>.katex>.katex-html{display:block;white-space:normal;line-height:1.9}.texto .katex-display>.katex>.katex-html>.newline{display:none}}
 .roto{color:var(--rojo)}
 a.ref{color:inherit;text-decoration-color:var(--hilo-2);white-space:nowrap}a.ref.larga{white-space:normal}
 a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
@@ -191,7 +188,7 @@ a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .g-dice.bien{color:var(--verde)}.g-dice.mal{color:var(--rojo)}
 .g-pistas p{margin:.5em 0 0;text-indent:0}.g-pistas b{font-weight:600}
 .g-paso.acertado .g-teclas,.g-paso.acertado .g-vista,.g-paso.acertado .g-linea .b,.g-paso.acertado .g-pistas{display:none}.g-paso.acertado .g-campo{border-color:transparent;padding-left:0;background:none}
-.g-sol .katex-display{text-align:left;justify-content:flex-start;margin:.35em 0}.g-sol .katex-display>.katex{text-align:left}
+.g-sol .katex-display{justify-content:flex-start;margin:.35em 0}
 .g-sol{margin-top:.5em}.g-sol p{margin:.35em 0 0;text-indent:0}
 .g-ops{display:grid;gap:7px;margin-top:.6em}
 .g-op{min-height:44px;padding:.5em .9em;border:1px solid var(--hilo-2);border-radius:8px;background:var(--papel);color:var(--tinta);font:400 1em/1.45 var(--letra);text-align:left}
@@ -258,7 +255,6 @@ textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:trans
 .en-paginas .fig-vistas:not([data-reparto=columna]) .vista:not(:only-child){min-width:min(100%,200px)!important}
 .col-corta:not(.col-minima) .fig-vistas:not([data-reparto=columna]) .vista:not(:only-child){flex-basis:calc(50% - 12px);min-width:0!important}
 .col-minima .fig-vistas:not([data-reparto=columna]) .vista:not(:only-child){min-width:100%!important;max-height:calc(var(--alto,700px)*.25)}
-.col-corta .nb.larga .katex-html{white-space:normal}.col-corta .texto .katex-display>.katex{white-space:normal}.col-corta .texto .katex-display>.katex>.katex-html{display:block;white-space:normal;line-height:1.9}.col-corta .texto .katex-display>.katex>.katex-html>.newline{display:none}
 .col-minima .fig-controles{font-size:14px}
 .en-paginas .fig-vistas[data-reparto=columna] .vista:not(:only-child){max-height:calc(var(--alto,700px)*.25)}
 .en-paginas .lamina{break-inside:auto}.en-paginas .lamina figcaption{break-inside:avoid}
@@ -291,5 +287,5 @@ textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:trans
 .ap-indice a{min-height:44px;display:flex;align-items:center;color:var(--azul);text-decoration:none}
 .ap-indice a:hover{text-decoration:underline}
 .ap-pruebas td{vertical-align:baseline}
-.ap-pruebas{font-size:.9em}.ap-pruebas .katex{font-size:1.04em;white-space:normal}.ap-pruebas td:not(:first-child),.ap-pruebas th:not(:first-child){padding-left:12px;font:400 14px/1.4 var(--ui);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.ap-pruebas{font-size:.9em}.ap-pruebas .katex{font-size:1.04em}.ap-pruebas td:not(:first-child),.ap-pruebas th:not(:first-child){padding-left:12px;font:400 14px/1.4 var(--ui);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .ap-pruebas .mal{color:var(--rojo)}

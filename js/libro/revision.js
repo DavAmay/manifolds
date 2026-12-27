@@ -1,7 +1,7 @@
 // Lo que se le pide a Claude y cómo se lee su respuesta.
 // La regla de fondo: Claude señala y pregunta; la demostración la escribe quien estudia.
 import { escapar } from './marcado.js';
-import { macros } from '../escena/vista.js';
+import { macros, envolver } from '../escena/formula.js';
 import { idioma } from '../idioma/idioma.js';
 
 const ES = {}, EN = {}, L = () => idioma() === 'es' ? ES : EN;
@@ -111,7 +111,7 @@ export function leerRevision(t) {
 
 /** Texto de Claude → HTML seguro: se escapa todo y solo se interpretan énfasis, listas y fórmulas. */
 export function seguro(t) {
-  const { '\\R': R, '\\sin': sen, '\\ip': ip, '\\norma': no } = macros(), g = [], G = (tex, b, sig = '') => { let x; try { x = window.katex.renderToString(tex, { displayMode: b, throwOnError: true, trust: false, strict: false, maxExpand: 300, macros: { '\\R': R, '\\sin': sen, '\\ip': ip, '\\norma': no } }); } catch { x = `<code>${escapar(tex)}</code>`; } if (sig) x = `<span class="nb${tex.length < 27 ? '' : ' larga'}">${x}${escapar(sig)}</span>`; return `\u0001${g.push(x) - 1}\u0002`; };
+  const { '\\R': R, '\\sin': sen, '\\ip': ip, '\\norma': no } = macros(), g = [], G = (tex, b, sig = '') => { let x; try { x = envolver(tex, b, t => window.katex.renderToString(t, { displayMode: b, throwOnError: true, trust: false, strict: false, maxExpand: 300, macros: { '\\R': R, '\\sin': sen, '\\ip': ip, '\\norma': no } }), sig); } catch { x = `<code>${escapar(tex)}</code>${sig}`; } return `\u0001${g.push(x) - 1}\u0002`; };
   let s = String(t || '').replace(/[\u0001\u0002]/g, '').replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (_, a, b) => G(a ?? b, true)).replace(/(?:\$([^$\n]+?)\$|\\\(([\s\S]+?)\\\))([.,;:!?)»”…]*)/g, (_, a, b, sig) => G(a ?? b, false, sig));
   s = escapar(s).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(«“])\*([^*\s][^*\n]*)\*/g, '$1<i>$2</i>').replace(/`([^`\n]+)`/g, '<code>$1</code>');
   s = s.split(/\n{2,}/).map(p => { const L = p.split('\n'); if (L.every(l => /^\s*([-•]|\d+[.)])\s+/.test(l))) return `<ul>${L.map(l => `<li>${l.replace(/^\s*([-•]|\d+[.)])\s+/, '')}</li>`).join('')}</ul>`; return `<p>${p.replace(/\n/g, '<br>')}</p>`; }).join('');

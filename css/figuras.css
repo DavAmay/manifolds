@@ -21,8 +21,7 @@
 .fig-icono svg{width:22px;height:22px}
 .fig-panel{padding:6px 2px 0;max-width:760px;margin:0 auto}
 .fig-formula:empty,.fig-lecturas:empty,.fig-controles:empty{display:none}
-.fig-formula .katex-display{margin:.35em 0 .55em}.fig-formula{container:formula/inline-size}
-@container formula (max-width:560px){.fig-formula .katex-display>.katex{white-space:normal}.fig-formula .katex-display>.katex>.katex-html{display:block;white-space:normal;line-height:1.9}}
+.fig-formula .katex-display{margin:.35em 0 .55em}
 .fig-lecturas{display:flex;flex-wrap:wrap;gap:4px 26px;justify-content:center;margin:4px 0 8px;font-variant-numeric:tabular-nums}
 .lectura{display:inline-flex;align-items:baseline;gap:7px}
 .lectura output{min-width:3.4em;font-size:15px}

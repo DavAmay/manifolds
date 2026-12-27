@@ -5,7 +5,7 @@ import { T, idioma } from '../idioma/idioma.js';
 import { almacen, ajustes } from './plataforma.js';
 import { leerRespuesta, comparar, diagnostico, listaVars, leerDominio } from '../motor/respuesta.js';
 import { analizar, aTeX } from '../motor/expresion.js';
-import { texHTML } from '../escena/vista.js';
+import { texHTML, texLinea } from '../escena/formula.js';
 
 const leido = (sec, id) => almacen.leer('progreso', sec)?.guia?.[id] || {};
 const anota = (sec, id, f) => almacen.cambiar('progreso', sec, a => ({ guia: { ...a.guia, [id]: { ...a.guia?.[id], ...f, f: Date.now() } } }));
@@ -29,7 +29,7 @@ function montarPaso(li, d, g, { guardar, alResolver, cambio }) {
     const L = d.ops.map(([si, t, por]) => h('button', { type: 'button', class: 'g-op', onclick: e => { if (hecho()) return; L.forEach(b => b.classList.remove('elegida')); e.currentTarget.classList.add('elegida', si ? 'si' : 'no'); if (si) { if (por) d.explica = por + (d.explica ? ' ' + d.explica : ''); bien(); } else mal(por || T('No es esta. Vuelve a pensarlo.')); }, html: t })); li.append(h('div', { class: 'g-ops' }, L)); if (hecho()) { const i = d.ops.findIndex(o => o[0]); L[i].classList.add('elegida', 'si'); if (d.ops[i][2]) d.explica = d.ops[i][2] + (d.explica ? ' ' + d.explica : ''); }
   } else {
     campo = h('input', { type: 'text', class: 'g-campo', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': 'Tu respuesta', placeholder: buena.length > 1 ? `(${buena.map(() => '…').join(', ')})` : '…' }); campo.value = g.t || ''; vista = h('div', { class: 'g-vista', 'aria-hidden': 'true' });
-    const ver = () => { try { vista.innerHTML = campo.value.trim() ? texHTML(aTeX(analizar(campo.value.replace(/^[^=]*=/, '')))) : ''; } catch { /* a medio escribir */ } }, comprobar = () => {
+    const ver = () => { try { vista.innerHTML = campo.value.trim() ? texLinea(aTeX(analizar(campo.value.replace(/^[^=]*=/, '')))) : ''; } catch { /* a medio escribir */ } }, comprobar = () => {
       g.t = campo.value; let mia; try { mia = leerRespuesta(campo.value, vars); } catch (e) { dice.className = 'g-dice'; dice.textContent = e.message + (e.name === 'ErrorExpresion' ? T('. Escribe los productos con espacio o con * y las potencias con ^.') : ''); guardar(g); return; }
       const op = { dominio: dom, proporcional: !!d.proporcional }, r = comparar(mia, buena, vars, op); if (r.ok) return bien(); for (const [e, t] of d.errores || []) try { if (comparar(mia, leerRespuesta(e, vars), vars, op).ok) return mal(t); } catch { /* patrón que no aplica */ } mal(diagnostico(r)); };
     campo.addEventListener('input', () => { ver(); dice.textContent = ''; }); campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); comprobar(); } }); const tec = teclas(campo, vars, ver); tec.hidden = true; campo.addEventListener('focus', () => { if (g.ok) return; tec.hidden = false; cambio(); });
