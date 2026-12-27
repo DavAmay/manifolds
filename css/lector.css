@@ -163,7 +163,7 @@ a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .demo-pie,.det-pie{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:.7em;font-family:var(--ui);break-inside:avoid}
 .demo-reto{flex:1 1 100%;margin:0 0 2px!important;font:italic 400 1.18em/1.4 var(--letra);font-size:var(--cuerpo);color:var(--azul)}
 .demo-pie .b.liso:first-child{margin-left:-10px}
-.b.chico{min-height:40px;padding:0 13px;font-size:14.5px}
+.b.chico{min-height:40px;padding:6px 13px;font-size:14.5px}
 .b.chico[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:var(--papel)}
 
 /* ejercicios por pasos */

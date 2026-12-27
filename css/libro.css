@@ -57,11 +57,11 @@ x-tex.suelta .katex-html{white-space:normal}
 .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* botones */
-.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--hilo-2);background:transparent;font-family:var(--ui);font-weight:560;font-style:normal;font-size:15.5px;line-height:1.2;text-decoration:none;color:var(--tinta);text-align:center}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:7px 18px;border-radius:8px;border:1px solid var(--hilo-2);background:transparent;font-family:var(--ui);font-weight:560;font-style:normal;font-size:15.5px;line-height:1.2;text-decoration:none;color:var(--tinta);text-align:center}
 .b:hover{background:var(--papel-2)}
 .b.lleno{background:var(--boton);color:var(--sobre-boton);border-color:var(--boton)}
 .b.lleno:hover{filter:brightness(1.12)}
 .b.azul{background:var(--azul);border-color:var(--azul);color:var(--papel)}
-.b.liso{border-color:transparent;padding:0 10px;color:var(--azul)}
+.b.liso{border-color:transparent;padding:7px 10px;color:var(--azul)}
 .b:disabled{opacity:.45;cursor:default}
 .b svg{width:20px;height:20px}
