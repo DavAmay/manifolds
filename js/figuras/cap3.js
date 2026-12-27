@@ -163,7 +163,7 @@ definir('puntos', (fig, op) => {
 });
 
 // ---------- la indicatriz como sección cercana ----------
-const DUPIN = { el: ['Elíptico', 1.1, .5, '1/3 u^3 - 1/4 u v^2'], hi: ['Hiperbólico', 1, -.7, '1/4 u^3 + 1/3 u^2 v'], pa: ['Parabólico', 1.1, 0, '1/4 v^3 + 1/5 u^2 v'], pl: ['Plano', 0, 0, '(u^3 - 3u v^2)/2'] };
+const DUPIN = { el: ['Elíptico', 1.1, .5, '1/3 u^3 - 1/4 u v^2'], hi: ['Hiperbólico', 1, -.7, '1/4 u^3 + 1/3 u^2 v'], pa: ['Parabólico', 1.1, 0, '1/4 v^3 + 1/5 u^2 v'], pl: ['Punto plano', 0, 0, '(u^3 - 3u v^2)/2'] };
 definir('dupin', fig => {
   const R = 2.3, E = fig.espacio({ radio: 1.7, razon: '1 / 1', ancho: '50%', el: .4 }), P = fig.plano({ x: [-R, R], y: [-R, R], razon: '1 / 1', ancho: '48%', ejes: true, marcas: false, titulo: 'T_pS\\ \\text{ampliado}', tituloTeX: true }), s = E.superficie({ lineas: [.23, .23] }), a1 = E.parche({ color: 'azul', alfa: .16 }), a2 = E.parche({ color: 'rojo', alfa: .16 }), c1 = E.linea({ color: 'azul', ancho: 3, capa: 1.3, oculta: .3 }), c2 = E.linea({ color: 'rojo', ancho: 3, capa: 1.3, oculta: .3 }), p = E.punto({ tex: 'p', dx: -12, dy: 12 }); p.poner([0, 0, 0]);
   const i1 = P.linea({ color: 'tenue', ancho: 1.8, raya: [6, 5] }), i2 = P.linea({ color: 'tenue', ancho: 1.8, raya: [6, 5] }), d1 = P.linea({ color: 'azul', ancho: 2.6 }), d2 = P.linea({ color: 'rojo', ancho: 2.6 }), o = P.punto({ tam: 6 }); o.poner([0, 0]);

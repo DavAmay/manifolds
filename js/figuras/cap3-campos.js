@@ -113,7 +113,7 @@ definir('redes', fig => {
 const PARES = {
   cizalla: { n: 'X = (1, 0), Y = (0, x)', X: () => [1, 0], Y: x => [0, x], C: () => [0, 1], p: [-.5, -.7], nota: '[<i>X</i>, <i>Y</i>] = (0, 1): el camino no se cierra, aunque los dos campos son muy sencillos.' },
   giro: { n: 'Rotación y traslación', X: (x, y) => [-y, x], Y: () => [1, 0], C: () => [0, -1], p: [.6, .3], nota: 'Girar y trasladar no conmutan: el corchete es otra traslación, (0, −1).' },
-  conmutan: { n: 'Rotación y homotecia', X: (x, y) => [-y, x], Y: (x, y) => [x, y], C: () => [0, 0], p: [.8, .2], nota: '[<i>X</i>, <i>Y</i>] = 0: el camino se cierra siempre. Los dos campos son las velocidades de las coordenadas polares (<i>θ</i>, ln <i>r</i>).' },
+  conmutan: { n: 'Rotación y homotecia', X: (x, y) => [-y, x], Y: (x, y) => [x, y], C: () => [0, 0], p: [.8, .2], nota: '[<i>X</i>, <i>Y</i>] = 0: el camino se cierra siempre. Los dos campos son las velocidades de las coordenadas polares (<i>θ</i>, log <i>r</i>).' },
   polares: { n: 'Vectores polares unitarios', X: (x, y) => { const r = Math.hypot(x, y); return [x / r, y / r]; }, Y: (x, y) => { const r = Math.hypot(x, y); return [-y / r, x / r]; }, C: (x, y) => { const r2 = x * x + y * y; return [y / r2, -x / r2]; }, p: [.8, .4], nota: 'Son ortonormales y sus trayectorias forman la red polar, pero [<i>X</i>, <i>Y</i>] = −<i>Y</i>/<i>r</i> ≠ 0: ninguna parametrización los tiene como velocidades de sus curvas coordenadas.' },
   curvo: { n: 'X = (1, 0), Y = (0, x²)', X: () => [1, 0], Y: x => [0, x * x], C: x => [0, 2 * x], p: [.5, -.6], nota: '[<i>X</i>, <i>Y</i>] = (0, 2<i>x</i>): el hueco depende del punto de partida, y es de orden mayor cuando <i>p</i> está en la recta <i>x</i> = 0.' }
 };
