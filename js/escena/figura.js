@@ -21,7 +21,7 @@ export const quieto = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 
 export class Figura {
   constructor(nodo, op = {}) {
-    this.nodo = nodo; this.op = op; this.v = {}; this.vistas = []; this.oyentes = []; this.anim = null; this.visible = true; this.cambio = true; this.usados = {};
+    this.nodo = nodo; this.op = op; this.v = {}; this.vistas = []; this.oyentes = []; this.propiedades = []; this.anim = null; this.visible = true; this.cambio = true; this.usados = {};
     nodo.classList.add('fig');
     nodo.innerHTML = '<div class="fig-cuerpo"><div class="fig-vistas"></div><div class="fig-panel"><div class="fig-formula"></div><div class="fig-lecturas"></div><div class="fig-controles"></div></div></div><div class="fig-acciones"></div>';
     const q = s => nodo.querySelector(s); this.dVistas = q('.fig-vistas'); this.dPanel = q('.fig-panel'); this.dFormula = q('.fig-formula'); this.dLect = q('.fig-lecturas'); this.dCtrl = q('.fig-controles');
@@ -81,6 +81,8 @@ export class Figura {
   /** Fila que agrupa casillas y botones consecutivos. */
   grupo() { const u = this.dCtrl.lastElementChild; if (u?.classList.contains('fila')) return u; const g = document.createElement('div'); g.className = 'fila'; this.dCtrl.append(g); return g; }
 
+  /** Algo que el dibujo debe cumplir en cualquier estado: error() devuelve cuánto se aparta, medido sobre lo que se ha dibujado. Lo recorre pruebas/navegador/figuras.cjs. */
+  propiedad(texto, error, tol = 1e-6) { this.propiedades.push({ texto, error, tol }); return this; }
   al(f) { this.oyentes.push(f); return this; }
   cambiar() { this.cambio = true; this.pedir(); }
   pedir() { if (this.rota || this.muerta) return; cola.add(this); if (!raf) raf = requestAnimationFrame(cuadro); }

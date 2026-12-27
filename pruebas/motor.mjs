@@ -6,7 +6,9 @@ import { Superficie, elipseMetrica } from '../js/motor/superficies.js';
 import { Implicita } from '../js/motor/implicitas.js';
 import { integrarFrenet, defectoOrtonormal, expSE3 } from '../js/motor/lie.js';
 import { integrar, ceros, raiz, rk4 } from '../js/motor/numerico.js';
-import { norma, resta, punto, dist } from '../js/motor/vec.js';
+import { norma, resta, punto, dist, cruz, unit, mas } from '../js/motor/vec.js';
+import { forma, tipo, anguloAsintotico, seguir, subir, CAMPOS, coordenadas, tangente, curvaturas } from '../js/motor/curvatura.js';
+import { Reglada, Revolucion } from '../js/motor/regladas.js';
 let mal = 0, bien = 0;
 const cerca = (n, a, b, e = 1e-9) => { if (Math.abs(a - b) <= e * (1 + Math.abs(b))) bien++; else { mal++; console.log('✗', n, 'obtenido', a, 'esperado', b); } };
 const igual = (n, a, b) => { if (a === b) bien++; else { mal++; console.log('✗', n, '\n   obtenido ', a, '\n   esperado ', b); } };
@@ -67,6 +69,35 @@ for (const m of ['cos(', '2+*3', '(1,2', 'x$', 'si(t>0,1)']) { let e = null; try
   cerca('área poliedro', A, 4 * Math.PI, .02); igual('orientación', or, 0);
   // característica de Euler V - E + F = 2: la malla es una esfera cerrada
   const ar = new Set(); for (let q = 0; q < M.idx.length; q += 3) for (const [i, j] of [[0, 1], [1, 2], [2, 0]]) { const a = M.idx[q + i], b = M.idx[q + j]; ar.add(Math.min(a, b) + ',' + Math.max(a, b)); } const usados = new Set(M.idx); igual('Euler', usados.size - ar.size + M.idx.length / 3, 2); }
+// --- la aplicación de Gauss
+{
+  const PI = Math.PI, S = new Superficie('(u + v^2/5, v - u v/4, u^2/2 - u v + v^3/6)', { u: [-1, 1], v: [-1, 1] }), s = S.en(.3, -.4), h = 1e-5;
+  for (const sg of [1, -1]) {
+    const W = forma(s, sg), Nu = [0, 1, 2].map(i => sg * (S.en(.3 + h, -.4).N[i] - S.en(.3 - h, -.4).N[i]) / (2 * h)), Nv = [0, 1, 2].map(i => sg * (S.en(.3, -.4 + h).N[i] - S.en(.3, -.4 - h).N[i]) / (2 * h));
+    cerca('dN(x_u) = N_u', dist(W.dN(s.xu), Nu), 0, 1e-8); cerca('dN(x_v) = N_v', dist(W.dN(s.xv), Nv), 0, 1e-8);
+    cerca('Weingarten u', dist(tangente(s, -W.A[0][0], -W.A[1][0]), Nu), 0, 1e-8); cerca('Weingarten v', dist(tangente(s, -W.A[0][1], -W.A[1][1]), Nv), 0, 1e-8);
+    cerca('K', W.K, s.K); cerca('H', W.H, sg * s.H); cerca('e1 ⟂ e2', punto(W.e1, W.e2), 0); cerca('base positiva', punto(cruz(W.e1, W.e2), W.N), 1); cerca('II(e1,e2)', W.II(W.e1, W.e2), 0); if (W.k1 < W.k2) { mal++; console.log('✗ k1 < k2'); }
+    const w = tangente(s, .7, -1.1), [a, b] = coordenadas(s, w); cerca('coordenadas a', a, .7); cerca('coordenadas b', b, -1.1); cerca('II en coordenadas', W.II(w), W.e * a * a + 2 * W.f * a * b + W.g * b * b); const c = W.conjugada(w); cerca('conjugada', W.II(w, c), 0);
+  }
+  const si = new Superficie('(u, v, v^2 - u^2)', { u: [-1, 1], v: [-1, 1] }), q = forma(si.en(0, 0)); cerca('silla k1', q.k1, 2); cerca('silla k2', q.k2, -2); cerca('asintóticas a 45°', anguloAsintotico(q), PI / 4); igual('hiperbólico', tipo(q), 'hiperbolico');
+  igual('plano', tipo(forma(new Superficie('(u, v, u^3 - 3u v^2)').en(0, 0))), 'plano'); igual('parabólico', tipo(forma(new Superficie('(cos(u), sin(u), v)').en(.4, .2))), 'parabolico'); igual('elíptico', tipo(forma(new Superficie('(u, v, u^2 + 2v^2)').en(.1, .2))), 'eliptico');
+  // las curvas asintóticas del hiperboloide de una hoja son sus rectas
+  const Hi = new Superficie('(cosh(v) cos(u), cosh(v) sin(u), sinh(v))', { u: [0, 2 * PI], v: [-1.5, 1.5], cierraU: true }), L = subir(Hi, seguir(Hi, [.7, .2], CAMPOS.asintotica(1), { h: .02, n: 600 })), d = unit(resta(L.at(-1), L[0])); let m = 0; for (const x of L) { const y = resta(x, L[0]); m = Math.max(m, norma(resta(y, mas([0, 0, 0], punto(y, d), d)))); } cerca('asintóticas rectas', m, 0, 1e-7);
+  // línea de curvatura del toro: un paralelo o un meridiano, cerrado
+  const To = new Superficie('((2 + cos(u)/2) cos(v), (2 + cos(u)/2) sin(v), sin(u)/2)', { u: [0, 2 * PI], v: [0, 2 * PI], cierraU: true, cierraV: true }), me = seguir(To, [1, 2], CAMPOS.principal(1), { h: .05, n: 900 }); igual('meridiano cerrado', me.cerrada, true); cerca('v constante', Math.max(...me.map(z => Math.abs(z[1] - 2))), 0, 1e-9);
+  // parametrización del elipsoide y del paraboloide por líneas de curvatura
+  for (const f of ['(sqrt(A/(A-C)) cos(u) sqrt(A-C-(B-C) sin(v)^2), sqrt(B) sin(u) cos(v), sqrt(C/(A-C)) sin(v) sqrt(B-C+(A-B) sin(u)^2))', '(sqrt(A) v cos(u), sqrt(B) sin(u) sqrt(v^2+A-B), (v^2+(A-B) sin(u)^2)/2)']) { const E = new Superficie(f, { params: { A: 4, B: 2.2, C: 1 } }); for (const [u, v] of [[.4, .5], [2, .9], [1.2, .3]]) { const z = E.en(u, v); cerca('F = 0', z.F, 0, 1e-12); cerca('f = 0', z.f, 0, 1e-12); const x = z.x; cerca('está en la superficie', f.includes('C') ? x[0] ** 2 / 4 + x[1] ** 2 / 2.2 + x[2] ** 2 : x[0] ** 2 / 4 + x[1] ** 2 / 2.2 - 2 * x[2], f.includes('C') ? 1 : 0, 1e-12); } }
+  const M = To.malla(12, 12), Q = curvaturas(To, M); let e = 0; for (let i = 0; i < M.n; i++) { const u = M.uv[2 * i], r = .5, a = 2; e = Math.max(e, Math.abs(Q.K[i] - Math.cos(u) / (r * (a + r * Math.cos(u)))), Math.abs(Math.abs(Q.H[i]) - Math.abs((1 / r + Math.cos(u) / (a + r * Math.cos(u))) / 2))); } cerca('K y H en la malla', e, 0, 1e-6);
+}
+// --- superficies regladas y de revolución
+{
+  const R = new Reglada('(cos(t), sin(t), 0)', '(-sin(t), cos(t), 1)', { t: [0, 6.3] }), S = new Superficie('(cos(u) - v sin(u), sin(u) + v cos(u), v)'); for (const [t, v] of [[.3, .5], [2, -1.2]]) { const r = Math.SQRT2 * v; cerca('hiperboloide K', R.K(t, r), S.en(t, v).K); cerca('estricción', dist(R.en(t).beta, R.en(t).a), 0); cerca('punto', dist(R.punto(t, r), S.punto(t, v)), 0); }
+  cerca('λ hiperboloide', Math.abs(R.en(1).lambda), 1); const G = new Reglada('(cos(t) + 1/2, sin(2t), t/3)', '(sin(t), 1 + t/4, cos(3t))', { t: [0, 2] }), t = .8, z = G.en(t), h = 1e-5, db = resta(G.en(t + h).beta, G.en(t - h).beta).map(x => x / (2 * h)); cerca('⟨β\', w\'⟩ = 0', punto(db, z.dw), 0, 1e-7);
+  { const F = new Superficie('(cos(u) + 1/2 + v sin(u)/sqrt(sin(u)^2 + (1+u/4)^2 + cos(3u)^2), sin(2u) + v (1+u/4)/sqrt(sin(u)^2 + (1+u/4)^2 + cos(3u)^2), u/3 + v cos(3u)/sqrt(sin(u)^2 + (1+u/4)^2 + cos(3u)^2))'); cerca('K general', G.K(t, .7), F.en(t, .7).K, 1e-9); }
+  const T = new Reglada('(cos(t), sin(t), t/3)', '(-sin(t), cos(t), 1/3)', { t: [0, 6] }); cerca('tangente: λ = 0', T.en(1.1).lambda, 0); cerca('tangente: estricción en la curva', dist(T.en(1.1).beta, T.en(1.1).a), 0); igual('cilindro sin estricción', new Reglada('(cos(t), sin(t), 0)', '(0, 0, 1)').en(1).beta, null);
+  for (const [K, c, v] of [[1, .6, [-1.4, 1.4]], [1, 1, [-1.4, 1.4]], [1, 1.5, [-.6, .6]]]) { const s = new Revolucion({ phi: x => c * Math.cos(x), dphi: x => -c * Math.sin(x), ddphi: x => -c * Math.cos(x), v }); const p = s.en(.7, .4); cerca('K constante', p.K, K); cerca('K = eg/EG', p.e * p.g / (p.E * p.G), K); const h = 1e-5; cerca('ψ\'', (s.psi(.4 + h) - s.psi(.4 - h)) / (2 * h), s.dpsi(.4), 1e-8); }
+  const ps = new Revolucion({ phi: Math.exp, dphi: Math.exp, ddphi: Math.exp, v: [-3, 0] }), p = ps.en(1, -.7); cerca('seudoesfera', p.K, -1); cerca('tractriz: distancia al eje sobre la tangente', Math.hypot(p.x[0], p.x[1]) / Math.hypot(p.xv[0], p.xv[1]), 1);
+}
 // --- Frenet en SE(3)
 {
   const k = 1.2, tau = -.5, r = integrarFrenet(() => k, () => tau, 0, 7, 9), u = r.at(-1), a = k / (k * k + tau * tau), b = -tau / (k * k + tau * tau), w = Math.sqrt(k * k + tau * tau);
