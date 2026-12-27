@@ -26,11 +26,14 @@
 .lectura{display:inline-flex;align-items:baseline;gap:7px}
 .lectura output{min-width:3.4em;font-size:15px}
 .fig-controles{display:grid;gap:2px}
-.desl{display:grid;grid-template-columns:minmax(2.2em,auto) 1fr 4.6em;align-items:center;gap:10px;min-height:44px}
-.desl.con-play{grid-template-columns:44px minmax(1.4em,auto) 1fr 4.6em;gap:6px 10px}
-.desl label{text-align:right;color:var(--c,var(--tinta))}
-.desl output{font-variant-numeric:tabular-nums;color:var(--tinta-2);font-size:14px}
-.desl-play{color:var(--tinta)}
+/* si el nombre es largo y la pantalla estrecha, el control pasa entero a otra línea: nunca queda un recorrido demasiado corto para el dedo */
+.desl{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:44px}
+.desl label{flex:0 1 auto;min-width:2.2em;text-align:right;color:var(--c,var(--tinta))}
+.desl.con-play label{min-width:1.4em}
+.desl-via{flex:1 1 200px;display:flex;align-items:center;gap:10px;min-width:0}
+.desl input{flex:1 1 0;min-width:0}
+.desl output{flex:0 0 4.6em;font-variant-numeric:tabular-nums;color:var(--tinta-2);font-size:14px}
+.desl-play{flex:0 0 44px;color:var(--tinta)}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;--c2:var(--c,var(--tinta))}
 input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--c2) var(--p,50%),var(--hilo-2) var(--p,50%))}
 input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:linear-gradient(to right,var(--c2) var(--p,50%),var(--hilo-2) var(--p,50%))}

@@ -6,7 +6,7 @@ import { numero, texHTML } from '../escena/vista.js';
 import { Superficie } from '../motor/superficies.js';
 import { componentes, aTeX, variables } from '../motor/expresion.js';
 import { Cinta } from '../motor/cinta.js';
-import { por, suma, cruz, norma, punto, acotar, TAU } from '../motor/vec.js';
+import { por, suma, resta, cruz, norma, punto, acotar, TAU } from '../motor/vec.js';
 import { T as tr } from '../idioma/idioma.js';
 
 const PI = Math.PI;
@@ -14,6 +14,10 @@ const ESFERA = { f: '(sin(u) cos(v), sin(u) sin(v), cos(u))', D: [[0, PI], [0, T
 const CILINDRO = (h, r) => ({ f: '(cos(u), sin(u), v)', D: [[0, TAU], [-h, h]], cierra: [true, false], paso: [PI / 8, h / 4], r, el: .3 });
 const PLANO = (a, b, r, p = .5) => ({ f: '(u, v, 0)', D: [[-a, a], [-b, b]], cierra: [false, false], paso: [p, p], r, el: .85, igual: true });
 const TORO = { f: '((2 + cos(u)) cos(v), (2 + cos(u)) sin(v), sin(u))', D: [[0, TAU], [0, TAU]], cierra: [true, true], paso: [PI / 4, PI / 8], r: 3.1, el: .7 };
+
+const GRAFICA = (h, D, r, c, el = .4) => ({ f: `(u, v, ${h})`, D: [[-D, D], [-D, D]], cierra: [false, false], paso: [D / 4, D / 4], r, c: [0, 0, c], el, igual: true });
+/** Carta de S² por proyección desde el centro: con ella, la aplicación de Gauss de la gráfica de h se escribe N̂ = ∇h. */
+const CENTRAL = (D, p = .25) => ({ f: '(-u/sqrt(1+u^2+v^2), -v/sqrt(1+u^2+v^2), 1/sqrt(1+u^2+v^2))', D: [[-D, D], [-D, D]], cierra: [false, false], paso: [p, p], r: 1.32, el: .5, igual: true, entera: ESFERA.f }), TEXN = '\\varphi=N,\\qquad N(x,y,h)=\\frac{(-h_x,\\,-h_y,\\,1)}{\\sqrt{1+h_x^2+h_y^2}}';
 
 /** Cada caso: S₁ = X.f(X.D), S₂ = Y.f(Y.D), φ̂ = f en coordenadas; g es φ sin coordenadas; p, un parámetro opcional. */
 export const CASOS = {
@@ -30,7 +34,11 @@ export const CASOS = {
   catenoide: { n: 'Catenoide a helicoide', X: { f: '(cosh(v) cos(u), cosh(v) sin(u), v)', D: [[0, TAU], [-1.3, 1.3]], cierra: [true, false], paso: [PI / 8, .325], r: 2.2, el: .3 }, Y: { f: '(sinh(v) sin(u), -sinh(v) cos(u), u)', D: [[0, TAU], [-1.3, 1.3]], cierra: [false, false], paso: [PI / 8, .325], r: 3.4, c: [0, 0, PI], el: .3 }, f: '(u, v)', g: '\\varphi:\\ \\text{mismos parámetros } (u,v)', q: [5.2, .55], k: .5, nota: 'Isometría local entre dos superficies de formas muy distintas: los dos estiramientos valen 1 en todos los puntos.' },
   cubierta: { n: 'Toro dos veces', X: TORO, Y: TORO, f: '(u, 2v)', g: '\\varphi:\\ \\text{dobla el ángulo } v', q: [.9, 5.65], k: .5, nota: 'Difeomorfismo local en todos los puntos, pero no es inyectiva: cada punto de la imagen viene de dos.' },
   cuadrado: { n: 'ζ ↦ ζ² en la esfera', X: ESFERA, Y: ESFERA, f: '(2 atan(tan(u/2)^2), 2v)', g: '\\varphi=\\pi_N^{-1}\\circ(\\zeta\\mapsto\\zeta^2)\\circ\\pi_N', m: .06, q: [1.25, 5.63], nota: 'Conforme salvo en los dos polos, donde <i>dφ</i> = 0. Acerca <i>p</i> a un polo y mira los estiramientos.' },
-  identidad: { n: 'Cambio de cartas', X: { f: '(2u/(u^2+v^2+1), 2v/(u^2+v^2+1), (u^2+v^2-1)/(u^2+v^2+1))', D: [[-2, 2], [-2, 2]], cierra: [false, false], paso: [.5, .5], r: 1.32, igual: true, entera: ESFERA.f }, Y: { f: '(2u/(u^2+v^2+1), 2v/(u^2+v^2+1), (1-u^2-v^2)/(u^2+v^2+1))', D: [[-2, 2], [-2, 2]], cierra: [false, false], paso: [.5, .5], r: 1.32, igual: true, entera: ESFERA.f }, f: '(u/(u^2+v^2), v/(u^2+v^2))', g: '\\varphi=\\id_{S^2},\\qquad \\x=\\pi_N^{-1},\\quad \\y=\\pi_S^{-1}', carta: 'La expresión en cartas de la identidad es el cambio de coordenadas <i>h</i> = <b>y</b>⁻¹∘<b>x</b>. Aquí es la inversión: las rectas van a circunferencias que pasan por el origen, o a rectas.', q: [.72, -.8], hueco: .12, k: .5, nota: 'Con <i>φ</i> igual a la identidad, su expresión en cartas es el cambio de coordenadas. La matriz convierte componentes de una base en componentes de la otra.' }
+  identidad: { n: 'Cambio de cartas', X: { f: '(2u/(u^2+v^2+1), 2v/(u^2+v^2+1), (u^2+v^2-1)/(u^2+v^2+1))', D: [[-2, 2], [-2, 2]], cierra: [false, false], paso: [.5, .5], r: 1.32, igual: true, entera: ESFERA.f }, Y: { f: '(2u/(u^2+v^2+1), 2v/(u^2+v^2+1), (1-u^2-v^2)/(u^2+v^2+1))', D: [[-2, 2], [-2, 2]], cierra: [false, false], paso: [.5, .5], r: 1.32, igual: true, entera: ESFERA.f }, f: '(u/(u^2+v^2), v/(u^2+v^2))', g: '\\varphi=\\id_{S^2},\\qquad \\x=\\pi_N^{-1},\\quad \\y=\\pi_S^{-1}', carta: 'La expresión en cartas de la identidad es el cambio de coordenadas <i>h</i> = <b>y</b>⁻¹∘<b>x</b>. Aquí es la inversión: las rectas van a circunferencias que pasan por el origen, o a rectas.', q: [.72, -.8], hueco: .12, k: .5, nota: 'Con <i>φ</i> igual a la identidad, su expresión en cartas es el cambio de coordenadas. La matriz convierte componentes de una base en componentes de la otra.' },
+  gausscopa: { n: 'Gauss: copa', X: GRAFICA('u^2/2 + v^2/4', 1.1, 1.75, .4, .5), Y: CENTRAL(1.25), f: '(u, v/2)', g: TEXN, mismo: true, q: [.5, -.55], nota: 'Con la carta central de <i>S</i>², la expresión de <i>N</i> es el gradiente de <i>h</i>, y su matriz es la hessiana. Los dos planos tangentes son paralelos y se dibujan con la misma base: <i>dN<sub>p</sub></i> va de <i>T<sub>p</sub>S</i> en sí mismo.' },
+  gausssilla: { n: 'Gauss: silla', X: GRAFICA('v^2/2 - u^2/2', 1.1, 1.7, 0, .5), Y: CENTRAL(1.25), f: '(-u, v)', g: TEXN, mismo: true, q: [.5, -.55], nota: 'El determinante es negativo: la cuadrícula llega a la esfera dada la vuelta. Es lo que significa <i>K</i> &lt; 0.' },
+  gausscilindro: { n: 'Gauss: cilindro', X: GRAFICA('u^2/2', 1.1, 1.75, .3, .5), Y: CENTRAL(1.25), f: '(u, 0)', g: TEXN, mismo: true, q: [.5, -.55], nota: 'Una columna de la matriz es cero: la imagen de toda la superficie es un arco, y el disco se aplasta en un segmento. <i>K</i> = 0.' },
+  gaussmono: { n: 'Gauss: silla de mono', X: GRAFICA('u^3/3 - u v^2', .95, 1.55, 0, .5), Y: CENTRAL(1.9, .38), f: '(u^2 - v^2, -2u v)', g: TEXN, mismo: true, m: .02, q: [.5, -.4], nota: 'Lleva <i>q</i> al origen: la matriz es cero, y alrededor de ese punto la imagen da dos vueltas, en sentido contrario, por cada vuelta de <i>q</i>.' }
 };
 /** Superficies con nombre para armar una aplicación propia. */
 const SUPERFICIES = {
@@ -134,7 +142,7 @@ const montar = (fig, op) => {
     const D1 = (a, b) => suma(por(a, s.xu), por(b, s.xv)), D2 = (a, b) => suma(por(J[0][0] * a + J[0][1] * b, t.xu), por(J[1][0] * a + J[1][1] * b, t.xv)), k1 = c.k ?? .42, k2 = c.kk ?? k1;
     A.p.poner(s.x); B.p.poner(fuera ? null : t.x); A.a.poner(s.x, por(k1, s.xu)); A.b.poner(s.x, por(k1, s.xv)); A.w.poner(s.x, por(k1, D1(...w))); B.a.poner(t.x, por(k2, D2(1, 0))); B.b.poner(t.x, por(k2, D2(0, 1))); B.w.poner(t.x, por(k2, D2(...w))); for (const o of [B.a, B.b, B.w]) o.ver(!fuera);
     // referencias ortonormales de los dos planos tangentes
-    const e1 = por(1 / norma(s.xu), s.xu), e2 = cruz(s.N, e1), f1 = por(1 / norma(t.xu), t.xu), f2 = t.N ? cruz(t.N, f1) : [0, 0, 0], en2 = z => [punto(z, f1), punto(z, f2)]; M1 = [[punto(s.xu, e1), punto(s.xv, e1)], [0, punto(s.xv, e2)]];
+    const e1 = por(1 / norma(s.xu), s.xu), e2 = cruz(s.N, e1), f1 = c.mismo ? e1 : por(1 / norma(t.xu), t.xu), f2 = t.N ? cruz(t.N, f1) : [0, 0, 0], en2 = z => [punto(z, f1), punto(z, f2)]; M1 = [[punto(s.xu, e1), punto(s.xv, e1)], [0, punto(s.xv, e2)]];
     const deE = (x, y) => { const b = y / M1[1][1]; return [(x - M1[0][1] * b) / M1[0][0], b]; }, circ = Array.from({ length: 97 }, (_, i) => [Math.cos(TAU * i / 96), Math.sin(TAU * i / 96)]), im = circ.map(([x, y]) => D2(...deE(x, y)));
     A.di.ver(v.di); B.di.ver(v.di && !fuera); Q1.di.ver(v.di); Q2.di.ver(v.di); if (v.di) { A.di.puntos(circ.map(([x, y]) => suma(s.x, por(k1, suma(por(x, e1), por(y, e2)))))); B.di.puntos(im.map(z => suma(t.x, por(k2, z)))); Q1.di.puntos(circ); Q2.di.puntos(im.map(en2)); }
     const g = 1.25 * k1, h = 1.25 * k2; A.pl.paralelogramo(s.x, por(g, e1), por(g, e2)); B.pl.ver(!!t.N && !fuera); if (t.N) B.pl.paralelogramo(t.x, por(h, f1), por(h, f2));
@@ -157,6 +165,18 @@ const montar = (fig, op) => {
     Lw.poner(Math.hypot(...W1)); Ld.poner(Math.hypot(...w2)); Ls.poner(tr`${numero(s1)} y ${numero(s2)}`);
     if (Lc) { const cerca1 = x => Math.abs(x - 1) < 2e-3; Lc.poner(s2 < 2e-3 ? 'dφ no es inyectiva' : cerca1(s1) && cerca1(s2) ? 'conserva longitudes' : cerca1(s2 / s1) ? 'conserva ángulos' : cerca1(s1 * s2) ? 'conserva áreas' : 'difeomorfismo local'); }
   });
+  // lo que debe cumplirse con cualquier p y cualquier w
+  const quieto = () => parado || libre || !c, imagen = z => { const r = F.evaluar(1, z, X.params); return Y.punto(r[0][0], r[1][0]); };
+  fig.propiedad('φ dibujada con las cartas es φ', () => { const g = SIN_CARTAS[cual] || (cual.startsWith('gauss') ? (p, q) => X.en(...q).N : null); return quieto() || !g ? 0 : norma(resta(imagen(q), g(X.punto(...q), q, X.params.a))); }, 1e-7)
+    .propiedad('dφ_p(w) es la velocidad de φ∘α', () => { if (quieto() || !B.w.v) return 0; const h = 1e-4, v = por(1 / (2 * h), resta(imagen([q[0] + h * w[0], q[1] + h * w[1]]), imagen([q[0] - h * w[0], q[1] - h * w[1]]))); return norma(resta(v, por(1 / (c.kk ?? c.k ?? .42), B.w.v))) / (1 + norma(v)); }, 1e-5)
+    .propiedad('dφ_p conserva longitudes, ángulos o áreas cuando la nota lo dice', () => { const k = CONSERVA[cual]; if (quieto() || !k || !fig.v.di || !Q2.di.p?.length) return 0; const R = Q2.di.p.map(z => Math.hypot(...z)), a = Math.max(...R), b = Math.min(...R); return k === 'longitudes' ? Math.abs(a - 1) + Math.abs(b - 1) : k === 'angulos' ? a / b - 1 : a * b - 1; }, 5e-3)
+    .propiedad('en los casos de Gauss los dos planos tangentes son el mismo', () => quieto() || !c.mismo ? 0 : norma(resta(X.en(...q).N, Y.en(...[0, 1].map(i => F.evaluar(1, q, X.params)[i][0])).N)), 1e-9);
 };
+/** φ escrita sin cartas, para comprobar que el diagrama conmuta. */
+const SIN_CARTAS = {
+  giro: ([x, y, z], q, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), z], antipodal: p => por(-1, p), enrollar: ([x, y]) => [Math.cos(x), Math.sin(x), y], elipsoide: ([x, y, z]) => [1.5 * x, .8 * y, 1.1 * z], paraboloide: ([x, y]) => [x, y, 0], proyeccion: ([x, y]) => [x, y, 0], estereografica: ([x, y, z]) => [2 * x / (2 - z), 2 * y / (2 - z), 0], identidad: p => p,
+  arquimedes: ([x, y, z]) => { const r = Math.hypot(x, y); return [x / r, y / r, z]; }, mercator: ([x, y, z]) => { const r = Math.hypot(x, y); return [x / r, y / r, Math.atanh(z)]; }, hiperboloide: ([x, y, z]) => { const r = Math.hypot(x, y), k = Math.sqrt(1 + z * z); return [k * x / r, k * y / r, z]; }, cubierta: ([x, y, z]) => { const r = Math.hypot(x, y), a = 2 * Math.atan2(y, x); return [r * Math.cos(a), r * Math.sin(a), z]; },
+  catenoide: ([x, y, z]) => { const u = (Math.atan2(y, x) + TAU) % TAU; return [Math.sinh(z) * Math.sin(u), -Math.sinh(z) * Math.cos(u), u]; }, cuadrado: ([x, y, z]) => { const a = x / (1 - z), b = y / (1 - z), c = a * a - b * b, d = 2 * a * b, m = c * c + d * d + 1; return [2 * c / m, 2 * d / m, (m - 2) / m]; }
+}, CONSERVA = { giro: 'longitudes', antipodal: 'longitudes', enrollar: 'longitudes', catenoide: 'longitudes', identidad: 'longitudes', arquimedes: 'areas', mercator: 'angulos', estereografica: 'angulos', cuadrado: 'angulos' };
 definir('diagrama', montar);
 definir('lab-aplicacion', (fig, op) => montar(fig, { ...op, libre: true }));

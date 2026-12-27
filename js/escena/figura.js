@@ -17,6 +17,8 @@ export const pi = (d = 2) => v => { const q = v / Math.PI; return Math.abs(q) < 
 // ---- un solo reloj para todas las figuras ----
 const cola = new Set(); let raf = 0;
 const cuadro = t => { raf = 0; const L = [...cola]; cola.clear(); for (const f of L) { try { f.cuadro(t); } catch (e) { f.romper(e); } } if (cola.size && !raf) raf = requestAnimationFrame(cuadro); };
+/** En las notas, una expresión como «K = −1» no se parte entre dos líneas. */
+const juntas = h => h.replace(/ ([−=≠≈·∧<>]|&[lg]t;) /g, '\u00a0$1\u00a0');
 export const quieto = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export class Figura {
@@ -43,15 +45,15 @@ export class Figura {
     const e = document.createElement('div'); e.className = 'lectura'; e.innerHTML = '<span></span><output></output>'; const palabra = /^\\text\{([^}]*)\}$/.exec(tex); if (palabra) e.firstChild.textContent = T(palabra[1]); else e.firstChild.innerHTML = texHTML(tex); if (color) e.style.color = `var(--fig-${color})`; this.dLect.append(e); const o = e.lastChild; let u;
     return { e, poner(v) { const s = typeof v === 'string' ? T(v) : formato ? formato(v) : numero(v, d); if (s !== u) { u = s; o.textContent = s; } }, tex(t) { e.firstChild.innerHTML = texHTML(t); }, ver(b) { e.style.display = b ? '' : 'none'; } };
   }
-  nota(html = '') { const e = document.createElement('p'); e.className = 'fig-nota'; e.innerHTML = html = html && T(html); this.dCtrl.append(e); let u = html; return { e, poner(h) { if (h) h = T(h); if (h !== u) { u = h; e.innerHTML = h; } } }; }
+  nota(html = '') { const e = document.createElement('p'); e.className = 'fig-nota'; e.innerHTML = html = juntas(html && T(html)); this.dCtrl.append(e); let u = html; return { e, poner(h) { if (h) h = juntas(T(h)); if (h !== u) { u = h; e.innerHTML = h; } } }; }
 
   /** Parámetro continuo. anim: {dur (s), modo:'ciclo'|'vaiven'|'una'} */
   deslizador(id, { tex = id, texto, min = 0, max = 1, paso, valor = min, d = 2, formato, anim, color } = {}) {
     if (texto) texto = T(texto); const f = formato || (v => numero(v, d)), e = document.createElement('div'); e.className = 'desl'; const nid = `d${Math.random().toString(36).slice(2, 8)}`;
-    e.innerHTML = `<label for="${nid}">${texto ? '' : texHTML(tex)}</label><input id="${nid}" type="range" min="${min}" max="${max}" step="${paso || (max - min) / 1000}" value="${valor}"><output></output>`;
-    if (texto) e.firstChild.textContent = texto; if (color) e.style.setProperty('--c', `var(--fig-${color})`); const inp = e.children[1], out = e.children[2]; inp.setAttribute('aria-label', texto || tex.replace(/[\\{}]/g, ' ').trim());
+    e.innerHTML = `<label for="${nid}">${texto ? '' : texHTML(tex)}</label><span class="desl-via"><input id="${nid}" type="range" min="${min}" max="${max}" step="${paso || (max - min) / 1000}" value="${valor}"><output></output></span>`;
+    if (texto) e.firstChild.textContent = texto; if (color) e.style.setProperty('--c', `var(--fig-${color})`); const [inp, out] = e.lastChild.children; inp.setAttribute('aria-label', texto || tex.replace(/[\\{}]/g, ' ').trim());
     const pinta = () => { out.textContent = f(this.v[id]); inp.setAttribute('aria-valuetext', out.textContent); inp.style.setProperty('--p', ((this.v[id] - min) / (max - min) * 100).toFixed(2) + '%'); };
-    const p = { id, min, max, valor, e, anim: anim && { dur: 8, modo: 'ciclo', ...(anim === true ? {} : anim) }, poner: v => { this.v[id] = v; inp.value = v; pinta(); this.cambiar(); }, limites: (a, b) => { p.min = min = a; p.max = max = b; inp.min = a; inp.max = b; inp.step = (b - a) / 1000; this.v[id] = Math.min(b, Math.max(a, this.v[id])); inp.value = this.v[id]; pinta(); }, ver: b => { e.style.display = b ? '' : 'none'; } };
+    const p = { id, min, max, valor, e, anim: anim && { dur: 8, modo: 'ciclo', ...(anim === true ? {} : anim) }, poner: v => { if (paso) v = Math.min(max, min + Math.round((v - min) / paso) * paso); this.v[id] = v; inp.value = v; pinta(); this.cambiar(); }, limites: (a, b) => { p.min = min = a; p.max = max = b; inp.min = a; inp.max = b; inp.step = (b - a) / 1000; this.v[id] = Math.min(b, Math.max(a, this.v[id])); inp.value = this.v[id]; pinta(); }, ver: b => { e.style.display = b ? '' : 'none'; } };
     this.v[id] = valor; pinta();
     inp.addEventListener('input', () => { this.v[id] = parseFloat(inp.value); if (this.anim?.p === p) this.parar(); pinta(); this.cambiar(); }); out.addEventListener('dblclick', () => p.poner(p.valor));
     if (p.anim) { p.b = this.icono('play', 'Animar', () => this.anim?.p === p ? this.parar() : this.tocar(p)); p.b.classList.add('desl-play'); e.prepend(p.b); e.classList.add('con-play'); }
