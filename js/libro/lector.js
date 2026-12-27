@@ -96,14 +96,14 @@ class Paginas {
     this.ro = new ResizeObserver(() => this.recalcular(true)); this.ro.observe(marco); this.recalcular();
   }
   recalcular(conservar) { cancelAnimationFrame(this.raf); const f = () => { const e = conservar && this.ancla(); this.medir(); if (e) this.ir(this.paginaDe(e)); }; if (conservar) this.raf = requestAnimationFrame(f); else f(); }
-  ancla() { return [...this.a.querySelectorAll('.texto>*')].find(e => this.paginaDe(e) >= this.actual); }
+  ancla() { return this.actual && [...this.a.querySelectorAll('.texto>*')].find(e => this.paginaDe(e) >= this.actual); }
   medir() {
-    const W = this.W = this.m.clientWidth, n = this.n = W > 980 && W > this.m.clientHeight * 1.15 ? 2 : 1, hueco = this.hueco = n === 2 ? 72 : Math.max(36, Math.min(96, W * .1)); this.a.style.setProperty('--col', (W / n - hueco) + 'px'); this.a.style.setProperty('--hueco', hueco + 'px'); this.a.style.setProperty('--alto', this.m.clientHeight + 'px');
+    const W = this.W = this.m.clientWidth, n = this.n = W > 980 && W > this.m.clientHeight * 1.15 ? 2 : 1, hueco = this.hueco = n === 2 ? 72 : Math.max(36, Math.min(96, W * .1)); this.a.style.setProperty('--col', (W / n - hueco) + 'px'); this.a.style.setProperty('--hueco', hueco + 'px'); this.a.style.setProperty('--alto', this.m.clientHeight + 'px'); const col = W / n - hueco; this.m.classList.toggle('col-corta', col < 640); this.m.classList.toggle('col-minima', col < 430);
     const r = this.a.getBoundingClientRect(); let fin = 0; for (const e of this.a.lastElementChild.children) for (const q of e.getClientRects()) fin = Math.max(fin, q.right - r.left); this.total = Math.max(1, Math.ceil((fin - 4) / W)); this.marcas.style.width = this.total * W + 'px'; this.marcas.textContent = ''; for (let i = 0; i < this.total; i++) this.marcas.append(h('i', { style: `left:${i * W}px;width:${W}px` })); this.pinta();
   }
   paginaDe(e) { const q = e.getClientRects()[0]; if (!q) return this.actual; return Math.max(0, Math.floor((q.left - this.a.getBoundingClientRect().left + 2) / this.W)); }
   ir(p, suave) { p = Math.max(0, Math.min(this.total - 1, p)); this.m.scrollTo({ left: p * this.W, behavior: suave && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' }); if (!suave) { this.actual = p; this.pinta(); } }
   pinta() { this.num.textContent = `página ${Math.min(this.actual + 1, this.total)} de ${this.total}`; }
-  soltar() { this.ro.disconnect(); this.m.removeEventListener('scroll', this.sc); this.m.removeEventListener('click', this.toque); removeEventListener('keydown', this.tecla); this.pie.remove(); this.marcas.remove(); this.m.classList.remove('en-paginas'); this.m.removeAttribute('tabindex'); ['--col', '--hueco', '--alto'].forEach(v => this.a.style.removeProperty(v)); }
+  soltar() { this.ro.disconnect(); this.m.removeEventListener('scroll', this.sc); this.m.removeEventListener('click', this.toque); removeEventListener('keydown', this.tecla); this.pie.remove(); this.marcas.remove(); this.m.classList.remove('en-paginas', 'col-corta', 'col-minima'); this.m.removeAttribute('tabindex'); ['--col', '--hueco', '--alto'].forEach(v => this.a.style.removeProperty(v)); }
 }
 void ajustar;

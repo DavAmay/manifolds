@@ -14,7 +14,7 @@ export function analizarEjercicios(texto, sec) {
 const leer = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.text(); };
 export const cargar = () => todo ||= Promise.all(SECCIONES.map(async s => {
   try {
-    const [t, e] = await Promise.all([leer(`contenido/${s.id}.md`), leer(`contenido/${s.id}.ej.md`).catch(() => '')]), d = analizar(t);
+    const [t, e] = await Promise.all([leer(`contenido/${s.id}.md`), s.sinEj ? '' : leer(`contenido/${s.id}.ej.md`).catch(() => '')]), d = analizar(t);
     d.id = s.id; d.etiquetas = numerar(s.id, d); d.ejercicios = analizarEjercicios(e, s.id); docs.set(s.id, d);
   } catch (z) { console.error('No se pudo leer la sección', s.id, z); docs.set(s.id, { id: s.id, error: z.message, bloques: [], etiquetas: new Map(), ejercicios: [], meta: {} }); }
 }));

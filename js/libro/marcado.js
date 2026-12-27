@@ -60,7 +60,7 @@ export function numerar(sec, doc) {
 export const formula = (tex, bloque) => texHTML(tex, bloque);
 export function enLinea(s, ctx = {}) {
   const g = [], G = h => `\u0001${g.push(h) - 1}\u0002`;
-  s = s.replace(/\$([^$]+)\$([.,;:!?)»…]*)/g, (_, t, p) => { t = t.replace(/\n/g, ' '); ctx.formulas?.push(t); const h = texHTML(t); return G(p || t.length < 34 ? `<span class="nb">${h}${p}</span>` : h); });
+  s = s.replace(/\$([^$]+)\$([.,;:!?)»…]*)/g, (_, t, p) => { t = t.replace(/\n/g, ' '); ctx.formulas?.push(t); const h = texHTML(t); return G(p || t.length < 34 ? `<span class="nb${t.length < 34 ? '' : ' larga'}">${h}${p}</span>` : h); });
   s = escapar(s);
   s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, id, txt) => G(ctx.ref ? ctx.ref(id, txt) : txt || id));
   s = s.replace(/\[([^\]]+)\]\((https:[^)\s]+|#[^)\s]*)\)/g, (_, t, u) => G(`<a href="${u}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${t}</a>`));

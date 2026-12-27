@@ -35,7 +35,7 @@ function listaSecciones() {
   const o = h('ol', { class: 'toc' });
   for (const c of CAPITULOS) {
     const li = h('li', { class: c.listo ? '' : 'pendiente' }, h('p', { class: 'toc-cap' }, h('span', { class: 'toc-n' }, String(c.n)), h('span', {}, c.titulo), c.listo ? null : h('span', { class: 'toc-pp' }, `do Carmo, pp. ${c.pp}`)));
-    if (c.listo) li.append(h('ul', {}, c.secciones.map(s => { const p = almacen.leer('progreso', s.id) || {}, d = doc(s.id), n = d?.ejercicios.length || 0, k = n ? d.ejercicios.filter(e => estadoDe('ej-' + e.id) === 'bien').length : 0; return h('li', {}, h('a', { href: `#dc-${s.id}`, 'aria-current': seccionAbierta() === s.id ? 'page' : null }, h('span', { class: 'toc-id' }, s.id), h('span', { class: 'toc-t' }, s.titulo), h('span', { class: 'toc-e' }, k ? `${k} de ${n} ` : '', p.leida ? icono('bien') : null))); })));
+    if (c.listo) li.append(h('ul', {}, c.secciones.map(s => { if (s.falta) return h('li', { class: 'falta' }, h('span', { class: 'toc-id' }, s.id), h('span', { class: 'toc-t' }, s.titulo), h('span', { class: 'toc-e' }, 'en preparación')); const p = almacen.leer('progreso', s.id) || {}, d = doc(s.id), n = d?.ejercicios.length || 0, k = n ? d.ejercicios.filter(e => estadoDe('ej-' + e.id) === 'bien').length : 0; return h('li', {}, h('a', { href: `#dc-${s.id}`, 'aria-current': seccionAbierta() === s.id ? 'page' : null }, h('span', { class: 'toc-id' }, s.id), h('span', { class: 'toc-t' }, s.titulo), h('span', { class: 'toc-e' }, k ? `${k} de ${n} ` : '', p.leida ? icono('bien') : null))); })));
     o.append(li);
   } return o;
 }
@@ -58,7 +58,7 @@ async function portada() {
   figs = new Figuras('portada'); fig.dataset.figura = 'portada'; figs.buscar(raiz); cargar().then(() => { const t = p.querySelector('.toc'); if (t?.isConnected) t.replaceWith(listaSecciones()); });
 }
 async function vistaTalleres() {
-  await Promise.all([cargar(), almacen.listo]); const p = h('div', { class: 'pagina' }, h('h1', {}, 'Taller'), h('p', { class: 'entradilla' }, 'Todos los ejercicios de los capítulos 1 y 2 de do Carmo. Los enunciados están en el libro.')); raiz.append(p);
+  await Promise.all([cargar(), almacen.listo]); const p = h('div', { class: 'pagina' }, h('h1', {}, 'Taller'), h('p', { class: 'entradilla' }, 'Los ejercicios de do Carmo, por sección. Los enunciados están en el libro.')); raiz.append(p);
   const { listaEjercicios } = await import('./lector.js'); for (const s of SECCIONES) if (doc(s.id)?.ejercicios.length) { const l = listaEjercicios(s.id); l.querySelector('h2').replaceWith(h('h2', {}, `§${s.id} ${s.titulo}`)); l.querySelector(':scope>p')?.remove(); l.querySelector('.ej-aclara')?.remove(); l.removeAttribute('id'); p.append(l); }
 }
 

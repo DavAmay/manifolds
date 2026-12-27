@@ -30,7 +30,7 @@ export function bitacora() {
   const tema = {}; for (const s of L.values()) for (const [k, v] of Object.entries(s)) tema[k] = (tema[k] || 0) + v; const ejs = Object.entries(tema).filter(([k]) => k.startsWith('e:')).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const notas = almacen.lista('intentos').filter(a => a.destrabo?.trim()).sort((a, b) => b._t - a._t).slice(0, 6);
   return h('section', { class: 'bitacora' }, h('h2', {}, 'Bitácora'), h('p', {}, semana < 60 ? 'Aquí se irá viendo cuánto tiempo le dedicas. Solo cuenta mientras estás leyendo o escribiendo.' : `En los últimos siete días estudiaste ${duracion(semana)}.`),
-    h('div', { class: 'barras', role: 'img', 'aria-label': `Minutos de estudio en las últimas cuatro semanas; ${duracion(semana)} en la última` }, dias.map(([d, s]) => h('i', { style: `height:${s ? Math.max(4, 100 * s / max) : 0}%`, title: `${fecha(d)}: ${duracion(s)}` }))),
+    dias.every(x => !x[1]) ? null : h('div', { class: 'barras', role: 'img', 'aria-label': `Minutos de estudio en las últimas cuatro semanas; ${duracion(semana)} en la última` }, dias.map(([d, s]) => h('i', { style: `height:${s ? Math.max(4, 100 * s / max) : 0}%`, title: `${fecha(d)}: ${duracion(s)}` }))),
     ejs.length ? [h('h3', {}, 'Lo que más te ha costado'), h('ul', { class: 'lista-simple' }, ejs.map(([k, s]) => h('li', {}, h('a', { href: '#' + k.slice(2) }, nombreDe(k.slice(2))), ' ', h('span', { class: 'tenue' }, duracion(s)))))] : null,
     notas.length ? [h('h3', {}, 'Lo que te destrabó'), h('ul', { class: 'lista-simple' }, notas.map(a => h('li', {}, h('a', { href: '#' + a.obj }, nombreDe(a.obj)), h('p', {}, a.destrabo))))] : null);
 }

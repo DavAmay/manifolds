@@ -66,6 +66,7 @@ main{display:block}
 .toc-n{min-width:1.5em;color:var(--rojo)}
 .toc ul{list-style:none;margin:0;padding:0}
 .toc a{display:flex;align-items:baseline;gap:14px;min-height:44px;padding:10px 0;color:var(--tinta);text-decoration:none;font-size:18px;line-height:1.3}
+.toc .falta{display:flex;align-items:baseline;gap:14px;min-height:44px;padding:10px 0;font-size:18px;line-height:1.3;color:var(--tinta-3)}.toc .falta .toc-t{flex:1}
 .toc a:hover .toc-t{text-decoration:underline;text-decoration-color:var(--hilo-2)}
 .toc a[aria-current] .toc-t{font-weight:600}
 .toc-id{min-width:2.1em;font-variant-numeric:tabular-nums;color:var(--tinta-3)}
@@ -127,7 +128,7 @@ main{display:block}
 .texto .katex-display{break-inside:avoid}
 .nb{white-space:nowrap}
 /* en columnas estrechas las fórmulas se parten después de una relación, nunca dentro de un bloque ni antes del signo de puntuación */
-@container marco (max-width:560px){.nb .katex-html{white-space:normal}.texto .katex-display>.katex{white-space:normal}.texto .katex-display>.katex>.katex-html{display:block;white-space:normal;line-height:1.9}.texto .katex-display>.katex>.katex-html>.newline{display:none}}
+@container marco (max-width:560px){.nb.larga .katex-html{white-space:normal}.texto .katex-display>.katex{white-space:normal}.texto .katex-display>.katex>.katex-html{display:block;white-space:normal;line-height:1.9}.texto .katex-display>.katex>.katex-html>.newline{display:none}}
 .roto{color:var(--rojo)}
 a.ref{color:inherit;text-decoration-color:var(--hilo-2);white-space:nowrap}
 a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
@@ -221,8 +222,13 @@ textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:trans
 .en-paginas .texto .margen{position:static;float:right;width:auto;margin:.22em 0 0 1em}
 .en-paginas .lamina{margin-inline:0!important}
 .en-paginas .vista{max-height:calc(var(--alto,700px)*.42)}
-.en-paginas .fig-vistas:not([data-reparto=columna]) .vista:not(:only-child){min-width:min(100%,200px)}
+.en-paginas .fig-vistas:not([data-reparto=columna]) .vista:not(:only-child){min-width:min(100%,200px)!important}
+.col-corta:not(.col-minima) .fig-vistas:not([data-reparto=columna]) .vista:not(:only-child){flex-basis:calc(50% - 12px);min-width:0!important}
+.col-minima .fig-vistas:not([data-reparto=columna]) .vista:not(:only-child){min-width:100%!important;max-height:calc(var(--alto,700px)*.25)}
+.col-corta .nb.larga .katex-html{white-space:normal}.col-corta .texto .katex-display>.katex{white-space:normal}.col-corta .texto .katex-display>.katex>.katex-html{display:block;white-space:normal;line-height:1.9}.col-corta .texto .katex-display>.katex>.katex-html>.newline{display:none}
+.col-minima .fig-controles{font-size:14px}
 .en-paginas .fig-vistas[data-reparto=columna] .vista:not(:only-child){max-height:calc(var(--alto,700px)*.25)}
+.en-paginas .lamina{break-inside:auto}.en-paginas .lamina figcaption{break-inside:avoid}
 .en-paginas .lamina-hueco{min-height:calc(var(--alto,700px)*.62)}
 .pag-marcas{position:absolute;inset:0 auto 0 0;height:1px;pointer-events:none}
 .pag-marcas i{position:absolute;top:0;height:1px;scroll-snap-align:start;scroll-snap-stop:always}
