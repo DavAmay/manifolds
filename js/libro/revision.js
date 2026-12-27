@@ -65,8 +65,8 @@ export function leerRevision(t) {
 
 /** Texto de Claude → HTML seguro: se escapa todo y solo se interpretan énfasis, listas y fórmulas. */
 export function seguro(t) {
-  const g = [], G = (tex, b) => { let x; try { x = window.katex.renderToString(tex, { displayMode: b, throwOnError: true, trust: false, strict: false, maxExpand: 300, macros: { '\\R': MACROS['\\R'], '\\sin': MACROS['\\sin'], '\\ip': MACROS['\\ip'], '\\norma': MACROS['\\norma'] } }); } catch { x = `<code>${escapar(tex)}</code>`; } return `\u0001${g.push(x) - 1}\u0002`; };
-  let s = String(t || '').replace(/[\u0001\u0002]/g, '').replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (_, a, b) => G(a ?? b, true)).replace(/\$([^$\n]+?)\$|\\\(([\s\S]+?)\\\)/g, (_, a, b) => G(a ?? b, false));
+  const g = [], G = (tex, b, sig = '') => { let x; try { x = window.katex.renderToString(tex, { displayMode: b, throwOnError: true, trust: false, strict: false, maxExpand: 300, macros: { '\\R': MACROS['\\R'], '\\sin': MACROS['\\sin'], '\\ip': MACROS['\\ip'], '\\norma': MACROS['\\norma'] } }); } catch { x = `<code>${escapar(tex)}</code>`; } if (sig) x = `<span class="nb${tex.length < 27 ? '' : ' larga'}">${x}${escapar(sig)}</span>`; return `\u0001${g.push(x) - 1}\u0002`; };
+  let s = String(t || '').replace(/[\u0001\u0002]/g, '').replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (_, a, b) => G(a ?? b, true)).replace(/(?:\$([^$\n]+?)\$|\\\(([\s\S]+?)\\\))([.,;:!?)»…]*)/g, (_, a, b, sig) => G(a ?? b, false, sig));
   s = escapar(s).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[\s(«])\*([^*\s][^*\n]*)\*/g, '$1<i>$2</i>').replace(/`([^`\n]+)`/g, '<code>$1</code>');
   s = s.split(/\n{2,}/).map(p => { const L = p.split('\n'); if (L.every(l => /^\s*([-•]|\d+[.)])\s+/.test(l))) return `<ul>${L.map(l => `<li>${l.replace(/^\s*([-•]|\d+[.)])\s+/, '')}</li>`).join('')}</ul>`; return `<p>${p.replace(/\n/g, '<br>')}</p>`; }).join('');
   return s.replace(/\u0001(\d+)\u0002/g, (_, k) => g[k]);
