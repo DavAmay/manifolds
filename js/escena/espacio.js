@@ -122,6 +122,6 @@ export class Espacio extends Vista {
 
   pintar() {
     if (!this.w) return; const M = this.matriz(); for (const o of this.objetos) if (o.tipo === 'flecha' && o.visible) o.preparar(M);
-    pintar(this.ctx, this.lienzo.width, this.lienzo.height, M, this.objetos, paleta().gl.fondo); const pr = p => this.proyectar(p); this.colocarRotulos(pr); this.colocarAsas(pr); this.alPintar?.(); this.sucia = false;
+    pintar(this.ctx, this.lienzo.width, this.lienzo.height, M, this.objetos, paleta().gl[this.op.fondo || 'fondo']); const pr = p => this.proyectar(p); this.colocarRotulos(pr); this.colocarAsas(pr); this.alPintar?.(); this.sucia = false;
   }
 }

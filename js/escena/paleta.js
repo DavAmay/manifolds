@@ -1,5 +1,5 @@
 // Colores de las figuras, leídos de las variables CSS del tema activo.
-const NOMBRES = ['fondo', 'tinta', 'tenue', 'linea', 'azul', 'rojo', 'verde', 'ocre', 'yeso', 'yeso-dorso', 'yeso-sombra', 'grabado'];
+const NOMBRES = ['fondo', 'tinta', 'tenue', 'linea', 'azul', 'rojo', 'verde', 'ocre', 'yeso', 'yeso-dorso', 'yeso-sombra', 'grabado', 'bermellon'];
 let actual = null;
 const oyentes = new Set();
 function rgb(css) {

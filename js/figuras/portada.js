@@ -14,7 +14,7 @@ definir('deformacion', fig => {
   fig.al(v => { S.poner({ t: v.t }); s.desde(S, 96, 40); const p = S.en(.7, .6); lE.poner(p.E); lF.poner(p.F); lG.poner(p.G); lH.poner(p.H); });
 });
 definir('portada', fig => {
-  const S = helicatenoide(), E = fig.espacio({ radio: 3.1, az: -.7, el: .3, razon: 'auto' }), s = E.superficie({ lineas: [Math.PI / 12, .225] });
+  const S = helicatenoide(), E = fig.espacio({ radio: 3.7, az: -.7, el: .3, razon: 'auto', fondo: 'bermellon' }), s = E.superficie({ lineas: [Math.PI / 12, .225] });
   let t0 = null, f = 1.1; const paso = t => { if (!quieto()) { if (t0 !== null) { const d = Math.min(.05, (t - t0) / 1000); f += d * .22; E.cam.az += d * .1; } t0 = t; fig.v.t = Math.PI / 4 * (1 - Math.cos(f)); fig.cambio = true; } };
   fig.v.t = Math.PI / 4 * (1 - Math.cos(f)); const base = fig.cuadro.bind(fig); fig.cuadro = t => { paso(t); base(t); if (fig.visible && !quieto() && !document.hidden) fig.pedir(); };
   fig.al(v => { S.poner({ t: v.t }); s.desde(S, 96, 40); });
