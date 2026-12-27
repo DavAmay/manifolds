@@ -17,7 +17,7 @@ function texto(a, b, d) {
   nT++; if (!b?.trim() !== !a?.trim()) return mal(d, a?.trim() ? `sin traducir «${a.slice(0, 60)}»` : `sobra «${b.slice(0, 60)}»`); if (!a) return;
   for (const [f, n] of [[formulas, 'fórmulas'], [refs, 'referencias'], [codigo, 'código']]) { const A = f(a), B = f(b), x = faltan(A, B), y = faltan(B, A); if (x.length || y.length) mal(d, `${n} distintas: faltan [${x.join(' ; ')}], sobran [${y.join(' ; ')}] en «${b.slice(0, 60)}»`); }
   if (negritas(a) !== negritas(b)) mal(d, `negritas distintas en «${b.slice(0, 60)}»`);
-  const r = b.replace(FORMULA, ' ').replace(/`[^`]*`/g, ' '), e = /[«»¿¡ñáíóú]|['"]/.exec(r); if (e) mal(d, `signo «${e[0]}» en «${r.slice(Math.max(0, e.index - 30), e.index + 30)}»`);
+  const r = b.replace(FORMULA, ' ').replace(/`[^`]*`/g, ' ').replace(/Radó/g, ' '), e = /[«»¿¡ñáíóú]|['"]/.exec(r); if (e) mal(d, `signo «${e[0]}» en «${r.slice(Math.max(0, e.index - 30), e.index + 30)}»`);
   if (a === b && (a.replace(FORMULA, ' ').match(/\p{L}{3,}/gu) || []).length > 3) mal(d, `igual en los dos idiomas: «${a.slice(0, 60)}»`);
 }
 const iguales = (a, b, d, q) => { if ((a ?? '') !== (b ?? '')) mal(d, `${q}: «${a}» en español, «${b}» en inglés`); };
