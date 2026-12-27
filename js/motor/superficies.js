@@ -59,6 +59,12 @@ export class Superficie {
     }
     return { pos, nor, uv, nu, nv, n };
   }
+  /** Parámetros (u,v) de un punto que mira hacia una cámara {az, el}; si `actual` ya se ve bien, lo respeta. */
+  alFrente({ az, el }, centro, radio, actual) {
+    const d = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)], nota = (u, v) => { const s = this.en(u, v); return s.N && Number.isFinite(s.x[0] + s.x[1] + s.x[2]) ? punto([s.x[0] - centro[0], s.x[1] - centro[1], s.x[2] - centro[2]], d) / radio + .6 * Math.abs(punto(s.N, d)) : -Infinity; };
+    if (actual && nota(...actual) > .55) return actual; let q = null, m = -Infinity; const [a, b] = this.u, [c, e] = this.v;
+    for (let i = 3; i < 18; i++) for (let j = 3; j < 18; j++) { const u = a + (b - a) * (i + .37) / 21, v = c + (e - c) * (j + .37) / 21, n = nota(u, v); if (n > m) { m = n; q = [u, v]; } } return q || actual || [(a + b) / 2, (c + e) / 2];
+  }
   /** Área de x(R): integral de |x_u ∧ x_v| = sqrt(EG - F²) con Gauss-Legendre de 5x5 nodos por celda. */
   area(op = {}) {
     const [a, b] = op.u || this.u, [c, d] = op.v || this.v, m = op.n || 24;

@@ -65,11 +65,16 @@ export class Figura {
     const bs = lista.map(([v, t, tex]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); if (tex) b.innerHTML = texHTML(t); else b.textContent = t; b.addEventListener('click', () => p.poner(v)); e.append(b); return [v, b]; });
     const p = { e, poner: v => { this.v[id] = v; bs.forEach(([w, b]) => b.setAttribute('aria-checked', w === v)); this.cambiar(); } }; p.poner(valor); this.dCtrl.append(e); this.usados[id] = p; return p;
   }
+  /** Lista desplegable, para cuando hay demasiados casos para una fila de botones. */
+  selector(id, { lista, valor = lista[0][0], etiqueta = '', tex } = {}) {
+    const e = document.createElement('label'); e.className = 'selector'; e.innerHTML = `<span>${tex ? texHTML(tex) : ''}</span><select></select>`; if (!tex) e.firstChild.textContent = etiqueta; const s = e.lastChild; if (tex) s.setAttribute('aria-label', etiqueta); for (const [v, t] of lista) s.append(new Option(t, v));
+    const p = { e, poner: v => { this.v[id] = v; s.value = v; this.cambiar(); }, ver: b => { e.style.display = b ? '' : 'none'; } }; s.addEventListener('change', () => p.poner(s.value)); p.poner(valor); this.dCtrl.append(e); this.usados[id] = p; return p;
+  }
   /** Campo donde se escribe una fórmula. leer(texto) lanza un error con mensaje si no sirve. */
   entrada(id, { tex, valor = '', leer, ancho } = {}) {
     const e = document.createElement('div'); e.className = ancho ? 'entrada ancha' : 'entrada'; const nid = `e${Math.random().toString(36).slice(2, 8)}`; e.innerHTML = `<label for="${nid}">${texHTML(tex)}</label><input id="${nid}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><small role="status"></small>`;
     const i = e.children[1], m = e.children[2]; i.value = valor; let t = 0; const prueba = () => { try { this.v[id] = leer(i.value); m.textContent = ''; e.classList.remove('mal'); this.cambiar(); } catch (z) { m.textContent = z.message; e.classList.add('mal'); } };
-    i.addEventListener('input', () => { clearTimeout(t); t = setTimeout(prueba, 250); }); this.v[id] = leer(valor); this.dCtrl.append(e); return { e, poner: s => { i.value = s; prueba(); }, texto: () => i.value };
+    i.addEventListener('input', () => { clearTimeout(t); t = setTimeout(prueba, 250); }); this.v[id] = leer(valor); this.dCtrl.append(e); return this.usados[id] = { e, poner: s => { clearTimeout(t); i.value = s; prueba(); }, texto: () => i.value, ver: b => { e.style.display = b ? '' : 'none'; } };
   }
   boton(texto, f) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fig-boton'; b.textContent = texto; b.addEventListener('click', f); this.grupo().append(b); return b; }
   /** Fila que agrupa casillas y botones consecutivos. */
@@ -111,5 +116,5 @@ export const definir = (id, montar) => registro.set(id, montar);
 export const figurasDefinidas = () => [...registro.keys()];
 export async function montarFigura(nodo, id, op = {}) {
   const f = registro.get(id); if (!f) { nodo.classList.add('fig'); nodo.innerHTML = '<p class="fig-error"></p>'; nodo.firstChild.textContent = `Falta la figura «${id}».`; return null; }
-  const fig = new Figura(nodo, { id, ...op }); try { await f(fig, op); fig.cambiar(); } catch (e) { fig.romper(e); } return fig;
+  const fig = new Figura(nodo, { id, ...op }); try { await f(fig, op); for (const [k, v] of Object.entries(op.pon || {})) fig.usados[k]?.poner(v !== '' && !isNaN(v) ? +v : v); fig.cambiar(); } catch (e) { fig.romper(e); } return fig;
 }

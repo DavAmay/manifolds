@@ -6,6 +6,7 @@ import { cargar, doc, ejercicio, demostracion, html, linea, refs } from './conte
 import { aTexto, NOMBRES } from './marcado.js';
 import { seccion } from './indice.js';
 import { Hojas, imagenes, hojaPNG } from './tinta.js';
+import { Figuras, leerLamina } from './laminas.js';
 import { llevarAClaude } from './llevar.js';
 import { pedirRevision, pedirPista, pedirCharla, leerRevision, seguro, DUDAS } from './revision.js';
 
@@ -34,6 +35,10 @@ export async function vistaTaller(raiz, obj, n) {
   const info = h('div', { class: 'taller-info' }), obra = h('div', { class: 'taller-obra' }), barra = h('div', { class: 'taller-barra' }), t = h('div', { class: 'taller' }, info, obra, barra); raiz.append(t);
   info.append(h('a', { class: 'volver', href: o.volver }, icono('atras'), `§${o.sec} ${seccion(o.sec).titulo}`), h('header', { class: 'taller-cab', id: 'taller-cab' }, h('h1', {}, o.titulo), h('p', { class: 'taller-ref' }, o.ej ? `do Carmo §${o.sec}, p. ${o.ej.p}. Abre el libro por ahí.` : 'Una demostración del texto. Escríbela con tus palabras.'), o.ej ? h('p', { class: 'taller-tema', html: linea(o.sec, o.ej.tema) }) : h('div', { class: 'taller-enun texto', html: html(o.sec, [o.dem.enunciado]).replace(/ id="[^"]*"/g, '') }), o.ej?.errata ? h('div', { class: 'errata', html: `<p><b>Errata del libro.</b> ${linea(o.sec, o.ej.errata)}</p>` }) : null));
   if (L.length > 1 || a.n > 1) info.append(h('p', { class: 'taller-intentos' }, 'Intentos: ', ...L.map(x => h('a', { href: `#${obj}-i${x.n}`, 'aria-current': x.n === a.n ? 'true' : null }, String(x.n)))));
+  if (o.ej?.figura) { // la figura del ejercicio se monta al abrirla
+    const { fig, caso, modo, pon } = leerLamina(o.ej.figura), hueco = h('div', { class: 'lamina-hueco', 'data-figura': fig, 'data-caso': caso, 'data-modo': modo, 'data-pon': JSON.stringify(pon) }); let figs = null; const d = h('details', { class: 'taller-figura' }, h('summary', {}, 'Ver una figura para este ejercicio'), hueco);
+    d.addEventListener('toggle', () => { if (d.open && !figs) figs = new Figuras(seccion(o.sec).cap.figuras).buscar(d); }); quitar.push(() => figs?.soltar()); info.append(d);
+  }
   if (o.ej) info.append(h('label', { class: 'campo' }, h('span', {}, 'El enunciado, con tus palabras'), area({ valor: a.enun, etiqueta: 'Qué tienes y qué hay que demostrar', guardar: v => { if (v !== a.enun) guardar({ enun: v }); } })));
 
   // ---------- pistas ----------

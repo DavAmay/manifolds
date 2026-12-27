@@ -40,13 +40,14 @@ export class Vista {
   /** Rótulo en TeX anclado a un punto de la escena; dx, dy en píxeles. */
   rotulo(tex, { color = 'tinta', dx = 0, dy = -14, texto = false, clase = '' } = {}) {
     const e = document.createElement('span'); e.className = 'rotulo ' + clase; if (texto) e.textContent = tex; else e.innerHTML = texHTML(tex); e.style.color = `var(--fig-${color}, ${color})`; this.capa.append(e);
-    const vista = this, r = { e, p: null, dx, dy, tex, visible: true, an: 0, /** media anchura en píxeles */ medio() { return r.an ||= e.offsetWidth / 2 || 0; }, poner(p, ox, oy) { r.p = p; if (ox !== undefined) { r.dx = ox; r.dy = oy; } vista.sucia = true; return r; }, ver(b) { r.visible = b; vista.sucia = true; return r; }, texto(t) { if (t !== r.tex) { r.tex = t; r.an = 0; if (texto) e.textContent = t; else e.innerHTML = texHTML(t); } return r; } };
+    const vista = this, r = { e, eje: clase === 'eje', p: null, dx, dy, tex, visible: true, an: 0, /** media anchura en píxeles */ medio() { return r.an ||= e.offsetWidth / 2 || 0; }, poner(p, ox, oy) { r.p = p; if (ox !== undefined) { r.dx = ox; r.dy = oy; } vista.sucia = true; return r; }, ver(b) { r.visible = b; vista.sucia = true; return r; }, texto(t) { if (t !== r.tex) { r.tex = t; r.an = 0; if (texto) e.textContent = t; else e.innerHTML = texHTML(t); } return r; } };
     this.rotulos.push(r); return r;
   }
   colocarRotulos(proy) {
     for (const r of this.rotulos) {
       const q = r.visible && r.p ? proy(r.p) : null; if (!q || !(q[0] > -60 && q[0] < this.w + 60 && q[1] > -40 && q[1] < this.h + 40)) { r.e.style.display = 'none'; continue; }
-      r.e.style.display = ''; r.e.style.transform = `translate(${(q[0] + r.dx).toFixed(1)}px, ${(q[1] + r.dy).toFixed(1)}px) translate(-50%, -50%)`;
+      r.e.style.display = ''; let x = q[0] + r.dx, y = q[1] + r.dy; const m = r.eje ? 0 : r.medio() + 1; // si el punto se ve, su nombre no se sale por los lados
+      if (m > 1 && q[0] >= 0 && q[0] <= this.w && 2 * m < this.w) { const z = Math.min(this.w - m, Math.max(m, x)); if (Math.abs(z - x) > 5 && Math.abs(r.dy) < 10) y -= 14; x = z; } r.e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
     }
   }
   /** Asa arrastrable. pos() -> punto de la escena; mover(evento {x,y}) recibe píxeles. */

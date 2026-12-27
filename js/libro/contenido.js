@@ -6,8 +6,8 @@ const docs = new Map(); let todo;
 export function analizarEjercicios(texto, sec) {
   const o = []; let e, k;
   for (const l of texto.replace(/\r/g, '').split('\n')) {
-    const m = /^## (\d+)(\*?) \| (\d+) \| (.+)$/.exec(l); if (m) { e = { id: `${sec}-${m[1]}`, sec, n: +m[1], estrella: !!m[2], p: m[3], tema: m[4], clave: false, criterio: '', errata: '', pistas: [] }; o.push(e); k = null; continue; } if (!e) continue;
-    const q = /^(clave|criterio|pista|errata): (.*)$/.exec(l); if (q) { k = q[1]; if (k === 'clave') e.clave = /^s/.test(q[2]); else if (k === 'pista') e.pistas.push(q[2]); else e[k] = q[2]; } else if (l.trim() && k && k !== 'clave') { if (k === 'pista') e.pistas[e.pistas.length - 1] += '\n' + l; else e[k] += '\n' + l; } else if (l.trim()) throw new Error(`${sec}: línea suelta en los ejercicios: ${l.slice(0, 60)}`);
+    const m = /^## (\d+)(\*?) \| (\d+) \| (.+)$/.exec(l); if (m) { e = { id: `${sec}-${m[1]}`, sec, n: +m[1], estrella: !!m[2], p: m[3], tema: m[4], clave: false, criterio: '', errata: '', figura: '', pistas: [] }; o.push(e); k = null; continue; } if (!e) continue;
+    const q = /^(clave|criterio|pista|errata|figura): (.*)$/.exec(l); if (q) { k = q[1]; if (k === 'clave') e.clave = /^s/.test(q[2]); else if (k === 'pista') e.pistas.push(q[2]); else e[k] = q[2]; } else if (l.trim() && k && k !== 'clave') { if (k === 'pista') e.pistas[e.pistas.length - 1] += '\n' + l; else e[k] += '\n' + l; } else if (l.trim()) throw new Error(`${sec}: línea suelta en los ejercicios: ${l.slice(0, 60)}`);
   }
   return o;
 }

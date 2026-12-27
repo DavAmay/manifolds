@@ -184,6 +184,7 @@ const simple = s => /^[\\A-Za-z0-9{},_^']+$/.test(s) && s.length < 14;
 
 /** opciones.color: {t:'azul', ...} pinta variables con las clases de la figura. */
 export function aTeX(e, op = {}) {
+  if (!op.listo) { e = conSigno(e); op = { ...op, listo: true }; }
   const T = x => aTeX(x, op);
   switch (e.op) {
     case 'num': return numeroTeX(e.v);
@@ -223,6 +224,12 @@ export function aTeX(e, op = {}) {
     }
   }
   throw new Error('nodo desconocido ' + e.op);
+}
+/** Saca el signo menos del primer factor, para escribir -2u² y no (-2)u². */
+function conSigno(e) {
+  const r = { ...e }; for (const k of ['a', 'b', 'izq', 'der']) if (r[k]?.op) r[k] = conSigno(r[k]); if (r.xs) r.xs = r.xs.map(conSigno);
+  if (r.op !== '*' && r.op !== '/') return r; const m = r.a.op === 'neg' ? r.a.a : r.a.op === 'num' && r.a.v < 0 ? { op: 'num', v: -r.a.v } : null;
+  return m && prec(m) > 1 ? { op: 'neg', a: { ...r, a: m } } : r;
 }
 function argTeX(a, op) {
   const s = aTeX(a, op);
