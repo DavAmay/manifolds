@@ -14,6 +14,8 @@ import { T, idioma } from '../idioma/idioma.js';
 
 export const NOMBRES = { definicion: 'Definición', proposicion: 'Proposición', teorema: 'Teorema', lema: 'Lema', corolario: 'Corolario', ejemplo: 'Ejemplo', observacion: 'Observación' };
 const ENUNCIADOS = new Set(['definicion', 'proposicion', 'teorema', 'lema', 'corolario']);
+/** Un número como 3-4 o 3-4.2 no se parte por el guion al final de una línea. */
+export const enteros = h => h.replace(/(?:§§?\u00a0?)?\d+[-–]\d+(?:\.\d+)?/g, '<span class="nb">$&</span>');
 export const escapar = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ---------- análisis ----------
@@ -70,13 +72,13 @@ export function enLinea(s, ctx = {}) {
   s = s.replace(/`([^`\n]+)`/g, (_, t) => G(`<code>${escapar(t)}</code>`));
   s = escapar(s);
   s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, id, txt) => G(ctx.ref ? ctx.ref(id, txt) : txt || id));
-  s = s.replace(/\[([^\]]+)\]\((https:[^)\s]+|#[^)\s]*)\)/g, (_, t, u) => G(`<a href="${u}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${t}</a>`));
+  s = s.replace(/\[([^\]]+)\]\((https:[^)\s]+|#[^)\s]*)\)/g, (_, t, u) => G(`<a href="${u}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${enteros(t)}</a>`));
   s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>');
-  s = s.replace(/(§§?|\bpp?\.|\bej\.|\bfig\.|\bcap\.|\bProp\.|\bDef\.|\bEx\.|\bCh\.|\bSec\.) (?=[\d\u0001])/gi, '$1\u00a0').replace(/\n/g, ' ');
+  s = enteros(s.replace(/(§§?|\bpp?\.|\bej\.|\bfig\.|\bcap\.|\bProp\.|\bDef\.|\bEx\.|\bCh\.|\bSec\.) (?=[\d\u0001])/gi, '$1\u00a0').replace(/\n/g, ' '));
   for (let v = 0; v < 3; v++) s = s.replace(/\u0001(\d+)\u0002/g, (_, k) => g[k]);
   return s;
 }
-const qed = () => `<span class="qed" role="img" aria-label="${T('Fin de la demostración')}"></span>`, fin = h => /<\/p>$/.test(h) ? h.replace(/<\/p>$/, qed() + '</p>') : h + qed();
+const qed = () => `<span class="qed" role="img" aria-label="${T('Fin de la demostración')}"></span>`, fin = h => { const i = h.endsWith('</x-tex>') ? h.lastIndexOf('<x-tex class="katex-display">') : -1; return i >= 0 ? `${h.slice(0, i)}<div class="con-qed">${h.slice(i)}${qed()}</div>` : /<\/p>$/.test(h) ? h.replace(/<\/p>$/, qed() + '</p>') : h + qed(); };
 const REF = r => escapar(idioma() === 'en' ? r.replace(/ y /g, ' and ').replace(/\bcap\. /g, 'ch. ') : r).replace(/^dC/, 'do Carmo').replace(/(§|pp?\.) /g, '$1\u00a0');
 
 export function aHTML(bloques, ctx = {}) {

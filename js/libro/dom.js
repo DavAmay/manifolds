@@ -5,11 +5,13 @@ import { T, idioma } from '../idioma/idioma.js';
 /** Texto que no se traduce: lo que escribió quien estudia. */
 export const lit = s => document.createTextNode(s);
 const DICHO = new Set(['aria-label', 'title', 'placeholder', 'alt']);
+/** Dentro de una frase, «§3-4» no se parte por el guion. */
+const entero = s => s.replace(/(\s§\d+)-(?=\d)/g, '$1-\u2060');
 /** Crea un nodo. Los textos de la interfaz se escriben en español y pasan aquí por el diccionario. */
 export const h = (t, a, ...hijos) => {
   const e = document.createElement(t);
   for (const [k, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (k === 'value') e.value = v; else e.setAttribute(k, v === true ? '' : DICHO.has(k) ? T(v) : v); }
-  e.append(...hijos.flat(3).filter(x => x != null && x !== false).map(x => typeof x === 'string' && t !== 'code' ? T(x) : x)); return e;
+  e.append(...hijos.flat(3).filter(x => x != null && x !== false).map(x => typeof x === 'string' && t !== 'code' ? entero(T(x)) : x)); return e;
 };
 const S = (d, o = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ${o}>${d}</svg>`;
 export const ICONO = {
