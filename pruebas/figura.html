@@ -1,0 +1,8 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../vendor/katex/katex.min.css"><link rel="stylesheet" href="../css/libro.css"><link rel="stylesheet" href="../css/figuras.css"><script src="../vendor/katex/katex.min.js"></script><style>body{max-width:900px;margin:0 auto;padding:10px 20px}</style></head><body><div id="a"></div>
+<script type="module">
+const q=new URLSearchParams(location.search);if(q.get('tema'))document.documentElement.dataset.lectura=q.get('tema');
+for(const m of (q.get('m')||'portada').split(','))await import('../js/figuras/'+m+'.js');
+const {montarFigura}=await import('../js/escena/figura.js');window.figs={};
+for(const id of q.get('f').split(',')){const h=document.createElement('h4');h.textContent=id;const d=document.createElement('figure');a.append(h,d);window.figs[id]=await montarFigura(d,id,{siempre:true})}
+window.listo=true;
+</script></body></html>
