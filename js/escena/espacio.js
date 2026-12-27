@@ -1,5 +1,6 @@
 // Vista 3D: cámara casi ortográfica que se gira con el dedo, el lápiz o el ratón.
 import { Vista } from './vista.js';
+import { T } from '../idioma/idioma.js';
 import { pintar, BufferMalla, BufferLinea, hayGL } from './gl.js';
 import { paleta, colorGL } from './paleta.js';
 import { indices } from '../motor/superficies.js';
@@ -14,7 +15,7 @@ export class Espacio extends Vista {
   constructor(fig, op = {}) {
     super(fig, op); this.nodo.classList.add('vista-3d');
     this.cam = { az: op.az ?? -0.9, el: op.el ?? 0.42, zoom: 1, centro: op.centro || [0, 0, 0], radio: op.radio || 2 }; this.inicial = { ...this.cam };
-    if (!hayGL()) { const m = document.createElement('p'); m.className = 'sin-gl'; m.textContent = 'Este navegador no ofrece WebGL2, así que la vista en 3D no se puede dibujar aquí.'; this.nodo.append(m); }
+    if (!hayGL()) { const m = document.createElement('p'); m.className = 'sin-gl'; m.textContent = T('Este navegador no ofrece WebGL2, así que la vista en 3D no se puede dibujar aquí.'); this.nodo.append(m); }
     if (op.ejes) this.ejes(op.ejes === true ? {} : op.ejes);
     if (!op.fijo) this.gestos();
   }

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/figuras.css">
 <link rel="stylesheet" href="css/lector.css">
 <link rel="stylesheet" href="css/taller.css">
-<script>try{var p=JSON.parse(localStorage.getItem('v-pref')||'{}');if(p.lectura&&p.lectura!=='auto')document.documentElement.dataset.lectura=p.lectura}catch(e){}</script>
+<script>try{var p=JSON.parse(localStorage.getItem('v-pref')||'{}');if(p.lectura&&p.lectura!=='auto')document.documentElement.dataset.lectura=p.lectura;if(p.idioma)document.documentElement.lang=p.idioma}catch(e){}</script>
 <script src="vendor/katex/katex.min.js" defer></script>
 <script type="module" src="js/libro/app.js"></script>
 </head>

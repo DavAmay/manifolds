@@ -10,6 +10,7 @@
 //   :::practica id            ejercicio con datos al azar (js/libro/practica.js)
 //   :::figura id caso1,caso2 modo   una figura, con los casos y el modo que admita (js/figuras/diagrama.js)
 import { texHTML } from '../escena/vista.js';
+import { T } from '../idioma/idioma.js';
 
 export const NOMBRES = { definicion: 'Definición', proposicion: 'Proposición', teorema: 'Teorema', lema: 'Lema', corolario: 'Corolario', ejemplo: 'Ejemplo', observacion: 'Observación' };
 const ENUNCIADOS = new Set(['definicion', 'proposicion', 'teorema', 'lema', 'corolario']);
@@ -52,8 +53,8 @@ export function numerar(sec, doc) {
   recorrer(doc.bloques, b => {
     if (b.t === 'titulo' && b.id) m.set(b.id, { nombre: b.texto, tipo: 'titulo' });
     if (b.t !== 'bloque') return;
-    if (NOMBRES[b.tipo]) { b.num = `${sec}.${++n}`; b.nombre = NOMBRES[b.tipo]; }
-    if (b.tipo === 'figura') { [b.fig, b.caso, b.modo] = b.titulo.split(/\s+/); b.num = `${sec}.${++f}`; b.nombre = 'Figura'; b.id ||= 'fig-' + b.fig; }
+    if (NOMBRES[b.tipo]) { b.num = `${sec}.${++n}`; b.nombre = T(NOMBRES[b.tipo]); }
+    if (b.tipo === 'figura') { [b.fig, b.caso, b.modo] = b.titulo.split(/\s+/); b.num = `${sec}.${++f}`; b.nombre = T('Figura'); b.id ||= 'fig-' + b.fig; }
     if (!b.id) b.id = `${b.tipo.slice(0, 3).normalize('NFD').replace(/[^a-z]/g, '')}${++k}`;
     if (m.has(b.id)) throw new Error(`${sec}: id repetido «${b.id}»`);
     m.set(b.id, { num: b.num, nombre: b.nombre, titulo: b.titulo, tipo: b.tipo, ref: b.ref, bloque: b });
@@ -65,17 +66,17 @@ export function numerar(sec, doc) {
 export const formula = (tex, bloque) => texHTML(tex, bloque);
 export function enLinea(s, ctx = {}) {
   const g = [], G = h => `\u0001${g.push(h) - 1}\u0002`;
-  s = s.replace(/\$([^$]+)\$([.,;:!?)»…]*)/g, (_, t, p) => { t = t.replace(/\n/g, ' '); ctx.formulas?.push(t); const h = texHTML(t); return G(p || t.length < 34 ? `<span class="nb${t.length < 27 ? '' : t.length < 34 ? ' media' : ' larga'}">${h}${p}</span>` : h); });
+  s = s.replace(/\$([^$]+)\$([.,;:!?)»”…]*)/g, (_, t, p) => { t = t.replace(/\n/g, ' '); ctx.formulas?.push(t); const h = texHTML(t); return G(p || t.length < 34 ? `<span class="nb${t.length < 27 ? '' : t.length < 34 ? ' media' : ' larga'}">${h}${p}</span>` : h); });
   s = s.replace(/`([^`\n]+)`/g, (_, t) => G(`<code>${escapar(t)}</code>`));
   s = escapar(s);
   s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, id, txt) => G(ctx.ref ? ctx.ref(id, txt) : txt || id));
   s = s.replace(/\[([^\]]+)\]\((https:[^)\s]+|#[^)\s]*)\)/g, (_, t, u) => G(`<a href="${u}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${t}</a>`));
   s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>');
-  s = s.replace(/(§§?|\bpp?\.|\bej\.|\bfig\.|\bcap\.|\bProp\.|\bDef\.) (?=[\d\u0001])/gi, '$1\u00a0').replace(/\n/g, ' ');
+  s = s.replace(/(§§?|\bpp?\.|\bej\.|\bfig\.|\bcap\.|\bProp\.|\bDef\.|\bEx\.|\bCh\.|\bSec\.) (?=[\d\u0001])/gi, '$1\u00a0').replace(/\n/g, ' ');
   for (let v = 0; v < 3; v++) s = s.replace(/\u0001(\d+)\u0002/g, (_, k) => g[k]);
   return s;
 }
-const QED = '<span class="qed" role="img" aria-label="Fin de la demostración"></span>', fin = h => /<\/p>$/.test(h) ? h.replace(/<\/p>$/, QED + '</p>') : h + QED;
+const qed = () => `<span class="qed" role="img" aria-label="${T('Fin de la demostración')}"></span>`, fin = h => /<\/p>$/.test(h) ? h.replace(/<\/p>$/, qed() + '</p>') : h + qed();
 const REF = r => escapar(r).replace(/^dC/, 'do Carmo').replace(/(§|pp?\.) /g, '$1\u00a0');
 
 export function aHTML(bloques, ctx = {}) {
@@ -92,15 +93,15 @@ export function aHTML(bloques, ctx = {}) {
     const p = partes(b), id = gid(b.id), margen = b.ref ? `<span class="margen">${REF(b.ref)}</span>` : '';
     if (NOMBRES[b.tipo]) return `<section class="enunciado e-${b.tipo}${ENUNCIADOS.has(b.tipo) ? ' formal' : ''}" id="${id}"><p class="e-cab"><b>${b.nombre} ${b.num}</b>${b.titulo ? ` <span class="e-tit">${li(b.titulo)}</span>` : ''}${margen}</p>${todo(p.texto)}</section>`;
     switch (b.tipo) {
-      case 'figura': return `<figure class="lamina" id="${id}"><div class="lamina-hueco" data-figura="${escapar(b.fig)}"${b.caso ? ` data-caso="${escapar(b.caso)}"${b.modo ? ` data-modo="${escapar(b.modo)}"` : ''}` : ''}></div><figcaption><b>Figura ${b.num}.</b> ${todo(p.texto).replace(/^<p>/, '').replace(/<\/p>$/, '')}</figcaption></figure>`;
-      case 'demostracion': return `<section class="demo" id="${id}" data-demo="${escapar(b.id)}"><p class="demo-cab"><b>Demostración</b>${b.titulo ? ` <span class="e-tit">${li(b.titulo)}</span>` : ''}${margen}</p>${p.texto?.[0]?.length ? `<div class="demo-intro">${todo(p.texto)}</div>` : ''}${p.idea ? `<div class="demo-idea" data-parte="idea"><p class="demo-et">La idea</p>${todo(p.idea)}</div>` : ''}${p.esqueleto ? `<div class="demo-esq" data-parte="esqueleto"><p class="demo-et">El esqueleto</p>${todo(p.esqueleto)}</div>` : ''}<div class="demo-pasos" data-parte="prueba">${(p.prueba || []).map((s, i, a) => `<div class="paso">${i === a.length - 1 ? fin(H(s)) : H(s)}</div>`).join('')}</div></section>`;
-      case 'detente': return `<section class="detente" id="${id}" data-detente="${escapar(b.id)}"><p class="det-cab"><b>Detente</b>${b.titulo ? ` <span class="e-tit">${li(b.titulo)}</span>` : ''}</p>${todo(p.texto)}<div class="det-res" data-parte="respuesta">${todo(p.respuesta)}</div></section>`;
-      case 'antes': return ctx.final ? `<section class="detente cierre-antes" data-cierre="${escapar(b.id)}"><p class="det-cab"><b>Vuelve a la pregunta del principio</b></p>${todo(p.texto)}<div class="det-res" data-parte="respuesta">${todo(p.respuesta)}</div></section>` : `<section class="detente antes" id="${id}" data-antes="${escapar(b.id)}"><p class="det-cab"><b>Antes de leer</b></p>${todo(p.texto)}</section>`;
-      case 'recuerdo': return `<section class="recuerdo" id="${id}" data-recuerdo="${escapar(b.id)}"><p class="det-cab"><b>Hoja en blanco</b></p>${todo(p.texto)}<div class="det-res" data-parte="compara">${todo(p.compara)}</div></section>`;
-      case 'puente': return `<section class="puente" id="${id}"><p class="pu-cab"><b>Puente a variedades</b>${b.titulo ? ` <span class="e-tit">${li(b.titulo)}</span>` : ''}${margen}</p>${todo(p.texto)}</section>`;
-      case 'errata': return `<section class="errata" id="${id}"><p class="e-cab"><b>Errata del libro</b>${margen}</p>${todo(p.texto)}</section>`;
-      case 'guiado': return `<section class="guiado" id="${id}" data-guiado="${escapar(b.id)}"><p class="det-cab"><b>Paso a paso</b>${b.titulo ? ` <span class="e-tit">${li(b.titulo)}</span>` : ''}</p>${todo(p.texto)}<ol class="g-pasos">${b.partes.filter(x => x.nombre === 'paso').map(x => { const B = x.pasos.flat(), d = datosDePaso(B, li); return `<li class="g-paso" data-paso="${escapar(JSON.stringify(d))}">${H(B.filter(z => z.t !== 'campo'))}</li>`; }).join('')}</ol></section>`;
-      case 'practica': return `<section class="guiado practica" id="${id}" data-practica="${escapar(b.titulo.split(/\s+/)[0])}"><p class="det-cab"><b>Practica</b></p>${todo(p.texto)}</section>`;
+      case 'figura': return `<figure class="lamina" id="${id}"><div class="lamina-hueco" data-figura="${escapar(b.fig)}"${b.caso ? ` data-caso="${escapar(b.caso)}"${b.modo ? ` data-modo="${escapar(b.modo)}"` : ''}` : ''}></div><figcaption><b>${b.nombre} ${b.num}.</b> ${todo(p.texto).replace(/^<p>/, '').replace(/<\/p>$/, '')}</figcaption></figure>`;
+      case 'demostracion': return `<section class="demo" id="${id}" data-demo="${escapar(b.id)}"><p class="demo-cab"><b>${T('Demostración')}</b>${b.titulo ? ` <span class="e-tit">${li(b.titulo)}</span>` : ''}${margen}</p>${p.texto?.[0]?.length ? `<div class="demo-intro">${todo(p.texto)}</div>` : ''}${p.idea ? `<div class="demo-idea" data-parte="idea"><p class="demo-et">${T('La idea')}</p>${todo(p.idea)}</div>` : ''}${p.esqueleto ? `<div class="demo-esq" data-parte="esqueleto"><p class="demo-et">${T('El esqueleto')}</p>${todo(p.esqueleto)}</div>` : ''}<div class="demo-pasos" data-parte="prueba">${(p.prueba || []).map((s, i, a) => `<div class="paso">${i === a.length - 1 ? fin(H(s)) : H(s)}</div>`).join('')}</div></section>`;
+      case 'detente': return `<section class="detente" id="${id}" data-detente="${escapar(b.id)}"><p class="det-cab"><b>${T('Detente')}</b>${b.titulo ? ` <span class="e-tit">${li(b.titulo)}</span>` : ''}</p>${todo(p.texto)}<div class="det-res" data-parte="respuesta">${todo(p.respuesta)}</div></section>`;
+      case 'antes': return ctx.final ? `<section class="detente cierre-antes" data-cierre="${escapar(b.id)}"><p class="det-cab"><b>${T('Vuelve a la pregunta del principio')}</b></p>${todo(p.texto)}<div class="det-res" data-parte="respuesta">${todo(p.respuesta)}</div></section>` : `<section class="detente antes" id="${id}" data-antes="${escapar(b.id)}"><p class="det-cab"><b>${T('Antes de leer')}</b></p>${todo(p.texto)}</section>`;
+      case 'recuerdo': return `<section class="recuerdo" id="${id}" data-recuerdo="${escapar(b.id)}"><p class="det-cab"><b>${T('Hoja en blanco')}</b></p>${todo(p.texto)}<div class="det-res" data-parte="compara">${todo(p.compara)}</div></section>`;
+      case 'puente': return `<section class="puente" id="${id}"><p class="pu-cab"><b>${T('Puente a variedades')}</b>${b.titulo ? ` <span class="e-tit">${li(b.titulo)}</span>` : ''}${margen}</p>${todo(p.texto)}</section>`;
+      case 'errata': return `<section class="errata" id="${id}"><p class="e-cab"><b>${T('Errata del libro')}</b>${margen}</p>${todo(p.texto)}</section>`;
+      case 'guiado': return `<section class="guiado" id="${id}" data-guiado="${escapar(b.id)}"><p class="det-cab"><b>${T('Paso a paso')}</b>${b.titulo ? ` <span class="e-tit">${li(b.titulo)}</span>` : ''}</p>${todo(p.texto)}<ol class="g-pasos">${b.partes.filter(x => x.nombre === 'paso').map(x => { const B = x.pasos.flat(), d = datosDePaso(B, li); return `<li class="g-paso" data-paso="${escapar(JSON.stringify(d))}">${H(B.filter(z => z.t !== 'campo'))}</li>`; }).join('')}</ol></section>`;
+      case 'practica': return `<section class="guiado practica" id="${id}" data-practica="${escapar(b.titulo.split(/\s+/)[0])}"><p class="det-cab"><b>${T('Practica')}</b></p>${todo(p.texto)}</section>`;
       case 'nota': return `<section class="nota-al" id="${id}">${b.titulo ? `<p class="e-cab"><b>${li(b.titulo)}</b>${margen}</p>` : margen}${todo(p.texto)}</section>`;
     }
     throw new Error(`tipo de bloque desconocido «${b.tipo}» (línea ${b.linea})`);
@@ -117,5 +118,5 @@ export function datosDePaso(bloques, li) {
 
 /** Texto plano aproximado de un documento (para enviarlo a Claude como contexto). */
 export function aTexto(bloques) {
-  return bloques.filter(b => b.t !== 'campo' || b.k === 'respuesta').map(b => b.t === 'campo' ? `Respuesta: ${b.v}` : b.t === 'parrafo' ? b.texto : b.t === 'formula' ? `$$${b.tex}$$` : b.t === 'titulo' ? `\n## ${b.texto}` : b.t === 'lista' ? b.items.map(x => '- ' + x).join('\n') : b.t === 'tabla' ? b.filas.map(f => f.join(' | ')).join('\n') : `[${b.nombre || b.tipo}${b.num ? ' ' + b.num : ''}${b.titulo ? ': ' + b.titulo : ''}]\n` + b.partes.map(p => (p.nombre ? `(${p.nombre}) ` : '') + p.pasos.map(aTexto).join('\n')).join('\n')).join('\n\n');
+  return bloques.filter(b => b.t !== 'campo' || b.k === 'respuesta').map(b => b.t === 'campo' ? `${T('Respuesta')}: ${b.v}` : b.t === 'parrafo' ? b.texto : b.t === 'formula' ? `$$${b.tex}$$` : b.t === 'titulo' ? `\n## ${b.texto}` : b.t === 'lista' ? b.items.map(x => '- ' + x).join('\n') : b.t === 'tabla' ? b.filas.map(f => f.join(' | ')).join('\n') : `[${b.nombre || b.tipo}${b.num ? ' ' + b.num : ''}${b.titulo ? ': ' + b.titulo : ''}]\n` + b.partes.map(p => (p.nombre ? `(${p.nombre}) ` : '') + p.pasos.map(aTexto).join('\n')).join('\n')).join('\n\n');
 }

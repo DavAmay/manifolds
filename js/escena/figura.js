@@ -3,6 +3,7 @@ import { Espacio } from './espacio.js';
 import { Plano } from './plano.js';
 import { texHTML, numero } from './vista.js';
 import { alCambiarPaleta } from './paleta.js';
+import { T } from '../idioma/idioma.js';
 
 const ICONO = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
@@ -29,8 +30,8 @@ export class Figura {
     const r = () => { this.vistas.forEach(v => v.sucia = true); this.pedir(); }; document.addEventListener('gl-restaurado', r); this.quitar.push(() => document.removeEventListener('gl-restaurado', r));
     this.io = new IntersectionObserver(es => { for (const e of es) { this.visible = e.isIntersecting; if (this.visible) this.pedir(); } }, { rootMargin: '120px' }); this.io.observe(nodo);
   }
-  icono(n, titulo, f) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fig-icono'; b.innerHTML = ICONO[n]; b.setAttribute('aria-label', titulo); b.title = titulo; b.addEventListener('click', f); return b; }
-  romper(e) { console.error('Figura', this.op.id, e); this.rota = true; this.io.disconnect(); if (!this.nodo.querySelector('.fig-error')) { const p = document.createElement('p'); p.className = 'fig-error'; p.textContent = 'Esta figura no se pudo dibujar: ' + e.message; this.nodo.append(p); } }
+  icono(n, titulo, f) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fig-icono'; b.innerHTML = ICONO[n]; b.title = T(titulo); b.setAttribute('aria-label', b.title); b.addEventListener('click', f); return b; }
+  romper(e) { console.error('Figura', this.op.id, e); this.rota = true; this.io.disconnect(); if (!this.nodo.querySelector('.fig-error')) { const p = document.createElement('p'); p.className = 'fig-error'; p.textContent = T`Esta figura no se pudo dibujar: ${e.message}`; this.nodo.append(p); } }
 
   espacio(op = {}) { const v = new Espacio(this, op); this.vistas.push(v); this.dVistas.append(v.nodo); if (!op.fijo && !this.bVolver && !this.op.sinAcciones) { this.bVolver = this.icono('volver', 'Volver a la vista inicial', () => this.vistas.forEach(w => w.reiniciar?.())); this.bAmpliar.before(this.bVolver); } return v; }
   plano(op = {}) { const v = new Plano(this, op); this.vistas.push(v); this.dVistas.append(v.nodo); return v; }
@@ -39,14 +40,14 @@ export class Figura {
 
   formula(tex) { if (this._f !== tex) { this._f = tex; this.dFormula.innerHTML = tex ? texHTML(tex, true) : ''; } return this; }
   lectura(tex, { d = 3, color, formato } = {}) {
-    const e = document.createElement('div'); e.className = 'lectura'; e.innerHTML = '<span></span><output></output>'; const palabra = /^\\text\{([^}]*)\}$/.exec(tex); if (palabra) e.firstChild.textContent = palabra[1]; else e.firstChild.innerHTML = texHTML(tex); if (color) e.style.color = `var(--fig-${color})`; this.dLect.append(e); const o = e.lastChild; let u;
-    return { e, poner(v) { const s = typeof v === 'string' ? v : formato ? formato(v) : numero(v, d); if (s !== u) { u = s; o.textContent = s; } }, tex(t) { e.firstChild.innerHTML = texHTML(t); }, ver(b) { e.style.display = b ? '' : 'none'; } };
+    const e = document.createElement('div'); e.className = 'lectura'; e.innerHTML = '<span></span><output></output>'; const palabra = /^\\text\{([^}]*)\}$/.exec(tex); if (palabra) e.firstChild.textContent = T(palabra[1]); else e.firstChild.innerHTML = texHTML(tex); if (color) e.style.color = `var(--fig-${color})`; this.dLect.append(e); const o = e.lastChild; let u;
+    return { e, poner(v) { const s = typeof v === 'string' ? T(v) : formato ? formato(v) : numero(v, d); if (s !== u) { u = s; o.textContent = s; } }, tex(t) { e.firstChild.innerHTML = texHTML(t); }, ver(b) { e.style.display = b ? '' : 'none'; } };
   }
-  nota(html = '') { const e = document.createElement('p'); e.className = 'fig-nota'; e.innerHTML = html; this.dCtrl.append(e); let u = html; return { e, poner(h) { if (h !== u) { u = h; e.innerHTML = h; } } }; }
+  nota(html = '') { const e = document.createElement('p'); e.className = 'fig-nota'; e.innerHTML = html = html && T(html); this.dCtrl.append(e); let u = html; return { e, poner(h) { if (h) h = T(h); if (h !== u) { u = h; e.innerHTML = h; } } }; }
 
   /** Parámetro continuo. anim: {dur (s), modo:'ciclo'|'vaiven'|'una'} */
   deslizador(id, { tex = id, texto, min = 0, max = 1, paso, valor = min, d = 2, formato, anim, color } = {}) {
-    const f = formato || (v => numero(v, d)), e = document.createElement('div'); e.className = 'desl'; const nid = `d${Math.random().toString(36).slice(2, 8)}`;
+    if (texto) texto = T(texto); const f = formato || (v => numero(v, d)), e = document.createElement('div'); e.className = 'desl'; const nid = `d${Math.random().toString(36).slice(2, 8)}`;
     e.innerHTML = `<label for="${nid}">${texto ? '' : texHTML(tex)}</label><input id="${nid}" type="range" min="${min}" max="${max}" step="${paso || (max - min) / 1000}" value="${valor}"><output></output>`;
     if (texto) e.firstChild.textContent = texto; if (color) e.style.setProperty('--c', `var(--fig-${color})`); const inp = e.children[1], out = e.children[2]; inp.setAttribute('aria-label', texto || tex.replace(/[\\{}]/g, ' ').trim());
     const pinta = () => { out.textContent = f(this.v[id]); inp.setAttribute('aria-valuetext', out.textContent); inp.style.setProperty('--p', ((this.v[id] - min) / (max - min) * 100).toFixed(2) + '%'); };
@@ -57,17 +58,17 @@ export class Figura {
     this.dCtrl.append(e); this.usados[id] = p; return p;
   }
   casilla(id, { texto = '', tex, valor = false, color } = {}) {
-    const e = document.createElement('label'); e.className = 'casilla'; e.innerHTML = '<input type="checkbox"><i></i><span></span>'; const i = e.firstChild, s = e.lastChild; if (tex) s.innerHTML = texHTML(tex) + ' '; if (texto) s.append(texto); if (color) e.style.setProperty('--c', `var(--fig-${color})`); i.checked = this.v[id] = valor;
+    const e = document.createElement('label'); e.className = 'casilla'; e.innerHTML = '<input type="checkbox"><i></i><span></span>'; const i = e.firstChild, s = e.lastChild; if (tex) s.innerHTML = texHTML(tex) + ' '; if (texto) s.append(T(texto)); if (color) e.style.setProperty('--c', `var(--fig-${color})`); i.checked = this.v[id] = valor;
     i.addEventListener('change', () => { this.v[id] = i.checked; this.cambiar(); }); this.grupo().append(e); const p = { e, poner: v => { i.checked = this.v[id] = v; this.cambiar(); }, ver: b => { e.style.display = b ? '' : 'none'; } }; this.usados[id] = p; return p;
   }
   opciones(id, { lista, valor = lista[0][0], etiqueta = '' } = {}) {
-    const e = document.createElement('div'); e.className = 'opciones'; e.setAttribute('role', 'radiogroup'); e.setAttribute('aria-label', etiqueta || id); if (etiqueta) { const s = document.createElement('span'); s.className = 'opciones-et'; s.textContent = etiqueta; e.append(s); }
-    const bs = lista.map(([v, t, tex]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); if (tex) b.innerHTML = texHTML(t); else b.textContent = t; b.addEventListener('click', () => p.poner(v)); e.append(b); return [v, b]; });
+    const e = document.createElement('div'); e.className = 'opciones'; e.setAttribute('role', 'radiogroup'); e.setAttribute('aria-label', etiqueta ? T(etiqueta) : id); if (etiqueta) { const s = document.createElement('span'); s.className = 'opciones-et'; s.textContent = T(etiqueta); e.append(s); }
+    const bs = lista.map(([v, t, tex]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); if (tex) b.innerHTML = texHTML(t); else b.textContent = T(t); b.addEventListener('click', () => p.poner(v)); e.append(b); return [v, b]; });
     const p = { e, poner: v => { this.v[id] = v; bs.forEach(([w, b]) => b.setAttribute('aria-checked', w === v)); this.cambiar(); } }; p.poner(valor); this.dCtrl.append(e); this.usados[id] = p; return p;
   }
   /** Lista desplegable, para cuando hay demasiados casos para una fila de botones. */
   selector(id, { lista, valor = lista[0][0], etiqueta = '', tex } = {}) {
-    const e = document.createElement('label'); e.className = 'selector'; e.innerHTML = `<span>${tex ? texHTML(tex) : ''}</span><select></select>`; if (!tex) e.firstChild.textContent = etiqueta; const s = e.lastChild; if (tex) s.setAttribute('aria-label', etiqueta); for (const [v, t] of lista) s.append(new Option(t, v));
+    const e = document.createElement('label'); e.className = 'selector'; e.innerHTML = `<span>${tex ? texHTML(tex) : ''}</span><select></select>`; etiqueta = T(etiqueta); if (!tex) e.firstChild.textContent = etiqueta; const s = e.lastChild; if (tex) s.setAttribute('aria-label', etiqueta); for (const [v, t] of lista) s.append(new Option(T(t), v));
     const p = { e, poner: v => { this.v[id] = v; s.value = v; this.cambiar(); }, ver: b => { e.style.display = b ? '' : 'none'; } }; s.addEventListener('change', () => p.poner(s.value)); p.poner(valor); this.dCtrl.append(e); this.usados[id] = p; return p;
   }
   /** Campo donde se escribe una fórmula. leer(texto) lanza un error con mensaje si no sirve. */
@@ -76,7 +77,7 @@ export class Figura {
     const i = e.children[1], m = e.children[2]; i.value = valor; let t = 0; const prueba = () => { try { this.v[id] = leer(i.value); m.textContent = ''; e.classList.remove('mal'); this.cambiar(); } catch (z) { m.textContent = z.message; e.classList.add('mal'); } };
     i.addEventListener('input', () => { clearTimeout(t); t = setTimeout(prueba, 250); }); this.v[id] = leer(valor); this.dCtrl.append(e); return this.usados[id] = { e, poner: s => { clearTimeout(t); i.value = s; prueba(); }, texto: () => i.value, ver: b => { e.style.display = b ? '' : 'none'; } };
   }
-  boton(texto, f) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fig-boton'; b.textContent = texto; b.addEventListener('click', f); this.grupo().append(b); return b; }
+  boton(texto, f) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fig-boton'; b.textContent = T(texto); b.addEventListener('click', f); this.grupo().append(b); return b; }
   /** Fila que agrupa casillas y botones consecutivos. */
   grupo() { const u = this.dCtrl.lastElementChild; if (u?.classList.contains('fila')) return u; const g = document.createElement('div'); g.className = 'fila'; this.dCtrl.append(g); return g; }
 
@@ -84,8 +85,8 @@ export class Figura {
   cambiar() { this.cambio = true; this.pedir(); }
   pedir() { if (this.rota || this.muerta) return; cola.add(this); if (!raf) raf = requestAnimationFrame(cuadro); }
 
-  tocar(p) { if (this.anim) this.parar(); const v = this.v[p.id]; let f = (v - p.min) / (p.max - p.min); if (p.anim.modo === 'una' && f > .995) f = 0; this.anim = { p, f, dir: 1, t: null }; p.b.innerHTML = ICONO.pausa; p.b.setAttribute('aria-label', 'Pausar'); this.pedir(); }
-  parar() { const a = this.anim; if (!a) return; this.anim = null; a.p.b.innerHTML = ICONO.play; a.p.b.setAttribute('aria-label', 'Animar'); }
+  tocar(p) { if (this.anim) this.parar(); const v = this.v[p.id]; let f = (v - p.min) / (p.max - p.min); if (p.anim.modo === 'una' && f > .995) f = 0; this.anim = { p, f, dir: 1, t: null }; p.b.innerHTML = ICONO.pausa; p.b.setAttribute('aria-label', T('Pausar')); this.pedir(); }
+  parar() { const a = this.anim; if (!a) return; this.anim = null; a.p.b.innerHTML = ICONO.play; a.p.b.setAttribute('aria-label', T('Animar')); }
 
   cuadro(t) {
     if (!this.visible && !this.op.siempre) return;
@@ -103,8 +104,8 @@ export class Figura {
   ampliar() {
     if (this.dialogo) { this.dialogo.close(); return; }
     const d = this.dialogo = document.createElement('dialog'); d.className = 'fig-dialogo'; const hueco = document.createElement('div'); hueco.className = 'fig-hueco'; hueco.style.height = this.nodo.offsetHeight + 'px';
-    const padre = this.nodo.parentNode; padre.insertBefore(hueco, this.nodo); d.append(this.nodo); document.body.append(d); this.nodo.classList.add('ampliada'); this.bAmpliar.innerHTML = ICONO.cerrar; this.bAmpliar.setAttribute('aria-label', 'Cerrar'); this.bAmpliar.title = 'Cerrar'; this.vistas.forEach(v => v.activar?.(true));
-    d.addEventListener('close', () => { hueco.replaceWith(this.nodo); d.remove(); this.dialogo = null; this.nodo.classList.remove('ampliada'); this.bAmpliar.innerHTML = ICONO.ampliar; this.bAmpliar.setAttribute('aria-label', 'Ampliar la figura'); this.bAmpliar.title = 'Ampliar la figura'; this.vistas.forEach(v => v.activar?.(false)); this.cambiar(); this.bAmpliar.focus({ preventScroll: true }); }, { once: true });
+    const padre = this.nodo.parentNode; padre.insertBefore(hueco, this.nodo); d.append(this.nodo); document.body.append(d); this.nodo.classList.add('ampliada'); this.bAmpliar.innerHTML = ICONO.cerrar; this.bAmpliar.title = T('Cerrar'); this.bAmpliar.setAttribute('aria-label', this.bAmpliar.title); this.vistas.forEach(v => v.activar?.(true));
+    d.addEventListener('close', () => { hueco.replaceWith(this.nodo); d.remove(); this.dialogo = null; this.nodo.classList.remove('ampliada'); this.bAmpliar.innerHTML = ICONO.ampliar; this.bAmpliar.title = T('Ampliar la figura'); this.bAmpliar.setAttribute('aria-label', this.bAmpliar.title); this.vistas.forEach(v => v.activar?.(false)); this.cambiar(); this.bAmpliar.focus({ preventScroll: true }); }, { once: true });
     d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.showModal(); this.cambiar();
   }
   soltar() { this.muerta = true; this.dialogo?.close(); this.io.disconnect(); this.quitar.forEach(f => f()); this.vistas.forEach(v => v.soltar()); }
@@ -115,6 +116,6 @@ const registro = new Map();
 export const definir = (id, montar) => registro.set(id, montar);
 export const figurasDefinidas = () => [...registro.keys()];
 export async function montarFigura(nodo, id, op = {}) {
-  const f = registro.get(id); if (!f) { nodo.classList.add('fig'); nodo.innerHTML = '<p class="fig-error"></p>'; nodo.firstChild.textContent = `Falta la figura «${id}».`; return null; }
+  const f = registro.get(id); if (!f) { nodo.classList.add('fig'); nodo.innerHTML = '<p class="fig-error"></p>'; nodo.firstChild.textContent = T`Falta la figura «${id}».`; return null; }
   const fig = new Figura(nodo, { id, ...op }); try { await f(fig, op); for (const [k, v] of Object.entries(op.pon || {})) fig.usados[k]?.poner(v !== '' && !isNaN(v) ? +v : v); fig.cambiar(); } catch (e) { fig.romper(e); } return fig;
 }

@@ -7,6 +7,7 @@ import { Superficie } from '../motor/superficies.js';
 import { componentes, aTeX, variables } from '../motor/expresion.js';
 import { Cinta } from '../motor/cinta.js';
 import { por, suma, cruz, norma, punto, acotar, TAU } from '../motor/vec.js';
+import { T as tr } from '../idioma/idioma.js';
 
 const PI = Math.PI;
 const ESFERA = { f: '(sin(u) cos(v), sin(u) sin(v), cos(u))', D: [[0, PI], [0, TAU]], cierra: [false, true], paso: [PI / 8, PI / 8], r: 1.32 };
@@ -36,15 +37,15 @@ const SUPERFICIES = {
   plano: ['Plano', '(u, v, 0)', 'u -2 2; v -2 2'], esfera: ['Esfera', ESFERA.f, 'u 0 pi; v 0 2pi'], cilindro: ['Cilindro', '(cos(u), sin(u), v)', 'u 0 2pi; v -1 1'], toro: ['Toro', TORO.f, 'u 0 2pi; v 0 2pi'], cono: ['Cono sin vértice', '(v cos(u), v sin(u), v)', 'u 0 2pi; v .15 1.5'],
   paraboloide: ['Paraboloide', '(u, v, u^2 + v^2)', 'u -1 1; v -1 1'], silla: ['Silla', '(u, v, u^2 - v^2)', 'u -1 1; v -1 1'], hiperboloide: ['Hiperboloide', '(cosh(v) cos(u), cosh(v) sin(u), sinh(v))', 'u 0 2pi; v -1.1 1.1'], catenoide: ['Catenoide', '(cosh(v) cos(u), cosh(v) sin(u), v)', 'u 0 2pi; v -1.3 1.3'], helicoide: ['Helicoide', '(v cos(u), v sin(u), u)', 'u 0 2pi; v -1.5 1.5']
 };
-const constante = s => { const v = new Cinta(componentes(s, []), ['t'], 0, []).evaluar(1, [0], {})[0][0]; if (!Number.isFinite(v)) throw new Error('Los extremos son números, por ejemplo 2pi.'); return v; };
+const constante = s => { const v = new Cinta(componentes(s, []), ['t'], 0, []).evaluar(1, [0], {})[0][0]; if (!Number.isFinite(v)) throw new Error(tr('Los extremos son números, por ejemplo 2pi.')); return v; };
 /** «u 0 2pi; v -1 1» → [[0, 2π], [−1, 1]] */
-export const leerRectangulo = s => { const L = s.split(';').map(x => x.trim().split(/\s+/)); if (L.length !== 2 || L.some(x => x.length !== 3)) throw new Error('Escribe el dominio así: u 0 2pi; v -1 1'); const D = ['u', 'v'].map(k => { const x = L.find(y => y[0] === k); if (!x) throw new Error('Faltan los límites de ' + k + '.'); return [constante(x[1]), constante(x[2])]; }); if (D.some(([a, b]) => !(b > a))) throw new Error('El primer extremo tiene que ser menor que el segundo.'); return D; };
+export const leerRectangulo = s => { const L = s.split(';').map(x => x.trim().split(/\s+/)); if (L.length !== 2 || L.some(x => x.length !== 3)) throw new Error(tr('Escribe el dominio así: u 0 2pi; v -1 1')); const D = ['u', 'v'].map(k => { const x = L.find(y => y[0] === k); if (!x) throw new Error(tr`Faltan los límites de ${k}.`); return [constante(x[1]), constante(x[2])]; }); if (D.some(([a, b]) => !(b > a))) throw new Error(tr('El primer extremo tiene que ser menor que el segundo.')); return D; };
 const enPi = x => { const k = Math.round(x / PI * 1e6) / 1e6; return Math.abs(k) > 1e-9 && Number.isInteger(k * 2) ? (k === 1 ? 'pi' : k === -1 ? '-pi' : k + 'pi') : String(Math.round(x * 1e4) / 1e4); };
 const textoD = D => D.map(([a, b], i) => `${'uv'[i]} ${enPi(a)} ${enPi(b)}`).join('; ');
 /** Encuadre, paso de la cuadrícula y lados que se cierran, para una superficie escrita a mano. */
 function deTexto(f, texto) {
   const D = leerRectangulo(texto), S = new Superficie(f, { u: D[0], v: D[1] }), n = 25, us = [], vs = []; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { us.push(D[0][0] + (D[0][1] - D[0][0]) * i / (n - 1)); vs.push(D[1][0] + (D[1][1] - D[1][0]) * j / (n - 1)); }
-  const r = S.c1.evaluar(us.length, [Float64Array.from(us), Float64Array.from(vs)], {}), P = us.map((_, k) => [r[0][k], r[1][k], r[2][k]]), B = P.filter(p => p.every(Number.isFinite)); if (B.length < 9) throw new Error('La fórmula no está definida en ese dominio.');
+  const r = S.c1.evaluar(us.length, [Float64Array.from(us), Float64Array.from(vs)], {}), P = us.map((_, k) => [r[0][k], r[1][k], r[2][k]]), B = P.filter(p => p.every(Number.isFinite)); if (B.length < 9) throw new Error(tr('La fórmula no está definida en ese dominio.'));
   const c = [0, 1, 2].map(i => (Math.min(...B.map(p => p[i])) + Math.max(...B.map(p => p[i]))) / 2), R = Math.max(...B.map(p => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]))) || 1, junto = (a, b) => Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1], P[a][2] - P[b][2]) < 1e-6 * R, todos = g => Array.from({ length: n }, (_, k) => k).every(g);
   const cierra = [todos(k => junto(k, (n - 1) * n + k)), todos(k => junto(k * n, k * n + n - 1))]; return { f, D, cierra, paso: D.map(([a, b]) => (b - a) / 16), r: R * 1.12, c, el: .4, igual: f.replace(/\s/g, '') === '(u,v,0)' };
 }
@@ -72,11 +73,11 @@ const montar = (fig, op) => {
   const LJ = document.createElement('div'); fig.dFormula.after(LJ); LJ.className = 'fig-formula'; const flechas = ['a', 'b', 'w', 'pl', 'di']; const Lw = fig.lectura('|w|'), Ld = fig.lectura('|d\\varphi_p(w)|'), Ls = fig.lectura('\\text{estiramientos}', { color: 'ocre' }), Lc = op.libre ? fig.lectura('\\text{en }p:') : null;
   const campos = {}, ini = op.inicial || {}; let propio = null, sello = '', enCurso = false;
   if (libre) { // laboratorio: las dos superficies y φ̂ se eligen o se escriben
-    const c0 = CASOS[ini.caso] || CASOS.arquimedes, S = [['otra', 'La que está escrita'], ...Object.entries(SUPERFICIES).map(([k, x]) => [k, x[0]])], fx = z => { if (componentes(z, ['u', 'v']).length !== 3) throw new Error('Hacen falta tres componentes en u y v.'); void new Superficie(z); return z; }, dx = z => { leerRectangulo(z); return z; };
+    const c0 = CASOS[ini.caso] || CASOS.arquimedes, S = [['otra', 'La que está escrita'], ...Object.entries(SUPERFICIES).map(([k, x]) => [k, x[0]])], fx = z => { if (componentes(z, ['u', 'v']).length !== 3) throw new Error(tr('Hacen falta tres componentes en u y v.')); void new Superficie(z); return z; }, dx = z => { leerRectangulo(z); return z; };
     campos.caso = fig.selector('caso', { lista: [...lista.map(k => [k, CASOS[k].n]), ['mia', 'La tuya']], valor: ini.caso || 'arquimedes', etiqueta: 'Ejemplo' });
     campos.s1 = fig.selector('s1', { lista: S, etiqueta: 'Primera superficie', tex: 'S_1' }); campos.x = fig.entrada('x', { tex: '\\x(u,v)=', valor: ini.x || c0.X.f, leer: fx, ancho: true }); campos.dx = fig.entrada('dx', { tex: 'U_1:', valor: ini.dx || textoD(c0.X.D), leer: dx });
     campos.s2 = fig.selector('s2', { lista: S, etiqueta: 'Segunda superficie', tex: 'S_2' }); campos.y = fig.entrada('y', { tex: '\\y(u,v)=', valor: ini.y || c0.Y.f, leer: fx, ancho: true }); campos.dy = fig.entrada('dy', { tex: 'U_2:', valor: ini.dy || textoD(c0.Y.D), leer: dx });
-    campos.phi = fig.entrada('phi', { tex: '\\hat\\varphi(u,v)=', valor: ini.phi || c0.f, ancho: true, leer: z => { if (componentes(z, ['u', 'v', 'a']).length !== 2) throw new Error('Hacen falta dos componentes en u y v.'); void new Cinta(componentes(z, ['u', 'v', 'a']), ['u', 'v'], 1, ['a']); return z; } });
+    campos.phi = fig.entrada('phi', { tex: '\\hat\\varphi(u,v)=', valor: ini.phi || c0.f, ancho: true, leer: z => { if (componentes(z, ['u', 'v', 'a']).length !== 2) throw new Error(tr('Hacen falta dos componentes en u y v.')); void new Cinta(componentes(z, ['u', 'v', 'a']), ['u', 'v'], 1, ['a']); return z; } });
   } else if (lista.length > 1) fig.opciones('caso', { lista: lista.map(k => [k, CASOS[k].n]), etiqueta: '' }); else fig.v.caso = lista[0];
   const firma = v => [v.x, v.dx, v.y, v.dy, v.phi].join('|'), deCaso = k => [CASOS[k].X.f, textoD(CASOS[k].X.D), CASOS[k].Y.f, textoD(CASOS[k].Y.D), CASOS[k].f].join('|');
   /** Lo que hay escrito, como un caso más. */
@@ -151,9 +152,9 @@ const montar = (fig, op) => {
     const tam = (...L) => Math.max(1, ...L.map(z => Math.hypot(...z))) * 1.42, esc = R => 1.25 ** Math.ceil(Math.log(R) / Math.log(1.25)), R = esc(Math.min(6, tam([M1[0][0], 0], [M1[0][1], M1[1][1]], W1, a2, b2, w2))); if (R !== RT) { RT = R; T1.ventana([-R * 1.6, R * 1.6], [-R, R]); T2.ventana([-R * 1.6, R * 1.6], [-R, R]); }
     if (!conT) for (const L of [A, B, C1, C2]) for (const k of flechas) L[k]?.ver(false);
     // estiramientos: valores singulares de dφ_p en las referencias ortonormales
-    const c1 = en2(D2(...deE(1, 0))), c2 = en2(D2(...deE(0, 1))), tr = c1[0] ** 2 + c1[1] ** 2 + c2[0] ** 2 + c2[1] ** 2, de = Math.abs(c1[0] * c2[1] - c1[1] * c2[0]), ra = Math.sqrt(Math.max(0, tr * tr / 4 - de * de)), s1 = Math.sqrt(tr / 2 + ra), s2 = s1 > 1e-12 ? de / s1 : 0;
+    const c1 = en2(D2(...deE(1, 0))), c2 = en2(D2(...deE(0, 1))), tz = c1[0] ** 2 + c1[1] ** 2 + c2[0] ** 2 + c2[1] ** 2, de = Math.abs(c1[0] * c2[1] - c1[1] * c2[0]), ra = Math.sqrt(Math.max(0, tz * tz / 4 - de * de)), s1 = Math.sqrt(tz / 2 + ra), s2 = s1 > 1e-12 ? de / s1 : 0;
     const m = (x, col) => `\\${col}{${numero(x, 2).replace(',', '{,}').replace('−', '-')}}`; fig.formula(c.g || `\\x(u,v)=${X.tex()},\\qquad \\y(u,v)=${Y.tex()}`); const tj = `\\hat\\varphi(u,v)=${aTeX({ op: 'vec', xs: c.arbol })}` + (!conT ? '' : `\\qquad d\\varphi_p=\\begin{pmatrix}${m(J[0][0], 'azul')}&${m(J[0][1], 'rojo')}\\\\ ${m(J[1][0], 'azul')}&${m(J[1][1], 'rojo')}\\end{pmatrix}`); if (LJ._t !== tj) { LJ._t = tj; LJ.innerHTML = texHTML(tj, true); }
-    Lw.poner(Math.hypot(...W1)); Ld.poner(Math.hypot(...w2)); Ls.poner(`${numero(s1)} y ${numero(s2)}`);
+    Lw.poner(Math.hypot(...W1)); Ld.poner(Math.hypot(...w2)); Ls.poner(tr`${numero(s1)} y ${numero(s2)}`);
     if (Lc) { const cerca1 = x => Math.abs(x - 1) < 2e-3; Lc.poner(s2 < 2e-3 ? 'dφ no es inyectiva' : cerca1(s1) && cerca1(s2) ? 'conserva longitudes' : cerca1(s2 / s1) ? 'conserva ángulos' : cerca1(s1 * s2) ? 'conserva áreas' : 'difeomorfismo local'); }
   });
 };

@@ -10,6 +10,9 @@
 .en-portada .barra{background:var(--bermellon);color:var(--sobre-bermellon);border-color:transparent;--claude-color:var(--sobre-bermellon)}
 .en-portada .barra-b:hover{background:rgb(255 255 255/.14)}
 .en-portada #b-cuaderno{display:none}
+.barra-lengua{min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:inherit;font:500 15px/1 var(--ui);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
+.barra-lengua:hover{background:rgb(255 255 255/.14)}
+.en-portada .barra-sitio{overflow:visible;text-align:right;color:inherit}
 .ico{display:inline-grid;place-content:center}.ico svg{width:20px;height:20px}
 main{display:block}
 .vista-raiz:empty{height:60dvh}
@@ -83,7 +86,7 @@ main{display:block}
 .cajon:focus-visible{outline:none}
 .cajon::backdrop{background:rgb(0 0 0/.38)}
 .cajon>header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;background:var(--papel);z-index:1}
-.cajon-tit{font:700 19px/1.2 var(--titulo);color:var(--tinta);text-decoration:none;padding:12px 0}
+.cajon-tit{flex:1;font:700 19px/1.2 var(--titulo);color:var(--tinta);text-decoration:none;padding:12px 0}
 .cajon .toc-lee{border-top:1px solid var(--hilo);padding-top:18px}
 .cajon .toc-lee .toc-cap{font-size:19px;font-weight:400}
 
@@ -112,6 +115,7 @@ main{display:block}
 .sec-cap{margin:0 0 .7em;font-size:.95em;color:var(--tinta-2)}
 .sec-cab h1{font-size:clamp(34px,2.35em,56px);line-height:1.06;font-weight:400;letter-spacing:-.006em}
 .sec-num{color:var(--rojo)}
+.sec-lengua{margin:1em 0 0;font-size:.88em;line-height:1.5;color:var(--tinta-2)}
 .sec-libros{list-style:none;margin:1em 0 0;padding:0;font-size:.88em;line-height:1.5;color:var(--tinta-2)}
 .sec-obj{margin:1.6em 0 0;padding:1em 0 .2em;border-top:1px solid var(--hilo)}
 .sec-obj p{margin:0 0 .3em;color:var(--tinta-2)}

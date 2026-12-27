@@ -4,6 +4,7 @@ import { componentes, aTeX, analizar } from './expresion.js';
 import { Cinta } from './cinta.js';
 import { cruz, punto, norma, por, unit, resta, mas, det } from './vec.js';
 import { nodosGauss } from './numerico.js';
+import { T } from '../idioma/idioma.js';
 
 const CERO = { op: 'num', v: 0 };
 
@@ -17,7 +18,7 @@ export class Curva {
     this.fuente = fuente;
     this.arbol = componentes(fuente, [this.param, ...Object.keys(this.params)]);
     this.plana = this.arbol.length === 2;
-    if (this.arbol.length < 2 || this.arbol.length > 3) throw new Error('Una curva necesita dos o tres componentes');
+    if (this.arbol.length < 2 || this.arbol.length > 3) throw new Error(T('Una curva necesita dos o tres componentes.'));
     this.comp = this.plana ? [...this.arbol, CERO] : this.arbol;
     const libres = Object.keys(this.params);
     this.c1 = new Cinta(this.comp, [this.param], 1, libres);

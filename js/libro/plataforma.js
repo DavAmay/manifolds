@@ -3,6 +3,8 @@
 //   Fuera (GitHub Pages, archivo local): todo queda en este navegador, en IndexedDB.
 // El resto del programa solo usa lo que exporta este módulo.
 
+import { T } from '../idioma/idioma.js';
+
 export const enClaude = !!window.claude?.use;
 const pedidas = {};
 /** Capacidad de Claude, o null si aquí no existe. Puede tardar: nunca se espera antes de dibujar. */
@@ -76,7 +78,7 @@ function escucharDoc(k) {
 // ---------- fotos ----------
 export async function subirFoto(blob) {
   const a = await cap('assets'), clave = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); await local.poner(clave, blob, 'blobs');
-  if (!a) return { local: clave }; try { const r = await a.upload(blob); return { id: r.id, local: clave }; } catch (e) { console.warn(e); return { local: clave, aviso: e.message || 'No se pudo subir la foto; quedó en este dispositivo.' }; }
+  if (!a) return { local: clave }; try { const r = await a.upload(blob); return { id: r.id, local: clave }; } catch (e) { console.warn(e); return { local: clave, aviso: e.message || T('No se pudo subir la foto; quedó en este dispositivo.') }; }
 }
 const urls = new Map();
 export async function urlDeFoto(f) { if (urls.has(f.local)) return urls.get(f.local); const b = f.local && await local.leer(f.local, 'blobs'); const u = b ? URL.createObjectURL(b) : f.id ? '/_blob/' + f.id : ''; if (b) urls.set(f.local, u); return u; }
@@ -87,7 +89,7 @@ const ERRORES = {
   not_granted: 'La página no tiene permiso para usar Claude. Recárgala si quieres que te lo vuelva a pedir.', sampling_disabled: 'Claude no está disponible para esta cuenta.', rate_limited: 'Has llegado a un límite de uso. Espera un poco y vuelve a intentarlo.', session_expired: 'Tu sesión caducó. Vuelve a entrar en Claude.',
   refused: 'Claude no quiso responder a este mensaje.', image_rejected: 'Una de las imágenes no se pudo leer. Prueba con otra foto.', images_unavailable: 'Aquí no se pueden enviar imágenes. Escribe la demostración con el teclado o envíala a tu sesión.', prompt_too_large: 'El texto es demasiado largo para una sola revisión.', empty_completion: 'Claude no devolvió ninguna respuesta. Inténtalo otra vez.', cancelled: ''
 };
-export const mensajeDe = e => ERRORES[e?.code] ?? 'La conexión con Claude falló. Inténtalo otra vez.';
+export const mensajeDe = e => T(ERRORES[e?.code] ?? 'La conexión con Claude falló. Inténtalo otra vez.');
 /** Pregunta a Claude. op: {imagenes:[Blob], alTexto(texto), signal}. Lanza {code, text?}. */
 export async function preguntar(entrada, { imagenes, alTexto, signal } = {}) {
   const s = await cap('sample'); if (!s) throw { code: 'not_granted' };
@@ -127,13 +129,13 @@ export async function exportar() {
 }
 /** Mezcla una copia con lo que ya hay: en cada documento gana la versión más reciente. Devuelve cuántos cambiaron. */
 export async function importar(o) {
-  if (o?.formato !== FORMATO || typeof o.docs !== 'object') throw new Error('Ese archivo no es una copia de este sitio.'); await almacen.listo; let n = 0;
+  if (o?.formato !== FORMATO || typeof o.docs !== 'object') throw new Error(T('Ese archivo no es una copia de este sitio.')); await almacen.listo; let n = 0;
   for (const [k, u] of Object.entries(o.fotos || {})) if (/^f[a-z0-9]+$/.test(k) && /^data:image\//.test(u) && !await local.leer(k, 'blobs')) await local.poner(k, deBase64(u), 'blobs');
   for (const [k, d] of Object.entries(o.docs)) { const c = k.split('/')[0]; if (!COLECCIONES.includes(c) || k.split('/').length !== 2 || typeof d !== 'object' || !d) continue; if (!mem.has(k)) { const v = await local.leer(k); if (v) mem.set(k, v); } if (recibir(k, d)) { n++; if (c === 'tinta') escucharDoc(k); subir(k, 0); } } return n;
 }
 
 // ---------- preferencias de este dispositivo ----------
-const PREDET = { lectura: 'auto', tam: 19, modo: 'corrido', estudio: 'activo', dedo: true, papel: 'cuadros' };
+const PREDET = { idioma: 'es', lectura: 'auto', tam: 19, modo: 'corrido', estudio: 'activo', dedo: true, papel: 'cuadros' };
 let pref = { ...PREDET }; try { pref = { ...PREDET, ...JSON.parse(localStorage.getItem('v-pref') || '{}') }; } catch { /* almacenamiento bloqueado */ }
 export const ajustes = { ...pref }; export const ajustar = c => { Object.assign(ajustes, c); try { localStorage.setItem('v-pref', JSON.stringify(ajustes)); } catch { /* idem */ } avisar('ajustes', c); };
 export const nuevoId = (p = '') => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

@@ -3,6 +3,7 @@
 // sus puntos en cuartos de unidad, como diferencias entre puntos consecutivos: ~3 bytes por punto.
 import { almacen, ajustes, ajustar, alSuceder, nuevoId } from './plataforma.js';
 import { colorCSS, alCambiarPaleta } from '../escena/paleta.js';
+import { T as tr } from '../idioma/idioma.js';
 
 export const ANCHO = 1000, ALTO = 1414;
 const COLORES = ['tinta', 'azul', 'rojo', 'verde'], CLARO = ['#15171a', '#1746a2', '#bf2f1b', '#1c7448'], GROSOR = [2.2, 3.4, 5.6];
@@ -65,14 +66,14 @@ const elegir = c => { Object.assign(util, c); barras.forEach(b => b()); };
 export class Hojas {
   constructor(nodo, op) {
     this.op = op; this.nodo = nodo; this.ids = [...op.ids]; this.hojas = new Map(); this.zoom = 1; nodo.classList.add('hojas');
-    nodo.innerHTML = '<div class="hojas-barra" role="toolbar" aria-label="Herramientas de escritura"></div><div class="hojas-lista"></div>'; this.barra = nodo.firstChild; this.lista = nodo.lastChild;
+    nodo.innerHTML = `<div class="hojas-barra" role="toolbar" aria-label="${tr('Herramientas de escritura')}"></div><div class="hojas-lista"></div>`; this.barra = nodo.firstChild; this.lista = nodo.lastChild;
     this.io = new IntersectionObserver(es => es.forEach(e => this.hojas.get(e.target.dataset.id)?.ver(e.isIntersecting)), { rootMargin: '500px' }); this.montarBarra();
     this.quitar = [alCambiarPaleta(() => this.hojas.forEach(h => h.pintar())), alSuceder('doc', ({ col, id, remoto }) => { if (col === 'tinta' && remoto) this.hojas.get(id)?.remoto(); }), alSuceder('ajustes', () => this.toque())];
     this.salir = () => { if (document.visibilityState === 'hidden') this.guardarYa(); }; document.addEventListener('visibilitychange', this.salir); this.quitar.push(() => document.removeEventListener('visibilitychange', this.salir));
     if (!this.ids.length && !op.vacio) this.anadir(false); else this.dibujarLista();
   }
   montarBarra() {
-    const b = (html, titulo, f, clase = '') => { const e = document.createElement('button'); e.type = 'button'; e.className = 'herr ' + clase; e.innerHTML = html; e.title = titulo; e.setAttribute('aria-label', titulo); e.addEventListener('click', f); this.barra.append(e); return e; };
+    const b = (html, titulo, f, clase = '') => { const e = document.createElement('button'); e.type = 'button'; e.className = 'herr ' + clase; e.innerHTML = html; e.title = tr(titulo); e.setAttribute('aria-label', e.title); e.addEventListener('click', f); this.barra.append(e); return e; };
     const lapices = COLORES.map((c, i) => [b(ICO.lapiz(c), ['Lápiz negro', 'Lápiz azul', 'Lápiz rojo', 'Lápiz verde'][i], () => elegir({ h: 'l', c: i })), () => util.h === 'l' && util.c === i]);
     const mar = b(ICO.marcador, 'Resaltador', () => elegir({ h: 'm' })), gom = b(ICO.goma, 'Borrador de trazos', () => elegir({ h: 'g' })); const gr = b('', 'Grosor', () => elegir({ a: (util.a + 1) % 3 }), 'grosor');
     b(ICO.deshacer, 'Deshacer', () => this.deshacer()); b(ICO.rehacer, 'Rehacer', () => this.rehacer());
@@ -84,7 +85,7 @@ export class Hojas {
   toque() { this.refrescar(); this.hojas.forEach(h => h.toque()); }
   dibujarLista() {
     this.lista.textContent = ''; this.ids.forEach((id, i) => { let h = this.hojas.get(id); if (!h) { h = new Hoja(this, id); this.hojas.set(id, h); this.io.observe(h.nodo); } h.numero(i + 1, this.ids.length); this.lista.append(h.nodo); });
-    const m = document.createElement('button'); m.type = 'button'; m.className = 'b hoja-mas'; m.innerHTML = ICO.mas + '<span>Añadir hoja</span>'; m.addEventListener('click', () => this.anadir(true)); this.lista.append(m);
+    const m = document.createElement('button'); m.type = 'button'; m.className = 'b hoja-mas'; m.innerHTML = `${ICO.mas}<span>${tr('Añadir hoja')}</span>`; m.addEventListener('click', () => this.anadir(true)); this.lista.append(m);
   }
   anadir(ir) { const id = nuevoId('h'); this.ids.push(id); if (ir) this.op.alCambiar?.([...this.ids]); this.dibujarLista(); if (ir) this.hojas.get(id).nodo.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   quitarHoja(id) { const h = this.hojas.get(id); this.io.unobserve(h.nodo); h.nodo.remove(); this.hojas.delete(id); this.ids = this.ids.filter(x => x !== id); almacen.borrar('tinta', id); if (!this.ids.length) this.ids.push(nuevoId('h')); this.op.alCambiar?.([...this.ids]); this.dibujarLista(); }
@@ -99,14 +100,14 @@ export class Hojas {
 class Hoja {
   constructor(grupo, id) {
     this.g = grupo; this.id = id; this.trazos = []; this.hechos = []; this.rehechos = []; this.papel = ajustes.papel; this.visible = false; const n = this.nodo = document.createElement('div'); n.className = 'hoja'; n.dataset.id = id;
-    n.innerHTML = '<canvas class="hoja-tinta" role="img"></canvas><canvas class="hoja-viva" aria-hidden="true"></canvas><div class="hoja-pie"><span></span><button type="button" class="hoja-quitar">Quitar hoja</button></div>'; [this.c, this.v] = n.querySelectorAll('canvas'); this.pie = n.querySelector('span');
-    const q = n.querySelector('button'); q.addEventListener('click', () => { if (!this.trazos.length || q.dataset.seguro) this.g.quitarHoja(id); else { q.dataset.seguro = 1; q.textContent = '¿Seguro? Toca otra vez para borrarla'; setTimeout(() => { delete q.dataset.seguro; q.textContent = 'Quitar hoja'; }, 4000); } });
+    n.innerHTML = `<canvas class="hoja-tinta" role="img"></canvas><canvas class="hoja-viva" aria-hidden="true"></canvas><div class="hoja-pie"><span></span><button type="button" class="hoja-quitar">${tr('Quitar hoja')}</button></div>`; [this.c, this.v] = n.querySelectorAll('canvas'); this.pie = n.querySelector('span');
+    const q = n.querySelector('button'); q.addEventListener('click', () => { if (!this.trazos.length || q.dataset.seguro) this.g.quitarHoja(id); else { q.dataset.seguro = 1; q.textContent = tr('¿Seguro? Toca otra vez para borrarla'); setTimeout(() => { delete q.dataset.seguro; q.textContent = tr('Quitar hoja'); }, 4000); } });
     new ResizeObserver(() => this.medir()).observe(n); this.toque();
     n.addEventListener('pointerdown', e => this.baja(e)); n.addEventListener('pointermove', e => this.mueve(e)); n.addEventListener('pointerup', e => this.sube(e)); n.addEventListener('pointercancel', e => this.sube(e, true)); n.addEventListener('contextmenu', e => e.target !== q && e.preventDefault());
     n.addEventListener('touchstart', e => { if (e.target === q) return; const t = e.changedTouches[0]; if (t?.touchType === 'stylus' || activo || performance.now() - ultimoLapiz < 450) e.preventDefault(); }, { passive: false });
     this.lista = almacen.abrir('tinta', id).then(d => { if (d && !this.trazos.length) { this.trazos = descodificar(d.t); this.papel = d.papel || this.papel; this.t0 = d._t; } this.pintar(); });
   }
-  numero(i, n) { this.pie.textContent = `Hoja ${i} de ${n}`; this.c.setAttribute('aria-label', `Hoja manuscrita ${i} de ${n}`); }
+  numero(i, n) { this.pie.textContent = tr`Hoja ${i} de ${n}`; this.c.setAttribute('aria-label', tr`Hoja manuscrita ${i} de ${n}`); }
   toque() { this.nodo.style.touchAction = ajustes.dedo ? 'none' : TIPO_LAPIZ ? 'pan-x pan-y pinch-zoom' : 'none'; }
   remoto() { if (this.sucio || activo?.hoja === this) return; const d = almacen.leer('tinta', this.id); if (d && d._t !== this.t0) { this.trazos = descodificar(d.t); this.papel = d.papel || this.papel; this.t0 = d._t; this.hechos = []; this.rehechos = []; this.pintar(); } }
 
@@ -157,7 +158,7 @@ export async function imagenes(ids, max = 8) {
   const T = []; for (const [i, id] of ids.entries()) { const d = await almacen.abrir('tinta', id), t = descodificar(d?.t); if (!t.length) continue; const y0 = Math.max(0, Math.min(...t.map(q => q.caja[1])) - 14), y1 = Math.min(ALTO, Math.max(...t.map(q => q.caja[3])) + 14); T.push({ i, t, y0, y1 }); }
   const partir = T.reduce((s, q) => s + (q.y1 - q.y0 > 820 ? 2 : 1), 0) <= max, o = [];
   for (const { i, t, y0, y1 } of T) {
-    const k = partir && y1 - y0 > 820 ? 2 : 1, h = (y1 - y0) / k; for (let j = 0; j < k; j++) { const a = Math.max(0, y0 + j * h - (j ? 45 : 0)), b = Math.min(ALTO, y0 + (j + 1) * h + (j < k - 1 ? 45 : 0)); o.push({ etiqueta: `Hoja ${i + 1}` + (k > 1 ? `, parte ${j + 1} de ${k}` : ''), blob: await lienzo(t, a, b) }); if (o.length === max) return o; }
+    const k = partir && y1 - y0 > 820 ? 2 : 1, h = (y1 - y0) / k; for (let j = 0; j < k; j++) { const a = Math.max(0, y0 + j * h - (j ? 45 : 0)), b = Math.min(ALTO, y0 + (j + 1) * h + (j < k - 1 ? 45 : 0)); o.push({ etiqueta: k > 1 ? tr`Hoja ${i + 1}, parte ${j + 1} de ${k}` : tr`Hoja ${i + 1}`, blob: await lienzo(t, a, b) }); if (o.length === max) return o; }
   }
   return o;
 }

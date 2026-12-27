@@ -1,10 +1,15 @@
 // Utilidades de interfaz: creación de nodos, iconos, avisos y reloj de estudio.
 import { almacen } from './plataforma.js';
+import { T, idioma } from '../idioma/idioma.js';
 
+/** Texto que no se traduce: lo que escribió quien estudia. */
+export const lit = s => document.createTextNode(s);
+const DICHO = new Set(['aria-label', 'title', 'placeholder', 'alt']);
+/** Crea un nodo. Los textos de la interfaz se escriben en español y pasan aquí por el diccionario. */
 export const h = (t, a, ...hijos) => {
   const e = document.createElement(t);
-  for (const [k, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (k === 'value') e.value = v; else e.setAttribute(k, v === true ? '' : v); }
-  e.append(...hijos.flat(3).filter(x => x != null && x !== false)); return e;
+  for (const [k, v] of Object.entries(a || {})) { if (v == null || v === false) continue; if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else if (k === 'value') e.value = v; else e.setAttribute(k, v === true ? '' : DICHO.has(k) ? T(v) : v); }
+  e.append(...hijos.flat(3).filter(x => x != null && x !== false).map(x => typeof x === 'string' && t !== 'code' ? T(x) : x)); return e;
 };
 const S = (d, o = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ${o}>${d}</svg>`;
 export const ICONO = {
@@ -14,17 +19,17 @@ export const ICONO = {
 export const icono = n => { const s = document.createElement('span'); s.className = 'ico'; s.innerHTML = ICONO[n]; return s; };
 
 let avisoNodo, avisoReloj;
-export function aviso(texto, ms = 4200) { avisoNodo ||= document.body.appendChild(h('div', { class: 'aviso', role: 'status' })); avisoNodo.textContent = texto; avisoNodo.classList.add('ver'); clearTimeout(avisoReloj); avisoReloj = setTimeout(() => avisoNodo.classList.remove('ver'), ms); }
+export function aviso(texto, ms = 4200) { avisoNodo ||= document.body.appendChild(h('div', { class: 'aviso', role: 'status' })); avisoNodo.textContent = T(texto); avisoNodo.classList.add('ver'); clearTimeout(avisoReloj); avisoReloj = setTimeout(() => avisoNodo.classList.remove('ver'), ms); }
 
 /** Área de texto que crece con el contenido y guarda sola lo escrito. */
 export function area({ valor = '', etiqueta, guardar, filas = 2, ...a }) {
   const t = h('textarea', { rows: filas, 'aria-label': etiqueta, placeholder: etiqueta, spellcheck: 'true', ...a }); t.value = valor; const crecer = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }; let r;
   t.addEventListener('input', () => { crecer(); clearTimeout(r); r = setTimeout(() => guardar?.(t.value), 500); }); t.addEventListener('blur', () => { clearTimeout(r); guardar?.(t.value); }); requestAnimationFrame(crecer); t.crecer = crecer; return t;
 }
-export const fecha = t => new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'long' });
+export const fecha = t => new Date(t).toLocaleDateString(idioma(), { day: 'numeric', month: 'long' });
 export const hoy = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 export const dia = (t = Date.now()) => { const d = new Date(t); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
-export const duracion = s => { const m = Math.round(s / 60); return m < 1 ? 'menos de 1 min' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? m % 60 + ' min' : ''}`.trim(); };
+export const duracion = s => { const m = Math.round(s / 60); return m < 1 ? T('menos de 1 min') : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? m % 60 + ' min' : ''}`.trim(); };
 
 // ---------- reloj de estudio: cuenta solo el tiempo con la página a la vista y actividad reciente ----------
 let tema = null, ultima = Date.now(), acumulado = 0; const latidos = new Set();

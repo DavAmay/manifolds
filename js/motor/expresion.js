@@ -2,6 +2,8 @@
 // El mismo árbol que se imprime es el que se evalúa (ver cinta.js), de modo que
 // la fórmula que se lee y la figura que se ve no pueden contradecirse.
 
+import { T, idioma } from '../idioma/idioma.js';
+
 export const FUNCIONES = {
   sin: '\\sin', cos: '\\cos', tan: '\\tan', sec: '\\sec', csc: '\\csc', cot: '\\cot',
   asin: '\\arcsin', acos: '\\arccos', atan: '\\arctan',
@@ -39,7 +41,7 @@ function lexico(texto) {
     if (s.startsWith('<=', i) || s.startsWith('>=', i)) { fichas.push({ t: 'cmp', v: s.slice(i, i + 2), i }); i += 2; continue; }
     if (c === '<' || c === '>') { fichas.push({ t: 'cmp', v: c, i }); i++; continue; }
     if ('+-*/^(),|=[]'.includes(c)) { fichas.push({ t: c === '[' ? '(' : c === ']' ? ')' : c, i }); i++; continue; }
-    throw new ErrorExpresion(`No reconozco el símbolo «${c}»`, i);
+    throw new ErrorExpresion(T`No reconozco el símbolo «${c}»`, i);
   }
   fichas.push({ t: 'fin', i: s.length });
   return fichas;
@@ -53,7 +55,7 @@ export function analizar(texto, conocidas = null) {
   const f = lexico(texto);
   let p = 0, barras = 0;
   const mira = () => f[p];
-  const come = t => { if (f[p].t !== t) throw new ErrorExpresion(f[p].t === 'fin' ? `La expresión termina antes de tiempo: falta «${t}»` : `Esperaba «${t}»`, f[p].i); return f[p++]; };
+  const come = t => { if (f[p].t !== t) throw new ErrorExpresion(f[p].t === 'fin' ? T`La expresión termina antes de tiempo: falta «${t}»` : T`Esperaba «${t}»`, f[p].i); return f[p++]; };
 
   function lista() {
     const xs = [suma()];
@@ -117,7 +119,7 @@ export function analizar(texto, conocidas = null) {
       }
       return identificador(k);
     }
-    throw new ErrorExpresion(k.t === 'fin' ? 'La expresión termina antes de tiempo' : `No esperaba «${k.t}» aquí`, k.i);
+    throw new ErrorExpresion(k.t === 'fin' ? T('La expresión termina antes de tiempo') : T`No esperaba «${k.t}» aquí`, k.i);
   }
   function identificador(k) {
     const n = k.v;
@@ -130,10 +132,10 @@ export function analizar(texto, conocidas = null) {
 
   const r = lista();
   if (mira().t === '=') { // F(x,y,z) = c se lee como F - c
-    p++; const d = suma(); if (mira().t !== 'fin') throw new ErrorExpresion('Sobra algo al final', mira().i);
+    p++; const d = suma(); if (mira().t !== 'fin') throw new ErrorExpresion(T('Sobra algo al final'), mira().i);
     return { op: 'ec', a: r[0], b: d };
   }
-  if (mira().t !== 'fin') throw new ErrorExpresion('Sobra algo al final', mira().i);
+  if (mira().t !== 'fin') throw new ErrorExpresion(T('Sobra algo al final'), mira().i);
   return r.length === 1 ? r[0] : { op: 'vec', xs: r };
 }
 
@@ -177,7 +179,7 @@ export const nombreTeX = n => {
 };
 export const numeroTeX = v => {
   if (Number.isInteger(v)) return String(v);
-  const s = String(+v.toFixed(4)); return s.replace('.', '{,}');
+  const s = String(+v.toFixed(4)); return idioma() === 'es' ? s.replace('.', '{,}') : s;
 };
 const par = s => `\\left(${s}\\right)`;
 const simple = s => /^[\\A-Za-z0-9{},_^']+$/.test(s) && s.length < 14;

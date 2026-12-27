@@ -3,18 +3,19 @@
 import { componentes, variables } from './expresion.js';
 import { Cinta } from './cinta.js';
 import { azar } from './numerico.js';
+import { T, idioma } from '../idioma/idioma.js';
 
-const N = 16, ORDINAL = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'];
+const minuscula = s => s[0].toLowerCase() + s.slice(1), N = 16, ORDINAL = ['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'];
 export const listaVars = s => (s || '').split(/[\s,]+/).filter(Boolean);
 /** dominio: «u -1 1; v 0 2». Por omisión, valores positivos cercanos a 1, lejos de ceros y polos. */
 export const leerDominio = s => Object.fromEntries((s || '').split(';').map(x => x.trim().split(/\s+/)).filter(x => x.length === 3).map(([v, a, b]) => [v, [+a, +b]]));
 
 /** Texto → árboles. Lanza un error con un mensaje que se puede enseñar. */
 export function leerRespuesta(texto, vars = []) {
-  let s = String(texto || '').trim(); if (!s) throw new Error('Escribe tu respuesta.');
+  let s = String(texto || '').trim(); if (!s) throw new Error(T('Escribe tu respuesta.'));
   const m = /^[^=]*=([^=]+)$/.exec(s); if (m) s = m[1].trim(); // se admite «E = …»
   const xs = componentes(s), malas = [...new Set(xs.flatMap(x => [...variables(x)]))].filter(v => !vars.includes(v));
-  if (malas.length) throw new Error(vars.length ? `Aquí las variables son ${vars.join(', ')}. No reconozco «${malas[0]}».` : `La respuesta es un número: no debería aparecer «${malas[0]}».`);
+  if (malas.length) throw new Error(vars.length ? T`Aquí las variables son ${vars.join(', ')}. No reconozco «${malas[0]}».` : T`La respuesta es un número: no debería aparecer «${malas[0]}».`);
   return xs;
 }
 function valores(xs, vars, dom) {
@@ -46,18 +47,18 @@ export function comparar(mia, buena, vars = [], { dominio = {}, proporcional = f
 }
 /** Frase para quien estudia, según la diferencia encontrada. */
 export function diagnostico(r) {
-  const fr = x => { for (let d = 1; d <= 12; d++) { const n = Math.round(x * d); if (Math.abs(x * d - n) < 1e-6) return d === 1 ? String(n) : `${n}/${d}`; } return x.toFixed(3).replace('.', ','); };
+  const fr = x => { for (let d = 1; d <= 12; d++) { const n = Math.round(x * d); if (Math.abs(x * d - n) < 1e-6) return d === 1 ? String(n) : `${n}/${d}`; } return idioma() === 'es' ? x.toFixed(3).replace('.', ',') : x.toFixed(3); }, la = i => T('La ' + ORDINAL[i]);
   switch (r.clase) {
-    case 'tamano': return r.dato === 1 ? 'La respuesta es una sola expresión, no un vector.' : `La respuesta tiene ${r.dato} componentes, escritas entre paréntesis y separadas por comas.`;
-    case 'indefinida': return 'Tu expresión no está definida en algunos puntos donde la respuesta sí lo está. Revisa raíces y denominadores.';
-    case 'signo': return 'Casi: es la respuesta con el signo contrario.';
-    case 'factor': return `Casi: es la respuesta multiplicada por ${fr(r.dato)}. ¿De dónde sale ese factor?`.replace('-', '−');
-    case 'raiz': return 'Has escrito la raíz cuadrada de la respuesta.';
-    case 'cuadrado': return 'Has escrito el cuadrado de la respuesta.';
-    case 'inverso': return 'Has escrito el inverso de la respuesta.';
-    case 'constante': return 'Tu expresión se diferencia de la respuesta en una constante.';
-    case 'orden': return 'Las componentes son correctas, pero están en otro orden.';
-    case 'parte': return r.dato.length === 1 ? `La ${ORDINAL[r.dato[0]]} componente está bien. Revisa ${r.n === 2 ? 'la otra' : 'las demás'}.` : `Están bien la ${r.dato.slice(0, -1).map(i => ORDINAL[i]).join(', la ')} y la ${ORDINAL[r.dato.at(-1)]}. Revisa ${r.n - r.dato.length === 1 ? 'la que falta' : 'las demás'}.`;
+    case 'tamano': return r.dato === 1 ? T('La respuesta es una sola expresión, no un vector.') : T`La respuesta tiene ${r.dato} componentes, escritas entre paréntesis y separadas por comas.`;
+    case 'indefinida': return T('Tu expresión no está definida en algunos puntos donde la respuesta sí lo está. Revisa raíces y denominadores.');
+    case 'signo': return T('Casi: es la respuesta con el signo contrario.');
+    case 'factor': return T`Casi: es la respuesta multiplicada por ${fr(r.dato).replace('-', '−')}. ¿De dónde sale ese factor?`;
+    case 'raiz': return T('Has escrito la raíz cuadrada de la respuesta.');
+    case 'cuadrado': return T('Has escrito el cuadrado de la respuesta.');
+    case 'inverso': return T('Has escrito el inverso de la respuesta.');
+    case 'constante': return T('Tu expresión se diferencia de la respuesta en una constante.');
+    case 'orden': return T('Las componentes son correctas, pero están en otro orden.');
+    case 'parte': return r.dato.length === 1 ? T`${la(r.dato[0])} componente está bien. Revisa ${T(r.n === 2 ? 'la otra' : 'las demás')}.` : T`Están bien ${r.dato.slice(0, -1).map(i => minuscula(la(i))).join(', ')} y ${minuscula(la(r.dato.at(-1)))}. Revisa ${T(r.n - r.dato.length === 1 ? 'la que falta' : 'las demás')}.`;
   }
-  return 'Todavía no. Repasa el cálculo o pide una pista.';
+  return T('Todavía no. Repasa el cálculo o pide una pista.');
 }

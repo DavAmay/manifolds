@@ -7,10 +7,11 @@ import { Curva, osculatriz } from '../motor/curvas.js';
 import { Superficie, elipseMetrica } from '../motor/superficies.js';
 import { Implicita } from '../motor/implicitas.js';
 import { por, mas, norma, cruz, punto, acotar, TAU } from '../motor/vec.js';
+import { T as tr } from '../idioma/idioma.js';
 
 const PARS = ['a', 'b', 'c'];
 /** Número escrito como fórmula: "2pi", "sqrt(2)/2". */
-export const constante = s => { const v = new Cinta([analizar(s, [])], ['t'], 0, []).evaluar(1, [0], {})[0][0]; if (!Number.isFinite(v)) throw new Error('Escribe un número, por ejemplo 2pi.'); return v; };
+export const constante = s => { const v = new Cinta([analizar(s, [])], ['t'], 0, []).evaluar(1, [0], {})[0][0]; if (!Number.isFinite(v)) throw new Error(tr('Escribe un número, por ejemplo 2pi.')); return v; };
 const usadas = arbol => { const s = new Set(); (Array.isArray(arbol) ? arbol : [arbol]).forEach(e => variables(e, s)); return s; };
 const parametros = (fig, lista = PARS) => { const d = lista.map(p => [p, fig.deslizador(p, { min: -3, max: 3, valor: 1, anim: { dur: 8, modo: 'vaiven' } })]); return { ver: s => d.forEach(([p, x]) => x.ver(s.has(p))), poner: q => d.forEach(([p, x]) => x.poner(q?.[p] ?? 1)), leer: v => Object.fromEntries(lista.map(p => [p, v[p]])) }; };
 /** Centro y radio que encierran una nube de puntos (x,y,z,x,y,z…). */
@@ -47,7 +48,7 @@ definir('lab-curva', (fig, op) => {
     const z = c.frenet(v.t), e = .34 * r, hay = !!z.N && v.tr; p.poner(z.p); T.ver(!!z.T && v.tr); N.ver(hay); B.ver(hay && !c.plana); if (z.T) T.poner(z.p, por(e, z.T)); if (z.N) { N.poner(z.p, por(e, z.N)); B.poner(z.p, por(e, z.B)); }
     Lv.poner(z.rapidez); Lk.poner(z.k === null ? '—' : numero(c.plana ? z.kSigno : z.k)); Lt.ver(!c.plana); Lt.poner(z.tau === null ? '—' : numero(z.tau)); qk.poner(z.k === null ? null : [v.t, c.plana ? z.kSigno : z.k]); qt.ver(!c.plana); gt.ver(!c.plana); qt.poner(z.tau === null ? null : [v.t, z.tau]);
     const o = z.N ? osculatriz(z) : null; ci.ver(v.ci && !!o); if (v.ci && o) { const L = []; for (let i = 0; i <= 180; i++) { const x = TAU * i / 180; L.push(mas(mas(o.centro, o.radio * Math.cos(x), o.e1), o.radio * Math.sin(x), o.e2)); } ci.puntos(L); } os.ver(v.os && !!z.N); if (v.os && z.N) os.paralelogramo(z.p, por(.55 * r, z.T), por(.55 * r, z.N));
-    nota.poner(sing !== null ? `La velocidad se anula cerca de <i>t</i> = ${numero(sing, 2)}: ahí la curva tiene un punto singular y no hay curvatura ni triedro.` : z.k !== null && !z.N ? 'Aquí <i>k</i> = 0: no hay normal ni binormal.' : c.plana ? 'Curva plana: <i>k</i> lleva signo.' : '');
+    nota.poner(sing !== null ? tr`La velocidad se anula cerca de <i>t</i> = ${numero(sing, 2)}: ahí la curva tiene un punto singular y no hay curvatura ni triedro.` : z.k !== null && !z.N ? 'Aquí <i>k</i> = 0: no hay normal ni binormal.' : c.plana ? 'Curva plana: <i>k</i> lleva signo.' : '');
   });
 });
 

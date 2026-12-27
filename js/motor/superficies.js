@@ -2,6 +2,7 @@
 import { componentes, aTeX } from './expresion.js';
 import { Cinta } from './cinta.js';
 import { cruz, punto, norma, por } from './vec.js';
+import { T } from '../idioma/idioma.js';
 
 export class Superficie {
   /** fuente: "(cos(u) sin(v), sin(u) sin(v), cos(v))"
@@ -12,7 +13,7 @@ export class Superficie {
     this.params = { ...(op.params || {}) };
     this.cierraU = !!op.cierraU; this.cierraV = !!op.cierraV;
     this.arbol = componentes(fuente, [...this.vars, ...Object.keys(this.params)]);
-    if (this.arbol.length !== 3) throw new Error('Una superficie necesita tres componentes');
+    if (this.arbol.length !== 3) throw new Error(T('Una superficie necesita tres componentes.'));
     const libres = Object.keys(this.params);
     this.c1 = new Cinta(this.arbol, this.vars, 1, libres);
     this.c2 = new Cinta(this.arbol, this.vars, 2, libres);

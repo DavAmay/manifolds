@@ -1,8 +1,9 @@
 // Carga los textos de contenido/ y los deja analizados y numerados.
 import { analizar, numerar, recorrer, aHTML, aTexto, enLinea, escapar } from './marcado.js';
 import { SECCIONES } from './indice.js';
+import { T, idioma } from '../idioma/idioma.js';
 
-const docs = new Map(); let todo;
+let docs = new Map(), todo, lengua;
 export function analizarEjercicios(texto, sec) {
   const o = []; let e, k;
   for (const l of texto.replace(/\r/g, '').split('\n')) {
@@ -12,12 +13,22 @@ export function analizarEjercicios(texto, sec) {
   return o;
 }
 const leer = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.text(); };
-export const cargar = () => todo ||= Promise.all(SECCIONES.map(async s => {
-  try {
-    const [t, e] = await Promise.all([leer(`contenido/${s.id}.md`), s.sinEj ? '' : leer(`contenido/${s.id}.ej.md`).catch(() => '')]), d = analizar(t);
-    d.id = s.id; d.etiquetas = numerar(s.id, d); d.ejercicios = analizarEjercicios(e, s.id); docs.set(s.id, d);
-  } catch (z) { console.error('No se pudo leer la sección', s.id, z); docs.set(s.id, { id: s.id, error: z.message, bloques: [], etiquetas: new Map(), ejercicios: [], meta: {} }); }
-}));
+/** El texto en el idioma elegido o, si aún no está traducido, en español: {t, lengua}. */
+export async function leerTexto(f, k = idioma()) { if (k !== 'es') try { return { t: await leer(`contenido/${k}/${f}`), lengua: k }; } catch { /* sin traducir */ } return { t: await leer(`contenido/${f}`), lengua: 'es' }; }
+/** Ejercicios de una sección. El criterio, la figura y la marca de recomendado están solo en el archivo en español. */
+async function leerEjercicios(sec, k) {
+  const E = analizarEjercicios(await leer(`contenido/${sec}.ej.md`), sec); if (k === 'es') return E; const t = await leerTexto(sec + '.ej.md', k); if (t.lengua === 'es') return E;
+  const O = new Map(analizarEjercicios(t.t, sec).map(e => [e.n, e])); return E.map(e => { const o = O.get(e.n); return o ? { ...e, tema: o.tema, errata: o.errata, pistas: o.pistas } : e; });
+}
+export function cargar() {
+  const k = idioma(); if (todo && lengua === k) return todo; lengua = k; const M = new Map();
+  return todo = Promise.all(SECCIONES.map(async s => {
+    try {
+      const [{ t, lengua: l }, e] = await Promise.all([leerTexto(s.id + '.md', k), s.sinEj ? [] : leerEjercicios(s.id, k).catch(() => [])]), d = analizar(t);
+      d.id = s.id; d.lengua = l; d.etiquetas = numerar(s.id, d); d.ejercicios = e; M.set(s.id, d);
+    } catch (z) { console.error('No se pudo leer la sección', s.id, z); M.set(s.id, { id: s.id, error: z.message, bloques: [], etiquetas: new Map(), ejercicios: [], meta: {} }); }
+  })).then(() => { if (lengua === k) docs = M; });
+}
 export const doc = id => docs.get(id);
 
 /** Devuelve la función que convierte [[id]] en un enlace con su número. */
@@ -40,9 +51,9 @@ export function tarjetasDe(sec) {
   const o = [], d = docs.get(sec); let ult = null; if (!d) return o;
   recorrer(d.bloques, b => {
     if (b.t !== 'bloque') return; const g = `dc-${sec}-${b.id}`; const parte = n => b.partes.find(p => p.nombre === n)?.pasos.flat() || [];
-    if (['definicion', 'proposicion', 'teorema', 'lema', 'corolario'].includes(b.tipo)) { ult = b; if (b.titulo) o.push({ id: g, sec, clase: b.tipo === 'definicion' ? 'Define con precisión' : 'Enuncia con todas sus hipótesis', pregunta: [{ t: 'parrafo', texto: b.titulo }], respuesta: parte('') }); }
-    if (b.tipo === 'demostracion' && ult && parte('idea').length) o.push({ id: g, sec, clase: 'Cuenta la idea de la demostración', pregunta: [{ t: 'parrafo', texto: `[[${ult.id}]]${ult.titulo ? ' (' + ult.titulo + ')' : ''}${b.titulo ? ', ' + b.titulo : ''}` }], respuesta: parte('idea') });
-    if (b.tipo === 'detente') o.push({ id: g, sec, clase: b.titulo || 'Responde', pregunta: parte(''), respuesta: parte('respuesta') });
+    if (['definicion', 'proposicion', 'teorema', 'lema', 'corolario'].includes(b.tipo)) { ult = b; if (b.titulo) o.push({ id: g, sec, clase: T(b.tipo === 'definicion' ? 'Define con precisión' : 'Enuncia con todas sus hipótesis'), pregunta: [{ t: 'parrafo', texto: b.titulo }], respuesta: parte('') }); }
+    if (b.tipo === 'demostracion' && ult && parte('idea').length) o.push({ id: g, sec, clase: T('Cuenta la idea de la demostración'), pregunta: [{ t: 'parrafo', texto: `[[${ult.id}]]${ult.titulo ? ' (' + ult.titulo + ')' : ''}${b.titulo ? ', ' + b.titulo : ''}` }], respuesta: parte('idea') });
+    if (b.tipo === 'detente') o.push({ id: g, sec, clase: b.titulo || T('Responde'), pregunta: parte(''), respuesta: parte('respuesta') });
   });
   return o;
 }

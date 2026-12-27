@@ -1,6 +1,6 @@
 // Figuras del capítulo 1: curvas.
 import { definir, pi } from '../escena/figura.js';
-import { numero, texHTML } from '../escena/vista.js';
+import { numero, tupla } from '../escena/vista.js';
 import { Curva, osculatriz } from '../motor/curvas.js';
 import { componentes } from '../motor/expresion.js';
 import { Cinta } from '../motor/cinta.js';
@@ -8,9 +8,9 @@ import { Superficie } from '../motor/superficies.js';
 import { integrarFrenet } from '../motor/lie.js';
 import { azar, ceros, lin } from '../motor/numerico.js';
 import { por, suma, resta, mas, cruz, unit, punto as esc, norma, det, rotar, TAU } from '../motor/vec.js';
+import { T as tr } from '../idioma/idioma.js';
 
 const PI = Math.PI;
-const vec2 = (p, d = 2) => `(${numero(p[0], d)}; ${numero(p[1], d)})`;
 
 // ---------- 1-2 ----------
 definir('helice', fig => {
@@ -34,7 +34,7 @@ const PLANAS = {
 definir('singulares', fig => {
   for (const o of Object.values(PLANAS)) o.c = new Curva(o.f, { dominio: o.d });
   const P = fig.plano({ x: [-2.6, 2.6], y: [-.5, 2.1], ejes: true, nombres: ['x', 'y'], razon: '2 / 1' }), g = P.linea({ ancho: 2.6 }), v = P.flecha({ tex: "\\alpha'(t)" }), p = P.punto({ tex: '\\alpha(t)', dx: -24, dy: -10 }), q = P.punto({ color: 'ocre', tam: 7 });
-  const Lv = fig.lectura("\\alpha'(t)", { formato: x => x ? vec2(x) : 'no existe' }), Ln = fig.lectura("|\\alpha'(t)|"); const nota = fig.nota();
+  const Lv = fig.lectura("\\alpha'(t)", { formato: x => x ? tupla([x[0], x[1]]) : tr('no existe') }), Ln = fig.lectura("|\\alpha'(t)|"); const nota = fig.nota();
   fig.opciones('cual', { lista: Object.entries(PLANAS).map(([k, o]) => [k, o.n]), etiqueta: 'Curva' }); const d = fig.deslizador('t', { min: -1.35, max: 1.35, valor: -.9, color: 'azul', anim: { dur: 7, modo: 'vaiven' } }); let u;
   fig.al(({ cual, t }) => {
     const o = PLANAS[cual]; if (u !== cual) { u = cual; d.limites(...o.d); t = fig.v.t; P.ventana(o.x, o.y); g.puntos(o.c.puntos(601)); fig.formula(`\\alpha(\\azul t)=${o.c.tex({ color: { t: 'azul' } })}`); }
@@ -120,7 +120,7 @@ definir('frenet', fig => {
     Lk.poner(f.k); Lt.poner(f.tau); Lr.poner(1 / f.k); cur.segmento([s, G.y[0]], [s, G.y[1]]); pk.poner([s, f.k]); pt.poner([s, f.tau]);
   });
 });
-const funcion1 = (texto, x = 's') => { const e = componentes(texto, [x]); if (e.length !== 1) throw new Error('Escribe una sola función de s'); const c = new Cinta(e, [x], 0); const f = s => c.evaluar(1, [s])[0][0]; for (const z of [.1, 1]) if (!Number.isFinite(f(z))) throw new Error('La función no está definida cerca de s = ' + z); f.texto = texto; return f; };
+const funcion1 = (texto, x = 's') => { const e = componentes(texto, [x]); if (e.length !== 1) throw new Error(tr('Escribe una sola función de s')); const c = new Cinta(e, [x], 0); const f = s => c.evaluar(1, [s])[0][0]; for (const z of [.1, 1]) if (!Number.isFinite(f(z))) throw new Error(tr`La función no está definida cerca de s = ${z}`); f.texto = texto; return f; };
 definir('fundamental', fig => {
   const E = fig.espacio({ radio: 3, razon: '16 / 11', az: -1.1, el: .3 }), g = E.linea({ ancho: 3, halo: true }), g2 = E.linea({ ancho: 2.2, color: 'ocre', halo: true }), T = E.flecha({ color: 'azul', tex: 't_0' }), N = E.flecha({ color: 'rojo', tex: 'n_0' }), B = E.flecha({ color: 'verde', tex: 'b_0' }), T2 = E.flecha({ color: 'azul', ancho: 1.8 }), N2 = E.flecha({ color: 'rojo', ancho: 1.8 }), B2 = E.flecha({ color: 'verde', ancho: 1.8 }), p = E.punto({ tex: '\\alpha(0)', dx: -24 });
   fig.formula("t'=\\rojo{k}\\,n,\\qquad n'=-\\rojo{k}\\,t-\\verde{\\tau}\\,b,\\qquad b'=\\verde{\\tau}\\,n");
