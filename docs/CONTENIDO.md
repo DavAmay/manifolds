@@ -45,6 +45,17 @@ texto
 
 Macros propias: `\x`, `\y`, `\R`, `\ip{u}{v}`, `\norma{u}`, `\parc{f}{x}`, `\azul{}`, `\rojo{}`, `\verde{}`. Azul es $u$ y la tangente; rojo, $v$, la normal y la curvatura; verde, la binormal, la torsión y $N$.
 
+### Cómo se parten las fórmulas
+
+El navegador no corta ninguna por su cuenta: lo decide `js/escena/formula.js`. Nunca se corta dentro de un paréntesis, de una integral ni de una fracción.
+
+- Una fórmula de bloque que no cabe se corta delante de una relación (`=`, `≤`, `→`…) y las líneas siguientes se alinean con ella. A veces basta con reducirla un poco. Si no hay relación, se corta delante de un `+` o un `−` que no esté encerrado.
+- Una fórmula en línea baja entera a la línea siguiente. Si es más ancha que la columna de un teléfono (unos 320 px), hay que escribirla como fórmula de bloque, en los dos idiomas.
+- Un vector con componentes largas va en columna, con `pmatrix`.
+- `\quad` y `\qquad` separan dos fórmulas de un mismo bloque: en una pantalla estrecha quedan una debajo de otra.
+
+`node pruebas/formulas.mjs` comprueba todas las de los textos y las de la práctica al azar.
+
 ## Ejercicios guiados
 
 ```

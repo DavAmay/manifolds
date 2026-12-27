@@ -34,7 +34,7 @@ y abrir `http://localhost:8000`. No hay compilación ni dependencias que instala
 | `js/figuras/` | Las figuras de cada capítulo |
 | `js/libro/` | Lector, taller, cuaderno, repaso, laboratorio y apéndice |
 | `js/idioma/` | El cambio de idioma y el diccionario inglés de la interfaz y las figuras |
-| `pruebas/` | `node pruebas/motor.mjs`, `node pruebas/contenido.mjs`, `node pruebas/practica.mjs` y `node pruebas/idioma.mjs` |
+| `pruebas/` | `node pruebas/motor.mjs`, `contenido.mjs`, `practica.mjs`, `idioma.mjs` y `formulas.mjs` |
 | `docs/` | [Cómo se escribe una sección](docs/CONTENIDO.md), [protocolo de revisión](docs/PROTOCOLO_REVISION.md) para Claude Code y [notas para una futura app](docs/APP.md) |
 
 Incluye copias de [KaTeX](https://katex.org) (MIT) y de las tipografías STIX Two Text, Old Standard TT e Instrument Sans (SIL OFL).
