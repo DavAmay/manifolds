@@ -7,10 +7,10 @@ export const helicatenoide = () => new Superficie(
   { u: [-Math.PI, Math.PI], v: [-1.35, 1.35], params: { t: 0 } });
 
 definir('deformacion', fig => {
-  const S = helicatenoide(), E = fig.espacio({ radio: 3.35, az: -.7, el: .33, razon: '16 / 11' }), s = E.superficie({ lineas: [Math.PI / 12, .225] });
-  fig.formula('\\x_{\\azul t}(u,v)=\\cos \\azul t\\,(\\sinh v\\sin u,\\,-\\sinh v\\cos u,\\,u)+\\sin \\azul t\\,(\\cosh v\\cos u,\\,\\cosh v\\sin u,\\,v)');
+  const S = helicatenoide(), E = fig.espacio({ radio: 3.95, az: -.7, el: .33, razon: '16 / 11' }), s = E.superficie({ lineas: [Math.PI / 12, .225] });
+  fig.formula('\\x_{\\azul \\theta}(u,v)=\\cos \\azul \\theta\\,(\\sinh v\\sin u,\\,-\\sinh v\\cos u,\\,u)+\\sin \\azul \\theta\\,(\\cosh v\\cos u,\\,\\cosh v\\sin u,\\,v)');
   const lE = fig.lectura('E'), lF = fig.lectura('F'), lG = fig.lectura('G'), lH = fig.lectura('H');
-  fig.deslizador('t', { max: Math.PI / 2, valor: .5, color: 'azul', formato: pi(), anim: { dur: 7, modo: 'vaiven' } });
+  fig.deslizador('t', { tex: '\\theta', max: Math.PI / 2, valor: .5, color: 'azul', formato: pi(), anim: { dur: 7, modo: 'vaiven' } });
   fig.al(v => { S.poner({ t: v.t }); s.desde(S, 96, 40); const p = S.en(.7, .6); lE.poner(p.E); lF.poner(p.F); lG.poner(p.G); lH.poner(p.H); });
 });
 definir('portada', fig => {

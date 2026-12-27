@@ -6,6 +6,7 @@ import { SECCIONES, seccion } from './indice.js';
 import { Hojas, miniatura, hojaPNG } from './tinta.js';
 import { descargar } from './plataforma.js';
 import { pedirExplicacion, seguro } from './revision.js';
+import { llevarAClaude } from './llevar.js';
 
 const de = sec => almacen.leer('cuadernos', sec) || {}, poner = (sec, c) => almacen.cambiar('cuadernos', sec, c);
 let panel = null;
@@ -23,13 +24,13 @@ export async function abrirPanel(sec, pest = 'apuntes', cita = '') {
 async function montarPreguntas(raiz, sec, cita) {
   const lista = h('div', { class: 'charla grande' }), ta = area({ etiqueta: 'Escribe tu duda sobre lo que estás leyendo', filas: 3, valor: cita ? `Sobre «${cita.slice(0, 400)}»: ` : '' }), b = h('button', { type: 'button', class: 'b lleno' }, 'Preguntar a Claude'); let C = de(sec).charla || [];
   const pinta = () => { lista.textContent = ''; C.forEach(c => lista.append(h('p', { class: 'yo' }, c.q), h('div', { class: 'el', html: seguro(c.r) }))); if (!C.length) lista.append(h('p', { class: 'tenue' }, `Claude conoce el texto de §${sec}. Te explicará conceptos; si la duda es cómo resolver un ejercicio, te devolverá una pregunta.`)); }; pinta(); raiz.append(lista, ta, b);
-  if (!await hayClaude()) { ta.disabled = b.disabled = true; raiz.append(h('p', { class: 'tenue' }, 'Esta función necesita abrir el sitio desde Claude.')); return; }
+  if (!await hayClaude()) { b.textContent = 'Preguntar en la app de Claude'; b.addEventListener('click', async () => { const q = ta.value.trim(); if (!q) { ta.focus(); return; } await cargar(); await llevarAClaude({ titulo: 'Preguntar a Claude', texto: pedirExplicacion(sec, textoDe(sec), [], q).map(m => m.content).join('\n\nMi duda: ') }); }); return; }
   b.addEventListener('click', async () => { const q = ta.value.trim(); if (!q) return; b.disabled = true; const el = h('div', { class: 'el' }, h('p', { class: 'tenue' }, 'Pensando')); if (!C.length) lista.textContent = ''; lista.append(h('p', { class: 'yo' }, q), el); ta.value = ''; el.scrollIntoView({ block: 'nearest' }); try { await cargar(); const r = await preguntar(pedirExplicacion(sec, textoDe(sec), C.slice(-6), q), { alTexto: s => { el.innerHTML = seguro(s); } }); C = [...C, { q, r: r.text, f: Date.now() }].slice(-30); poner(sec, { charla: C }); el.innerHTML = seguro(r.text); } catch (e) { el.remove(); ta.value = q; aviso(mensajeDe(e), 7000); } b.disabled = false; });
 }
 
 export async function vistaCuadernos(raiz) {
   await almacen.listo; const p = h('div', { class: 'pagina' }, h('h1', {}, 'Cuaderno')); raiz.append(p); const con = SECCIONES.filter(s => de(s.id).hojas?.length);
-  p.append(h('p', { class: 'entrada' }, con.length ? 'Tus apuntes, sección por sección. Toca uno para seguir escribiendo.' : 'Aquí se reúnen los apuntes que tomes mientras lees. Abre una sección y toca el cuaderno de la barra de arriba, o empieza uno desde aquí.'));
+  p.append(h('p', { class: 'entradilla' }, con.length ? 'Tus apuntes, sección por sección. Toca uno para seguir escribiendo.' : 'Aquí se reúnen los apuntes que tomes mientras lees. Abre una sección y toca el cuaderno de la barra de arriba, o empieza uno desde aquí.'));
   for (const s of con) { const f = h('div', { class: 'minis' }); p.append(h('section', {}, h('h2', {}, h('a', { href: `#cuaderno-${s.id}` }, `§${s.id} ${s.titulo}`)), f)); for (const id of de(s.id).hojas) miniatura(id).then(c => f.append(h('a', { class: 'mini', href: `#cuaderno-${s.id}`, 'aria-label': `Hoja de §${s.id}` }, c))); }
   const otras = SECCIONES.filter(s => !con.includes(s)); if (otras.length) p.append(h('section', {}, h('h2', {}, con.length ? 'Sin apuntes todavía' : 'Elige una sección'), h('ul', { class: 'lista-simple' }, otras.map(s => h('li', {}, h('a', { href: `#cuaderno-${s.id}` }, `§${s.id} ${s.titulo}`))))));
 }

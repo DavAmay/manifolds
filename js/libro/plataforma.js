@@ -110,6 +110,28 @@ export async function descargar(nombre, datos, tipo = 'application/octet-stream'
 }
 export async function copiar(t) { try { await navigator.clipboard.writeText(t); return true; } catch { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* sin portapapeles */ } a.remove(); return ok; } }
 
+// ---------- app nativa ----------
+const aBase64 = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => mal(r.error); r.readAsDataURL(b); });
+const deBase64 = u => { const [, t, d] = /^data:([^;,]+);base64,(.*)$/s.exec(u), s = atob(d), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new Blob([b], { type: t }); };
+/** Si el sitio corre dentro de una app con WKWebView, le pasa el encargo (docs/APP.md). Devuelve true si lo recibió. */
+export async function puenteNativo(accion, { texto, imagenes = [] }) { const p = window.webkit?.messageHandlers?.variedades; if (!p) return false; try { p.postMessage({ accion, texto, imagenes: await Promise.all(imagenes.map(async f => ({ nombre: f.name, datos: await aBase64(f) }))) }); return true; } catch (e) { console.warn(e); return false; } }
+
+// ---------- copia completa del trabajo: un archivo JSON que se puede llevar a otro dispositivo ----------
+const COLECCIONES = [...LIGERAS, 'tinta'], FORMATO = 'variedades-copia';
+export async function exportar() {
+  await almacen.listo; const docs = { ...(await local.prefijo('') || {}) }; for (const [k, d] of mem) if (!docs[k] || (d._t || 0) >= (docs[k]._t || 0)) docs[k] = d;
+  const hojas = new Set(), fotos = {}; for (const c of almacen.lista('cuadernos')) (c.hojas || []).forEach(i => hojas.add(i)); for (const a of almacen.lista('intentos')) (a.hojas || []).forEach(i => hojas.add(i));
+  for (const i of hojas) if (!docs['tinta/' + i] && base) { const s = await base('tinta/' + i).get().catch(() => null); if (s?.exists) docs['tinta/' + i] = s.data(); }
+  for (const a of almacen.lista('intentos')) for (const f of a.fotos || []) if (f.local && !fotos[f.local]) try { fotos[f.local] = await aBase64(await blobDeFoto(f)); } catch { /* foto que ya no está en ningún sitio */ }
+  return { formato: FORMATO, version: 1, fecha: new Date().toISOString(), docs, fotos };
+}
+/** Mezcla una copia con lo que ya hay: en cada documento gana la versión más reciente. Devuelve cuántos cambiaron. */
+export async function importar(o) {
+  if (o?.formato !== FORMATO || typeof o.docs !== 'object') throw new Error('Ese archivo no es una copia de este sitio.'); await almacen.listo; let n = 0;
+  for (const [k, u] of Object.entries(o.fotos || {})) if (/^f[a-z0-9]+$/.test(k) && /^data:image\//.test(u) && !await local.leer(k, 'blobs')) await local.poner(k, deBase64(u), 'blobs');
+  for (const [k, d] of Object.entries(o.docs)) { const c = k.split('/')[0]; if (!COLECCIONES.includes(c) || k.split('/').length !== 2 || typeof d !== 'object' || !d) continue; if (!mem.has(k)) { const v = await local.leer(k); if (v) mem.set(k, v); } if (recibir(k, d)) { n++; if (c === 'tinta') escucharDoc(k); subir(k, 0); } } return n;
+}
+
 // ---------- preferencias de este dispositivo ----------
 const PREDET = { lectura: 'auto', tam: 19, modo: 'corrido', estudio: 'activo', dedo: true, papel: 'cuadros' };
 let pref = { ...PREDET }; try { pref = { ...PREDET, ...JSON.parse(localStorage.getItem('v-pref') || '{}') }; } catch { /* almacenamiento bloqueado */ }

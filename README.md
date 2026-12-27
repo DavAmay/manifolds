@@ -1,2 +1,35 @@
 # variedades
 Curvas, superficies y variedades: libro interactivo de geometría diferencial
+
+Un curso en español, a nivel de posgrado, para estudiar por cuenta propia. Sigue la estructura de do Carmo, *Differential Geometry of Curves and Surfaces* (1976), y después la de Jeffrey M. Lee, *Manifolds and Differential Geometry* (GSM 107). Las explicaciones y las demostraciones están escritas para este sitio. Los ejercicios se señalan por libro, sección y número: hay que tener el libro a mano.
+
+## Qué hay
+
+- **Lector**, de corrido o por páginas, con demostraciones que se abren por partes: idea, esqueleto y prueba paso a paso.
+- **Figuras** calculadas en vivo a partir de sus fórmulas, con derivadas exactas.
+- **Taller** para resolver ejercicios a mano, con teclado o con fotos, con pistas que tardan en abrirse y revisión de Claude.
+- **Cuaderno**, **repaso espaciado**, **laboratorio** para curvas y superficies propias, y un **apéndice** que explica los modelos.
+
+## Cómo verlo en tu computador
+
+Hace falta un servidor local, porque usa módulos de JavaScript:
+
+```
+python3 -m http.server 8000
+```
+
+y abrir `http://localhost:8000`. No hay compilación ni dependencias que instalar. Fuera de Claude, el trabajo se guarda en el navegador.
+
+## Cómo está organizado
+
+| Carpeta | Contenido |
+| --- | --- |
+| `contenido/` | Textos (`1-5.md`) y guías de los ejercicios (`1-5.ej.md`) |
+| `js/motor/` | Matemática: expresiones, jets, curvas, superficies, SE(3) |
+| `js/escena/` | Dibujo en 3D (WebGL2) y 2D, y controles de las figuras |
+| `js/figuras/` | Las figuras de cada capítulo |
+| `js/libro/` | Lector, taller, cuaderno, repaso, laboratorio y apéndice |
+| `pruebas/` | `node pruebas/motor.mjs` y `node pruebas/contenido.mjs` |
+| `docs/` | Protocolo de revisión para Claude Code y notas para una futura app |
+
+Incluye copias de [KaTeX](https://katex.org) (MIT) y de las tipografías STIX Two Text, Old Standard TT e Instrument Sans (SIL OFL).

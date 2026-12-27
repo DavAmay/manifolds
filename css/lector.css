@@ -126,6 +126,8 @@ main{display:block}
 .texto ol>li::marker{font-variant-numeric:tabular-nums;color:var(--tinta-2)}
 .texto .katex-display{break-inside:avoid}
 .nb{white-space:nowrap}
+/* en columnas estrechas las fórmulas se parten después de una relación, nunca dentro de un bloque ni antes del signo de puntuación */
+@container marco (max-width:560px){.nb .katex-html{white-space:normal}.texto .katex-display>.katex{white-space:normal}.texto .katex-display>.katex>.katex-html{display:block;white-space:normal;line-height:1.9}.texto .katex-display>.katex>.katex-html>.newline{display:none}}
 .roto{color:var(--rojo)}
 a.ref{color:inherit;text-decoration-color:var(--hilo-2);white-space:nowrap}
 a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
@@ -228,3 +230,24 @@ textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:trans
 .pag-pie span[role=status]{min-width:10.5em;text-align:center}
 
 @media print{.barra,.demo-pie,.det-pie,.pag-pie{display:none}}
+
+/* laboratorio */
+.lab .segmento{max-width:560px;margin:.4em 0 1em}
+.segmento button{font-family:var(--ui)}
+.segmento button[aria-selected=true]{background:var(--boton);color:var(--sobre-boton)}
+.lab-texto{color:var(--tinta-2);max-width:46em;margin:0 0 .4em}
+.lab-entrada{display:flex;flex-wrap:wrap;gap:8px 18px;padding:4px 0 14px}
+.lab-entrada .opciones{flex:1 0 100%;justify-content:flex-start}
+.lab-entrada .entrada{flex:1 1 130px;max-width:210px;margin:0}
+.lab-entrada .entrada.ancha{flex:1 0 100%;max-width:none}
+.lab-ayuda{margin:1.4em 0 3em;max-width:46em;color:var(--tinta-2)}
+.lab-ayuda summary{cursor:pointer;font-family:var(--ui);font-size:15px;min-height:44px;display:flex;align-items:center;color:var(--azul)}
+.lab-ayuda code{font-size:.86em;background:var(--papel-2);padding:.08em .35em;border-radius:4px}
+
+/* apéndice */
+.ap-indice{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 0 1.6em;padding:8px 0;border-block:1px solid var(--hilo);font:400 15px/1.4 var(--ui)}
+.ap-indice a{min-height:44px;display:flex;align-items:center;color:var(--azul);text-decoration:none}
+.ap-indice a:hover{text-decoration:underline}
+.ap-pruebas td{vertical-align:baseline}
+.ap-pruebas{font-size:.9em}.ap-pruebas .katex{font-size:1.04em;white-space:normal}.ap-pruebas td:not(:first-child),.ap-pruebas th:not(:first-child){padding-left:12px;font:400 14px/1.4 var(--ui);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.ap-pruebas .mal{color:var(--rojo)}

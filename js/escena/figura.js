@@ -67,7 +67,7 @@ export class Figura {
   }
   /** Campo donde se escribe una fórmula. leer(texto) lanza un error con mensaje si no sirve. */
   entrada(id, { tex, valor = '', leer, ancho } = {}) {
-    const e = document.createElement('div'); e.className = 'entrada'; const nid = `e${Math.random().toString(36).slice(2, 8)}`; e.innerHTML = `<label for="${nid}">${texHTML(tex)}</label><input id="${nid}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><small role="status"></small>`;
+    const e = document.createElement('div'); e.className = ancho ? 'entrada ancha' : 'entrada'; const nid = `e${Math.random().toString(36).slice(2, 8)}`; e.innerHTML = `<label for="${nid}">${texHTML(tex)}</label><input id="${nid}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><small role="status"></small>`;
     const i = e.children[1], m = e.children[2]; i.value = valor; let t = 0; const prueba = () => { try { this.v[id] = leer(i.value); m.textContent = ''; e.classList.remove('mal'); this.cambiar(); } catch (z) { m.textContent = z.message; e.classList.add('mal'); } };
     i.addEventListener('input', () => { clearTimeout(t); t = setTimeout(prueba, 250); }); this.v[id] = leer(valor); this.dCtrl.append(e); return { e, poner: s => { i.value = s; prueba(); }, texto: () => i.value };
   }

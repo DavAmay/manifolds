@@ -13,7 +13,7 @@ export const anotar = (sec, f) => almacen.cambiar('progreso', sec, f);
 const enMapa = (sec, campo, id, v) => anotar(sec, a => ({ [campo]: { ...a[campo], [id]: { ...a[campo]?.[id], ...v, f: Date.now() } } }));
 
 // ---------- figuras: se montan al acercarse y se sueltan al cambiar de página ----------
-const MODULOS = { cap1: () => import('../figuras/cap1.js'), cap2: () => import('../figuras/cap2.js'), portada: () => import('../figuras/portada.js'), apendice: () => import('../figuras/apendice.js') };
+const MODULOS = { cap1: () => import('../figuras/cap1.js'), cap2: () => import('../figuras/cap2.js'), portada: () => import('../figuras/portada.js'), apendice: () => import('../figuras/apendice.js'), laboratorio: () => import('../figuras/laboratorio.js') };
 export class Figuras {
   constructor(preferido) { this.vivas = []; this.pref = preferido; this.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { this.io.unobserve(e.target); this.montar(e.target); } }), { rootMargin: '900px' }); }
   buscar(raiz) { raiz.querySelectorAll('[data-figura]').forEach(n => this.io.observe(n)); return this; }

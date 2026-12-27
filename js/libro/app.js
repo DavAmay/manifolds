@@ -1,6 +1,6 @@
 // Arranque, barra, índice, ajustes de lectura y rutas (#dc-1-5, #ej-1-5-7, #repaso…).
-import { h, icono, aviso, estudiar } from './dom.js';
-import { ajustes, ajustar, alSuceder, almacen, estado, enClaude } from './plataforma.js';
+import { h, icono, aviso, estudiar, hoy } from './dom.js';
+import { ajustes, ajustar, alSuceder, almacen, estado, enClaude, exportar, importar, descargar } from './plataforma.js';
 import { CAPITULOS, LEE, SECCIONES, seccion } from './indice.js';
 import { cargar, doc } from './contenido.js';
 import { abrirSeccion, cerrarSeccion, seccionAbierta, Figuras, ESTADOS } from './lector.js';
@@ -20,8 +20,12 @@ const grupo = (nombre, k, lista) => { const g = h('div', { class: 'aj', role: 'r
 function panelAjustes() {
   const v = $('ajustes'); if (v) { v.remove(); return; } const tam = h('output', {}, String(ajustes.tam)), cambia = d => { ajustar({ tam: Math.max(15, Math.min(28, ajustes.tam + d)) }); tam.textContent = ajustes.tam; };
   const p = h('div', { id: 'ajustes', class: 'ajustes', role: 'dialog', 'aria-label': 'Ajustes de lectura' }, h('div', { class: 'aj' }, h('p', {}, 'Tamaño del texto'), h('div', { class: 'aj-tam' }, h('button', { type: 'button', class: 'b', 'aria-label': 'Más pequeño', onclick: () => cambia(-1) }, 'A'), tam, h('button', { type: 'button', class: 'b grande', 'aria-label': 'Más grande', onclick: () => cambia(1) }, 'A'))),
-    grupo('Papel', 'lectura', [['auto', 'Auto'], ['claro', 'Blanco'], ['sepia', 'Sepia'], ['noche', 'Noche']]), grupo('Leer', 'modo', [['corrido', 'De corrido'], ['paginas', 'Por páginas']]), grupo('Demostraciones y preguntas', 'estudio', [['activo', 'Primero yo'], ['corrida', 'Todo a la vista']]), h('p', { class: 'aj-nota' }, '«Primero yo» deja cerradas las demostraciones y las respuestas hasta que las pidas.'), h('p', { class: 'aj-estado' }, textoEstado()));
+    grupo('Papel', 'lectura', [['auto', 'Auto'], ['claro', 'Blanco'], ['sepia', 'Sepia'], ['noche', 'Noche']]), grupo('Leer', 'modo', [['corrido', 'De corrido'], ['paginas', 'Por páginas']]), grupo('Demostraciones y preguntas', 'estudio', [['activo', 'Primero yo'], ['corrida', 'Todo a la vista']]), h('p', { class: 'aj-nota' }, '«Primero yo» deja cerradas las demostraciones y las respuestas hasta que las pidas.'), h('p', { class: 'aj-estado' }, textoEstado()), copias());
   document.body.append(p); const fuera = e => { if (!p.contains(e.target) && !e.target.closest('#b-aa')) { p.remove(); removeEventListener('pointerdown', fuera, true); } }; addEventListener('pointerdown', fuera, true); p.addEventListener('keydown', e => { if (e.key === 'Escape') { p.remove(); $('b-aa').focus(); } }); p.querySelector('button').focus({ preventScroll: true });
+}
+function copias() {
+  const f = h('input', { type: 'file', accept: '.json,application/json', class: 'solo-lector', id: 'copia-archivo', tabindex: '-1' }); f.addEventListener('change', async () => { const a = f.files[0]; f.value = ''; if (!a) return; aviso('Leyendo la copia'); try { const n = await importar(JSON.parse(await a.text())); aviso(n ? `Copia cargada: ${n} ${n === 1 ? 'documento nuevo o más reciente' : 'documentos nuevos o más recientes'}.` : 'Ya tenías todo lo que hay en esa copia.', 6000); if (n) ruta(); } catch (e) { aviso(e instanceof SyntaxError ? 'Ese archivo no se pudo leer.' : e.message, 7000); } });
+  return h('div', { class: 'aj-copias' }, h('button', { type: 'button', class: 'b chico', onclick: async () => { aviso('Preparando la copia'); try { await descargar(`variedades-${hoy()}.json`, JSON.stringify(await exportar()), 'application/json'); } catch (e) { console.error(e); aviso('No se pudo guardar la copia.', 6000); } } }, 'Guardar una copia'), h('label', { class: 'b chico', for: 'copia-archivo' }, 'Cargar una copia'), f);
 }
 const textoEstado = () => estado.detalle || { conectando: 'Conectando con tu base de datos.', guardando: 'Guardando.', guardado: 'Tu trabajo está guardado en este artefacto y lo verás en todos tus dispositivos.', local: enClaude ? 'Tu trabajo se guarda en este dispositivo.' : 'Tu trabajo se guarda solo en este navegador. Ábrelo desde Claude para tenerlo en todos tus dispositivos.' }[estado.texto] || '';
 let ultimoError = ''; alSuceder('estado', e => { if (e.texto === 'error' && e.detalle !== ultimoError) aviso(ultimoError = e.detalle, 8000); if (e.texto === 'guardado') ultimoError = ''; const n = document.querySelector('.aj-estado'); if (n) n.textContent = textoEstado(); });
@@ -54,7 +58,7 @@ async function portada() {
   figs = new Figuras('portada'); fig.dataset.figura = 'portada'; figs.buscar(raiz); cargar().then(() => { const t = p.querySelector('.toc'); if (t?.isConnected) t.replaceWith(listaSecciones()); });
 }
 async function vistaTalleres() {
-  await Promise.all([cargar(), almacen.listo]); const p = h('div', { class: 'pagina' }, h('h1', {}, 'Taller'), h('p', { class: 'entrada' }, 'Todos los ejercicios de los capítulos 1 y 2 de do Carmo. Los enunciados están en el libro.')); raiz.append(p);
+  await Promise.all([cargar(), almacen.listo]); const p = h('div', { class: 'pagina' }, h('h1', {}, 'Taller'), h('p', { class: 'entradilla' }, 'Todos los ejercicios de los capítulos 1 y 2 de do Carmo. Los enunciados están en el libro.')); raiz.append(p);
   const { listaEjercicios } = await import('./lector.js'); for (const s of SECCIONES) if (doc(s.id)?.ejercicios.length) { const l = listaEjercicios(s.id); l.querySelector('h2').replaceWith(h('h2', {}, `§${s.id} ${s.titulo}`)); l.querySelector(':scope>p')?.remove(); l.querySelector('.ej-aclara')?.remove(); l.removeAttribute('id'); p.append(l); }
 }
 

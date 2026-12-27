@@ -121,3 +121,18 @@
 .barras{display:flex;align-items:flex-end;gap:3px;height:110px;margin:14px 0 6px;border-bottom:1px solid var(--hilo-2)}
 .barras i{flex:1;background:var(--azul);border-radius:2px 2px 0 0}
 .mazo-vacio{padding:20px 0;font-size:19px}
+
+/* llevar un trabajo a la aplicación de Claude */
+.llevar{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:18px 22px 22px;border:1px solid var(--hilo-2);border-radius:14px;background:var(--papel);color:var(--tinta);overflow:auto}
+.llevar::backdrop{background:rgb(0 0 0/.42)}
+.llevar header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.llevar h2{margin:0;font:400 27px/1.2 var(--titulo)}
+.llevar ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:p}
+.llevar li{position:relative;counter-increment:p;padding:0 0 16px 38px}
+.llevar li::before{content:counter(p);position:absolute;left:0;top:0;width:26px;height:26px;border:1px solid var(--hilo-2);border-radius:50%;display:grid;place-items:center;font:500 14px/1 var(--ui)}
+.llevar li:last-child{padding-bottom:0}
+.llevar li p{margin:0 0 10px}
+.llevar textarea{width:100%;font-size:16px}
+.llevar-bot{display:flex;flex-wrap:wrap;gap:8px}
+.llevar textarea+.llevar-bot{margin-top:8px}
+.aj-copias{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
