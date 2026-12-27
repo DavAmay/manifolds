@@ -34,7 +34,7 @@ y abrir `http://localhost:8000`. No hay compilación ni dependencias que instala
 | `js/figuras/` | Las figuras de cada capítulo |
 | `js/libro/` | Lector, taller, cuaderno, repaso, laboratorio y apéndice |
 | `js/idioma/` | El cambio de idioma y el diccionario inglés de la interfaz y las figuras |
-| `pruebas/` | `node pruebas/motor.mjs`, `contenido.mjs`, `practica.mjs`, `idioma.mjs` y `formulas.mjs` |
+| `pruebas/` | `node pruebas/motor.mjs`, `contenido.mjs`, `practica.mjs`, `idioma.mjs` y `formulas.mjs`. Las de `pruebas/navegador/` abren la página en Chromium y necesitan [Playwright](https://playwright.dev): `lapiz.cjs` prueba la tinta con lápiz, dedo y palma |
 | `docs/` | [Cómo se escribe una sección](docs/CONTENIDO.md), [protocolo de revisión](docs/PROTOCOLO_REVISION.md) para Claude Code y [notas para una futura app](docs/APP.md) |
 
 Incluye copias de [KaTeX](https://katex.org) (MIT) y de las tipografías STIX Two Text, Old Standard TT e Instrument Sans (SIL OFL).
