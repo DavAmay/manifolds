@@ -1,0 +1,86 @@
+// Arranque, barra, índice, ajustes de lectura y rutas (#dc-1-5, #ej-1-5-7, #repaso…).
+import { h, icono, aviso, estudiar } from './dom.js';
+import { ajustes, ajustar, alSuceder, almacen, estado, enClaude } from './plataforma.js';
+import { CAPITULOS, LEE, SECCIONES, seccion } from './indice.js';
+import { cargar, doc } from './contenido.js';
+import { abrirSeccion, cerrarSeccion, seccionAbierta, Figuras, ESTADOS } from './lector.js';
+import { vistaTaller, cerrarTaller, estadoDe } from './taller.js';
+import { vistaCuadernos, vistaCuaderno, cerrarCuaderno, abrirPanel, cerrarPanel, panelAbierto } from './cuaderno.js';
+import { vistaRepaso, pendientes, nombreDe } from './repaso.js';
+import { refrescarPaleta } from '../escena/paleta.js';
+
+const raiz = document.getElementById('contenido'), html = document.documentElement, $ = id => document.getElementById(id);
+let figs = null, turno = 0, limpiar = null;
+
+// ---------- ajustes ----------
+function aplicar() { if (ajustes.lectura === 'auto') delete html.dataset.lectura; else html.dataset.lectura = ajustes.lectura; html.style.setProperty('--cuerpo', ajustes.tam + 'px'); refrescarPaleta(); }
+aplicar(); alSuceder('ajustes', c => { if ('lectura' in c || 'tam' in c) aplicar(); });
+new MutationObserver(refrescarPaleta).observe(html, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', refrescarPaleta);
+const grupo = (nombre, k, lista) => { const g = h('div', { class: 'aj', role: 'radiogroup', 'aria-label': nombre }, h('p', {}, nombre)), f = h('div', { class: 'segmento' }); lista.forEach(([v, t]) => f.append(h('button', { type: 'button', role: 'radio', 'data-v': v, 'aria-checked': String(ajustes[k] === v), onclick: () => { ajustar({ [k]: v }); f.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === v))); } }, t))); g.append(f); return g; };
+function panelAjustes() {
+  const v = $('ajustes'); if (v) { v.remove(); return; } const tam = h('output', {}, String(ajustes.tam)), cambia = d => { ajustar({ tam: Math.max(15, Math.min(28, ajustes.tam + d)) }); tam.textContent = ajustes.tam; };
+  const p = h('div', { id: 'ajustes', class: 'ajustes', role: 'dialog', 'aria-label': 'Ajustes de lectura' }, h('div', { class: 'aj' }, h('p', {}, 'Tamaño del texto'), h('div', { class: 'aj-tam' }, h('button', { type: 'button', class: 'b', 'aria-label': 'Más pequeño', onclick: () => cambia(-1) }, 'A'), tam, h('button', { type: 'button', class: 'b grande', 'aria-label': 'Más grande', onclick: () => cambia(1) }, 'A'))),
+    grupo('Papel', 'lectura', [['auto', 'Auto'], ['claro', 'Blanco'], ['sepia', 'Sepia'], ['noche', 'Noche']]), grupo('Leer', 'modo', [['corrido', 'De corrido'], ['paginas', 'Por páginas']]), grupo('Demostraciones y preguntas', 'estudio', [['activo', 'Primero yo'], ['corrida', 'Todo a la vista']]), h('p', { class: 'aj-nota' }, '«Primero yo» deja cerradas las demostraciones y las respuestas hasta que las pidas.'), h('p', { class: 'aj-estado' }, textoEstado()));
+  document.body.append(p); const fuera = e => { if (!p.contains(e.target) && !e.target.closest('#b-aa')) { p.remove(); removeEventListener('pointerdown', fuera, true); } }; addEventListener('pointerdown', fuera, true); p.addEventListener('keydown', e => { if (e.key === 'Escape') { p.remove(); $('b-aa').focus(); } }); p.querySelector('button').focus({ preventScroll: true });
+}
+const textoEstado = () => estado.detalle || { conectando: 'Conectando con tu base de datos.', guardando: 'Guardando.', guardado: 'Tu trabajo está guardado en este artefacto y lo verás en todos tus dispositivos.', local: enClaude ? 'Tu trabajo se guarda en este dispositivo.' : 'Tu trabajo se guarda solo en este navegador. Ábrelo desde Claude para tenerlo en todos tus dispositivos.' }[estado.texto] || '';
+let ultimoError = ''; alSuceder('estado', e => { if (e.texto === 'error' && e.detalle !== ultimoError) aviso(ultimoError = e.detalle, 8000); if (e.texto === 'guardado') ultimoError = ''; const n = document.querySelector('.aj-estado'); if (n) n.textContent = textoEstado(); });
+
+// ---------- índice ----------
+function listaSecciones() {
+  const o = h('ol', { class: 'toc' });
+  for (const c of CAPITULOS) {
+    const li = h('li', { class: c.listo ? '' : 'pendiente' }, h('p', { class: 'toc-cap' }, h('span', { class: 'toc-n' }, String(c.n)), h('span', {}, c.titulo), c.listo ? null : h('span', { class: 'toc-pp' }, `do Carmo, pp. ${c.pp}`)));
+    if (c.listo) li.append(h('ul', {}, c.secciones.map(s => { const p = almacen.leer('progreso', s.id) || {}, d = doc(s.id), n = d?.ejercicios.length || 0, k = n ? d.ejercicios.filter(e => estadoDe('ej-' + e.id) === 'bien').length : 0; return h('li', {}, h('a', { href: `#dc-${s.id}`, 'aria-current': seccionAbierta() === s.id ? 'page' : null }, h('span', { class: 'toc-id' }, s.id), h('span', { class: 'toc-t' }, s.titulo), h('span', { class: 'toc-e' }, k ? `${k} de ${n} ` : '', p.leida ? icono('bien') : null))); })));
+    o.append(li);
+  } return o;
+}
+const NAV = [['#taller', 'Taller'], ['#cuaderno', 'Cuaderno'], ['#repaso', 'Repaso'], ['#laboratorio', 'Laboratorio'], ['#apendice', 'Apéndice de modelos']];
+const nav = () => h('nav', { class: 'nav-areas', 'aria-label': 'Áreas' }, NAV.map(([u, t]) => { const n = u === '#repaso' ? pendientes().length : 0; return h('a', { href: u, 'aria-current': location.hash.startsWith(u) ? 'page' : null }, t, n ? h('span', { class: 'cuenta' }, String(n)) : null); }));
+async function abrirIndice() {
+  await almacen.listo; const d = h('dialog', { class: 'cajon', 'aria-label': 'Índice' }, h('header', {}, h('a', { href: '#portada', class: 'cajon-tit' }, 'Curvas, superficies y variedades'), h('button', { type: 'button', class: 'fig-icono', 'aria-label': 'Cerrar', onclick: () => d.close() }, icono('cerrar'))), nav(), listaSecciones(), h('div', { class: 'toc-lee' }, h('p', { class: 'toc-cap' }, 'Después: Lee, Manifolds and Differential Geometry'), h('p', { class: 'tenue' }, 'Trece capítulos, cuando termines con do Carmo.')));
+  document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('a')) d.close(); }); d.addEventListener('close', () => d.remove()); d.showModal(); d.querySelector('[aria-current=page]')?.scrollIntoView({ block: 'center' }); cargar().then(() => { if (d.isConnected) { const s = d.scrollTop; d.querySelector('.toc').replaceWith(listaSecciones()); d.scrollTop = s; } });
+}
+
+// ---------- portada ----------
+async function portada() {
+  html.classList.add('en-portada'); await almacen.listo; let ult = null; try { ult = JSON.parse(localStorage.getItem('v-pos')); } catch { /* sin almacenamiento */ } const s = ult && seccion(ult.sec) || almacen.lista('progreso').filter(p => p.abierta && !p.leida).sort((a, b) => b._t - a._t).map(p => seccion(p.id))[0];
+  const fig = h('div', { class: 'port-fig' }), n = pendientes().length, curso = almacen.lista('intentos').filter(a => a.estado !== 'bien').sort((a, b) => b._t - a._t).slice(0, 3);
+  raiz.append(h('section', { class: 'portada' }, h('div', { class: 'port-texto' }, h('h1', {}, 'Curvas, superficies y variedades'), h('p', {}, 'Un curso para leer despacio, atascarse y demostrar. Empieza con do Carmo y sigue con Lee.'), h('div', { class: 'port-bot' }, h('a', { class: 'b blanco', href: s ? `#dc-${s.id}` : '#dc-1-1' }, s ? `Continuar en §${s.id}` : 'Empezar'), n ? h('a', { class: 'b borde', href: '#repaso' }, `Repasar (${n})`) : h('a', { class: 'b borde', href: '#dc-1-5' }, 'Ver una sección'))), fig, h('p', { class: 'port-pie' }, 'Un helicoide se dobla hasta ser un catenoide sin estirarse: las longitudes dibujadas sobre él no cambian. ', h('a', { href: '#apendice-portada' }, 'Cómo se calcula'))));
+  const p = h('div', { class: 'pagina port-resto' }); raiz.append(p);
+  if (curso.length) { await cargar(); p.append(h('section', { class: 'pendiente-hoy' }, h('h2', {}, 'Lo que dejaste a medias'), h('ul', { class: 'lista-simple' }, curso.map(a => h('li', {}, h('a', { href: '#' + a.obj }, nombreDe(a.obj)), ' ', h('span', { class: 'tenue' }, ESTADOS[a.estado])))))); }
+  p.append(h('section', {}, h('h2', {}, 'Primera parte: do Carmo'), listaSecciones()), h('section', { class: 'metodo' }, h('h2', {}, 'Cómo está pensado'), h('dl', {}, ...[['Lee con el lápiz en la mano', 'Cada sección empieza con una pregunta y se detiene a hacerte otras. Las demostraciones están cerradas: primero se intentan, después se abre la idea, luego el esqueleto y al final la prueba, paso a paso.'], ['Atáscate a propósito', 'Los ejercicios se trabajan en el taller, a mano, con teclado o con fotos de tu cuaderno. Las pistas existen, pero tardan: se abren cuando ya llevas un rato y has escrito dónde te atoraste.'], ['Pide que te revisen', 'Claude lee tu demostración, señala qué paso falla o falta y te hace una pregunta. No te da la solución. Si quieres una revisión más a fondo, envíala a tu sesión de Claude.'], ['Vuelve', 'Lo que ya leíste regresa en el repaso, cada vez más espaciado, para que siga ahí cuando llegues a variedades.']].flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)]))),
+    h('section', { class: 'toc-lee' }, h('h2', {}, 'Segunda parte: Lee'), h('p', {}, 'Manifolds and Differential Geometry. Aparece ya en los recuadros «Puente a variedades», que dicen cómo se escribe cada idea en el lenguaje general.'), h('ol', { class: 'lee' }, LEE.map(t => h('li', {}, t)))));
+  figs = new Figuras('portada'); fig.dataset.figura = 'portada'; figs.buscar(raiz); cargar().then(() => { const t = p.querySelector('.toc'); if (t?.isConnected) t.replaceWith(listaSecciones()); });
+}
+async function vistaTalleres() {
+  await Promise.all([cargar(), almacen.listo]); const p = h('div', { class: 'pagina' }, h('h1', {}, 'Taller'), h('p', { class: 'entrada' }, 'Todos los ejercicios de los capítulos 1 y 2 de do Carmo. Los enunciados están en el libro.')); raiz.append(p);
+  const { listaEjercicios } = await import('./lector.js'); for (const s of SECCIONES) if (doc(s.id)?.ejercicios.length) { const l = listaEjercicios(s.id); l.querySelector('h2').replaceWith(h('h2', {}, `§${s.id} ${s.titulo}`)); l.querySelector(':scope>p')?.remove(); l.querySelector('.ej-aclara')?.remove(); l.removeAttribute('id'); p.append(l); }
+}
+
+// ---------- rutas ----------
+async function ruta() {
+  const n = ++turno, r = decodeURIComponent(location.hash.slice(1)) || 'portada'; let m; if ((m = /^dc-(\d+-\d+)(?:-(.+))?$/.exec(r)) && seccion(m[1])) { if (seccionAbierta() === m[1]) { await abrirSeccion(raiz, m[1], m[2], op); return; } }
+  cerrarSeccion(); cerrarTaller(); cerrarCuaderno(); figs?.soltar(); figs = null; limpiar?.(); limpiar = null; html.classList.remove('en-portada'); raiz.textContent = ''; document.querySelectorAll('.pag-pie').forEach(x => x.remove()); $('ajustes')?.remove(); const v = h('div', { class: 'vista-raiz' }); raiz.append(v); const dentro = raiz; void dentro; let sitio = '';
+  if (panelAbierto() && !(m && seccion(m[1]))) cerrarPanel(); html.classList.toggle('en-taller', /^(ej|dem)-/.test(r));
+  try {
+    if (m && seccion(m[1])) { sitio = `${m[1]} ${seccion(m[1]).titulo}`; if (panelAbierto()) abrirPanel(m[1]); await abrirSeccion(raiz, m[1], m[2], op); }
+    else if (m = /^((?:ej|dem)-.+?)(?:-i(\d+))?$/.exec(r)) { sitio = 'Taller'; scrollTo(0, 0); await vistaTaller(raiz, m[1], m[2] && +m[2]); }
+    else if (r === 'taller') { sitio = 'Taller'; scrollTo(0, 0); estudiar(null); await vistaTalleres(); }
+    else if (r === 'cuaderno') { sitio = 'Cuaderno'; scrollTo(0, 0); await vistaCuadernos(raiz); }
+    else if ((m = /^cuaderno-(\d+-\d+)$/.exec(r)) && seccion(m[1])) { sitio = `Cuaderno, §${m[1]}`; scrollTo(0, 0); estudiar('s:' + m[1]); await vistaCuaderno(raiz, m[1]); }
+    else if (r === 'repaso') { sitio = 'Repaso'; scrollTo(0, 0); await vistaRepaso(raiz); }
+    else if (r === 'laboratorio') { sitio = 'Laboratorio'; scrollTo(0, 0); estudiar('laboratorio'); limpiar = await (await import('./laboratorio.js')).vistaLaboratorio(raiz); }
+    else if (m = /^apendice(?:-(.+))?$/.exec(r)) { sitio = 'Apéndice de modelos'; scrollTo(0, 0); estudiar('apendice'); limpiar = await (await import('./apendice.js')).vistaApendice(raiz, m[1]); }
+    else { estudiar(null); scrollTo(0, 0); await portada(); }
+  } catch (e) { console.error(e); if (n === turno) raiz.append(h('div', { class: 'vacio' }, h('p', {}, 'Esta página no se pudo abrir.'), h('p', { class: 'tenue' }, String(e.message || e)))); }
+  if (n !== turno) return; v.remove(); $('sitio').textContent = sitio;
+}
+const op = { abrirCuaderno: s => abrirPanel(s) };
+
+$('b-indice').addEventListener('click', abrirIndice); $('b-aa').addEventListener('click', panelAjustes); $('b-cuaderno').addEventListener('click', () => { const s = seccionAbierta(); if (!s) location.hash = 'cuaderno'; else if (panelAbierto()) cerrarPanel(); else abrirPanel(s); });
+// preguntar sobre lo seleccionado
+const pre = h('button', { type: 'button', class: 'b lleno pregunta-sel', hidden: true }, 'Preguntar sobre esto'); document.body.append(pre); const seleccion = () => { const s = getSelection(); if (!s || s.isCollapsed || !s.rangeCount) return ''; const c = s.getRangeAt(0); if (!(c.commonAncestorContainer.nodeType === 1 ? c.commonAncestorContainer : c.commonAncestorContainer.parentElement)?.closest('.texto')) return ''; const f = c.cloneContents(); f.querySelectorAll('.katex').forEach(k => k.replaceWith(`$${k.querySelector('annotation')?.textContent || ''}$`)); return f.textContent.replace(/\s+/g, ' ').trim(); };
+let rs; document.addEventListener('selectionchange', () => { clearTimeout(rs); rs = setTimeout(() => { pre.hidden = seleccion().length < 12 || !seccionAbierta(); }, 350); }); pre.addEventListener('pointerdown', e => e.preventDefault()); pre.addEventListener('click', () => { const t = seleccion(); pre.hidden = true; getSelection().removeAllRanges(); abrirPanel(seccionAbierta(), 'preguntar', t); });
+
+addEventListener('hashchange', ruta); ruta();

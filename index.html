@@ -1,3 +1,27 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Variedades</title></head>
-<body style="font:18px/1.5 Georgia,serif;margin:12vh auto;max-width:34em;padding:0 20px"><h1>Variedades</h1><p>El sitio se está construyendo. Vuelve en un rato.</p></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Curvas, superficies y variedades</title>
+<meta name="claude:search" content="Curso interactivo de geometría diferencial y variedades en español, a nivel de posgrado: curvas, triedro de Frenet, superficies regulares, primera forma fundamental, orientación. Sigue a do Carmo y después a Lee. Incluye figuras 3D, taller de ejercicios con escritura a mano y fotos, revisión de demostraciones con Claude, repaso espaciado, laboratorio y apéndice de modelos.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/libro.css">
+<link rel="stylesheet" href="css/figuras.css">
+<link rel="stylesheet" href="css/lector.css">
+<link rel="stylesheet" href="css/taller.css">
+<script>try{var p=JSON.parse(localStorage.getItem('v-pref')||'{}');if(p.lectura&&p.lectura!=='auto')document.documentElement.dataset.lectura=p.lectura}catch(e){}</script>
+<script src="vendor/katex/katex.min.js" defer></script>
+<script type="module" src="js/libro/app.js"></script>
+</head>
+<body>
+<claude-header class="barra">
+  <button type="button" id="b-indice" class="barra-b"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Índice</span></button>
+  <p class="barra-sitio" id="sitio"></p>
+  <button type="button" id="b-aa" class="barra-b" aria-label="Ajustes de lectura"><b>Aa</b></button>
+  <button type="button" id="b-cuaderno" class="barra-b" aria-label="Cuaderno"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.500h12.500v17H6zM6 7H4M6 12H4M6 17H4M9.500 8h6M9.500 12h6"/></svg></button>
+</claude-header>
+<main id="contenido"></main>
+<noscript><p style="padding:24px">Este sitio necesita JavaScript para dibujar las figuras y las fórmulas.</p></noscript>
+</body>
+</html>

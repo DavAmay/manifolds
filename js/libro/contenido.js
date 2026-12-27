@@ -1,0 +1,48 @@
+// Carga los textos de contenido/ y los deja analizados y numerados.
+import { analizar, numerar, recorrer, aHTML, aTexto, enLinea, escapar } from './marcado.js';
+import { SECCIONES } from './indice.js';
+
+const docs = new Map(); let todo;
+export function analizarEjercicios(texto, sec) {
+  const o = []; let e, k;
+  for (const l of texto.replace(/\r/g, '').split('\n')) {
+    const m = /^## (\d+)(\*?) \| (\d+) \| (.+)$/.exec(l); if (m) { e = { id: `${sec}-${m[1]}`, sec, n: +m[1], estrella: !!m[2], p: m[3], tema: m[4], clave: false, criterio: '', errata: '', pistas: [] }; o.push(e); k = null; continue; } if (!e) continue;
+    const q = /^(clave|criterio|pista|errata): (.*)$/.exec(l); if (q) { k = q[1]; if (k === 'clave') e.clave = /^s/.test(q[2]); else if (k === 'pista') e.pistas.push(q[2]); else e[k] = q[2]; } else if (l.trim() && k && k !== 'clave') { if (k === 'pista') e.pistas[e.pistas.length - 1] += '\n' + l; else e[k] += '\n' + l; } else if (l.trim()) throw new Error(`${sec}: línea suelta en los ejercicios: ${l.slice(0, 60)}`);
+  }
+  return o;
+}
+const leer = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.text(); };
+export const cargar = () => todo ||= Promise.all(SECCIONES.map(async s => {
+  try {
+    const [t, e] = await Promise.all([leer(`contenido/${s.id}.md`), leer(`contenido/${s.id}.ej.md`).catch(() => '')]), d = analizar(t);
+    d.id = s.id; d.etiquetas = numerar(s.id, d); d.ejercicios = analizarEjercicios(e, s.id); docs.set(s.id, d);
+  } catch (z) { console.error('No se pudo leer la sección', s.id, z); docs.set(s.id, { id: s.id, error: z.message, bloques: [], etiquetas: new Map(), ejercicios: [], meta: {} }); }
+}));
+export const doc = id => docs.get(id);
+
+/** Devuelve la función que convierte [[id]] en un enlace con su número. */
+export const refs = sec => (id, txt) => {
+  let [s, k] = id.includes('/') ? id.split('/') : [sec, id]; const e = docs.get(s)?.etiquetas.get(k); if (!e) { console.warn(`Referencia rota: ${sec} → ${id}`); return txt || '<b class="roto">?</b>'; }
+  return `<a class="ref" href="#dc-${s}-${k}">${txt || (e.num ? `${{ Observación: 'Obs.' }[e.nombre] || e.nombre} ${e.num}` : escapar(e.titulo || e.nombre || k))}</a>`;
+};
+export const contexto = (sec, extra = {}) => ({ sec, ref: refs(sec), ...extra });
+export const html = (sec, bloques, extra) => aHTML(bloques, contexto(sec, extra));
+export const linea = (sec, s) => enLinea(s, contexto(sec));
+export const ejercicio = id => { const m = /^(\d+-\d+)-(\d+)$/.exec(id); return m && docs.get(m[1])?.ejercicios.find(e => e.n === +m[2]); };
+export const textoDe = sec => aTexto(docs.get(sec).bloques);
+
+/** Demostraciones del texto que se pueden intentar en el taller: {id, sec, titulo, enunciado, prueba}. */
+export function demostracion(sec, id) {
+  const d = docs.get(sec); if (!d) return null; let ultimo = null, r = null; const mira = L => { for (const b of L) { if (r) return; if (b.t !== 'bloque') continue; if (['proposicion', 'teorema', 'lema', 'corolario'].includes(b.tipo)) ultimo = b; if (b.tipo === 'demostracion' && b.id === id) { r = { id, sec, bloque: b, enunciado: ultimo }; return; } for (const p of b.partes) for (const q of p.pasos) mira(q); } }; mira(d.bloques); return r;
+}
+/** Tarjetas de repaso que salen del propio texto: enunciados con título, ideas de demostración y preguntas. */
+export function tarjetasDe(sec) {
+  const o = [], d = docs.get(sec); let ult = null; if (!d) return o;
+  recorrer(d.bloques, b => {
+    if (b.t !== 'bloque') return; const g = `dc-${sec}-${b.id}`; const parte = n => b.partes.find(p => p.nombre === n)?.pasos.flat() || [];
+    if (['definicion', 'proposicion', 'teorema', 'lema', 'corolario'].includes(b.tipo)) { ult = b; if (b.titulo) o.push({ id: g, sec, clase: b.tipo === 'definicion' ? 'Define con precisión' : 'Enuncia con todas sus hipótesis', pregunta: [{ t: 'parrafo', texto: b.titulo }], respuesta: parte('') }); }
+    if (b.tipo === 'demostracion' && ult && parte('idea').length) o.push({ id: g, sec, clase: 'Cuenta la idea de la demostración', pregunta: [{ t: 'parrafo', texto: `[[${ult.id}]]${ult.titulo ? ' (' + ult.titulo + ')' : ''}${b.titulo ? ', ' + b.titulo : ''}` }], respuesta: parte('idea') });
+    if (b.tipo === 'detente') o.push({ id: g, sec, clase: b.titulo || 'Responde', pregunta: parte(''), respuesta: parte('respuesta') });
+  });
+  return o;
+}

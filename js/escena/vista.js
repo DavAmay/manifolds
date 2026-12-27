@@ -11,7 +11,7 @@ export function texHTML(tex, bloque = false) {
 export const MACROS = {
   '\\azul': '\\htmlClass{m-azul}{#1}', '\\rojo': '\\htmlClass{m-rojo}{#1}', '\\verde': '\\htmlClass{m-verde}{#1}', '\\ocre': '\\htmlClass{m-ocre}{#1}', '\\tenue': '\\htmlClass{m-tenue}{#1}',
   '\\R': '\\mathbb{R}', '\\C': '\\mathbb{C}', '\\Z': '\\mathbb{Z}', '\\x': '\\mathbf{x}', '\\y': '\\mathbf{y}', '\\ip': '\\left\\langle #1,\\,#2\\right\\rangle', '\\norma': '\\left|#1\\right|', '\\dd': '\\mathop{}\\!d',
-  '\\tr': '\\operatorname{tr}', '\\sgn': '\\operatorname{sgn}', '\\SO': '\\mathrm{SO}', '\\SE': '\\mathrm{SE}', '\\so': '\\mathfrak{so}', '\\se': '\\mathfrak{se}', '\\id': '\\mathrm{id}', '\\parc': '\\frac{\\partial #1}{\\partial #2}'
+  '\\sin': '\\operatorname{sen}', '\\sinh': '\\operatorname{senh}', '\\tr': '\\operatorname{tr}', '\\sgn': '\\operatorname{sgn}', '\\SO': '\\mathrm{SO}', '\\SE': '\\mathrm{SE}', '\\so': '\\mathfrak{so}', '\\se': '\\mathfrak{se}', '\\id': '\\mathrm{id}', '\\parc': '\\frac{\\partial #1}{\\partial #2}'
 };
 export const numero = (v, d = 3) => {
   if (v === null || v === undefined || Number.isNaN(v)) return '—'; if (!Number.isFinite(v)) return v > 0 ? '∞' : '−∞';
