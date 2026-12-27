@@ -40,6 +40,7 @@ a{color:var(--azul);text-underline-offset:.18em;text-decoration-thickness:1px}
 h1,h2,h3{font-family:var(--titulo);line-height:1.12;margin:0;font-weight:700;text-wrap:balance}
 svg{display:block}
 .katex{font-size:1.06em;line-height:1.2}
+.katex-display.varias{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.45em 2em}
 .katex-display{margin:.95em 0;overflow-x:auto;overflow-y:hidden;padding:.15em 0;scrollbar-width:thin}
 .m-azul{color:var(--azul)}.m-rojo{color:var(--rojo)}.m-verde{color:var(--verde)}.m-ocre{color:var(--ocre)}.m-tenue{color:var(--tinta-3)}
 [hidden]{display:none!important}

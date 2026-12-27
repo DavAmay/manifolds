@@ -4,8 +4,13 @@ import { colorCSS } from './paleta.js';
 const cacheTeX = new Map();
 export function texHTML(tex, bloque = false) {
   const k = (bloque ? 'B' : '') + tex; if (cacheTeX.has(k)) return cacheTeX.get(k);
-  let h; try { h = window.katex.renderToString(tex, { displayMode: bloque, throwOnError: false, trust: c => c.command === '\\htmlClass', strict: false, macros: { ...MACROS } }); } catch (e) { h = tex.replace(/[&<>]/g, ''); }
+  const uno = t => window.katex.renderToString(t, { displayMode: bloque, throwOnError: false, trust: c => c.command === '\\htmlClass', strict: false, macros: { ...MACROS } });
+  let h; try { const P = bloque ? partes(tex) : [tex]; h = P.length < 2 ? uno(tex) : `<span class="katex-display varias">${P.map(t => uno(t).replace(/^<span class="katex-display">([^]*)<\/span>$/, '$1')).join('')}</span>`; } catch (e) { h = tex.replace(/[&<>]/g, ''); }
   if (cacheTeX.size > 1500) cacheTeX.clear(); cacheTeX.set(k, h); return h;
+}
+/** Una fórmula con \qquad son varias, una al lado de otra: si la columna es estrecha, cada una baja a su línea. */
+function partes(t) {
+  const r = ['']; let n = 0; for (const [s] of t.matchAll(/\\[A-Za-z]+|\\.|[{}]|[^\\{}]+/gs)) { if (s === '\\qquad' && !n) { r.push(''); continue; } if (/^(\{|\\left|\\begin)$/.test(s)) n++; else if (/^(\}|\\right|\\end)$/.test(s)) n--; r[r.length - 1] += s; } return r.map(x => x.trim()).filter(Boolean);
 }
 /** Macros del libro. Los colores son los de las figuras. */
 export const MACROS = {

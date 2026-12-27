@@ -12,6 +12,7 @@ for (const { id } of SECCIONES) {
   if (!existsSync(new URL(`contenido/${id}.md`, raiz))) { mal(id, 'falta el texto'); continue; }
   try { const d = analizar(lee(`contenido/${id}.md`)); d.etiquetas = numerar(id, d); d.ej = existsSync(new URL(`contenido/${id}.ej.md`, raiz)) ? analizarEjercicios(lee(`contenido/${id}.ej.md`), id) : []; docs.set(id, d); } catch (e) { mal(id, e.message); }
 }
+{ const d = analizar(lee('contenido/apendice.md')); d.etiquetas = numerar('A', d); d.ej = []; docs.set('apéndice', d); }
 let nF = 0, nR = 0, nE = 0, nG = 0; const usadas = new Set();
 for (const [sec, d] of docs) {
   const formulas = [], ref = id => { nR++; const [s, k] = id.includes('/') ? id.split('/') : [sec, id]; if (!docs.get(s)?.etiquetas.has(k)) mal(sec, `referencia rota [[${id}]]`); return 'REF'; }, ctx = { sec, ref, formulas };
@@ -23,7 +24,7 @@ for (const [sec, d] of docs) {
   recorrer(d.bloques, b => {
     if (b.t !== 'bloque') return; const p = Object.fromEntries(b.partes.map(x => [x.nombre, x.pasos.flat()]));
     if (b.tipo === 'figura') { usadas.add(b.fig); if (!figuras.has(b.fig)) mal(sec, `figura inexistente «${b.fig}»`); if (b.fig === 'diagrama' && b.caso && !b.caso.split(',').every(k => casos.has(k))) mal(sec, `caso inexistente «${b.caso}»`); }
-    if (b.tipo === 'demostracion') { if (!p.prueba?.length) mal(sec, `demostración sin prueba (línea ${b.linea})`); if (!p.idea?.length) mal(sec, `demostración sin idea (línea ${b.linea})`); }
+    if (b.tipo === 'demostracion') { if (!p.prueba?.length) mal(sec, `demostración sin prueba (línea ${b.linea})`); if (!p.idea?.length && sec !== 'apéndice') mal(sec, `demostración sin idea (línea ${b.linea})`); }
     if (b.tipo === 'practica' && !GENERADORES[b.titulo.split(/\s+/)[0]]) mal(sec, `práctica inexistente «${b.titulo}»`);
     if (b.tipo === 'guiado') { const P = b.partes.filter(x => x.nombre === 'paso'); if (!P.length) mal(sec, `guiado sin pasos (línea ${b.linea})`); P.forEach((x, i) => { nG++; const donde = `guiado «${b.titulo}», paso ${i + 1}`, C = x.pasos.flat().filter(z => z.t === 'campo'), c = Object.fromEntries(C.map(z => [z.k, z.v])), ops = C.filter(z => z.k === 'opcion'), v = listaVars(c.vars);
       if (ops.length ? ops.filter(o => o.v[0] === '+').length !== 1 || c.respuesta : !c.respuesta) return mal(sec, `${donde}: hace falta una respuesta, o varias opciones con una sola correcta`); if (!c.pista && !ops.length) mal(sec, `${donde}: sin pista`); if (ops.length) return;

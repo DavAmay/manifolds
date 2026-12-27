@@ -51,7 +51,7 @@ export class Plano extends Vista {
       const [X] = this.px([this.x[0], 0]), Y0 = this.px([0, 0])[1], yb = this.h - 24, Y = Math.min(yb, Math.max(20, Y0)); c.strokeStyle = colorCSS('linea'); c.beginPath(); c.moveTo(X + .5, 12); c.lineTo(X + .5, yb); c.moveTo(X, Math.round(Y) + .5); c.lineTo(this.w - 8, Math.round(Y) + .5); c.stroke(); c.fillStyle = colorCSS('tenue'); c.font = '11.5px "Instrument Sans", system-ui, sans-serif';
       const dec = q => Math.max(0, -Math.floor(Math.log10(q) + 1e-9)), gx = op.pasoX || paso(this.x[1] - this.x[0], this.w - 52), gy = op.pasoY || paso(this.y[1] - this.y[0], (this.h - 44) * 1.5); c.textAlign = 'center'; c.textBaseline = 'top'; for (let k = Math.ceil(this.x[0] / gx - 1e-9); k * gx <= this.x[1] + 1e-9; k++) { const q = this.px([k * gx, 0])[0]; c.fillRect(q - .5, Y - 2, 1, 4); c.fillText(op.formatoX ? op.formatoX(k * gx) : numero(k * gx, dec(gx)), q, yb + 5); }
       c.textAlign = 'right'; c.textBaseline = 'middle'; for (let k = Math.ceil(this.y[0] / gy - 1e-9); k * gy <= this.y[1] + 1e-9; k++) { const q = this.px([0, k * gy])[1]; if (q < 14 || q > yb + 1) continue; c.fillRect(X - 2, q - .5, 4, 1); c.fillText(op.formatoY ? op.formatoY(k * gy) : numero(k * gy, dec(gy)), X - 6, q); }
-      if (this.nx) { this.nx.p = this.mundo(this.w - 2, Y); this.ny.p = this.mundo(X, 6); } return;
+      if (this.nx) { this.nx.p = this.mundo(this.w - 2, Y); this.ny.p = this.mundo(X + 5, 6); } return;
     }
     if (op.ejes) {
       const [X, Y] = this.px([op.ejeEn?.[0] ?? 0, op.ejeEn?.[1] ?? 0]).map(v => Math.round(v) + .5); c.strokeStyle = colorCSS('linea'); c.beginPath(); if (Y > 0 && Y < this.h) { c.moveTo(0, Y); c.lineTo(this.w, Y); } if (X > 0 && X < this.w) { c.moveTo(X, 0); c.lineTo(X, this.h); } c.stroke();

@@ -90,7 +90,8 @@
 .menu>div button{display:block;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;text-align:left}
 .menu>div button:hover{background:var(--papel-2)}
 @media(max-width:860px),(orientation:portrait){.en-taller body{overflow:visible}.taller{display:block;height:auto;padding-bottom:70px}.taller-info,.taller-obra{overflow:visible}.taller-info{border-right:0;padding-bottom:22px}.taller-obra{border-top:1px solid var(--hilo)}.taller-obra .pestanas{top:calc(var(--barra) + env(safe-area-inset-top))}.taller-obra .hojas-barra{top:calc(var(--barra) + env(safe-area-inset-top) + 51px)}.taller-barra{position:fixed;left:0;right:0;bottom:0}}
-@media(max-width:560px){.taller-barra .b{padding:0 12px;font-size:15px}.taller-barra .b .ico{display:none}.taller-info{padding-inline:18px}.hojas-lista{padding:10px 8px}}
+@media(max-width:440px){.taller-reloj{display:none}.taller-barra .hueco{flex:0 0 0}.taller-barra>.b{flex:1 1 auto;min-width:0}.taller-barra>.b>span{overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:560px){.taller-barra .b{padding:0 12px;font-size:15px;white-space:nowrap}.taller-barra .b .ico{display:none}.taller-info{padding-inline:18px}.hojas-lista{padding:10px 8px}}
 
 .en-taller .aviso{bottom:calc(74px + env(safe-area-inset-bottom))}
 

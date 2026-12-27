@@ -126,11 +126,11 @@ main{display:block}
 .texto li{margin:.3em 0;padding-left:.15em}
 .texto ol>li::marker{font-variant-numeric:tabular-nums;color:var(--tinta-2)}
 .texto .katex-display{break-inside:avoid}
-.nb{white-space:nowrap}
+.nb{white-space:nowrap}@container marco (max-width:420px){.nb.media,.nb.media .katex-html{white-space:normal}}
 /* en columnas estrechas las fórmulas se parten después de una relación, nunca dentro de un bloque ni antes del signo de puntuación */
 @container marco (max-width:560px){.nb.larga .katex-html{white-space:normal}.texto .katex-display>.katex{white-space:normal}.texto .katex-display>.katex>.katex-html{display:block;white-space:normal;line-height:1.9}.texto .katex-display>.katex>.katex-html>.newline{display:none}}
 .roto{color:var(--rojo)}
-a.ref{color:inherit;text-decoration-color:var(--hilo-2);white-space:nowrap}
+a.ref{color:inherit;text-decoration-color:var(--hilo-2);white-space:nowrap}a.ref.larga{white-space:normal}
 a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .texto b{font-weight:600}
 .senalado{animation:senal 1.8s ease-out}
@@ -182,12 +182,12 @@ a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .g-teclas{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.g-teclas[hidden]{display:none}
 .g-tecla{min-width:44px;height:40px;padding:0 9px;border:1px solid var(--hilo-2);border-radius:7px;background:var(--papel);color:var(--tinta);font:400 16px/1 var(--ui);touch-action:manipulation}
 .g-tecla:active{background:var(--azul);color:var(--papel)}
-.g-vista{min-height:1.5em;margin-top:.45em;color:var(--azul)}
+.g-vista{min-height:1.5em;margin-top:.45em;color:var(--azul)}.g-teclas[hidden]+.g-vista:empty{min-height:0;margin:0}
 .g-dice{margin:.3em 0 0!important;font-size:.95em;color:var(--tinta-2)}.g-dice:empty{display:none}
 .g-dice.bien{color:var(--verde)}.g-dice.mal{color:var(--rojo)}
 .g-pistas p{margin:.5em 0 0;text-indent:0}.g-pistas b{font-weight:600}
 .g-paso.acertado .g-teclas,.g-paso.acertado .g-vista,.g-paso.acertado .g-linea .b,.g-paso.acertado .g-pistas{display:none}.g-paso.acertado .g-campo{border-color:transparent;padding-left:0;background:none}
-.g-sol .katex-display{text-align:left;margin:.35em 0}.g-sol .katex-display>.katex{text-align:left}
+.g-sol .katex-display{text-align:left;justify-content:flex-start;margin:.35em 0}.g-sol .katex-display>.katex{text-align:left}
 .g-sol{margin-top:.5em}.g-sol p{margin:.35em 0 0;text-indent:0}
 .g-ops{display:grid;gap:7px;margin-top:.6em}
 .g-op{min-height:44px;padding:.5em .9em;border:1px solid var(--hilo-2);border-radius:8px;background:var(--papel);color:var(--tinta);font:400 1em/1.45 var(--letra);text-align:left}

@@ -21,7 +21,8 @@
 .fig-icono svg{width:22px;height:22px}
 .fig-panel{padding:6px 2px 0;max-width:760px;margin:0 auto}
 .fig-formula:empty,.fig-lecturas:empty,.fig-controles:empty{display:none}
-.fig-formula .katex-display{margin:.35em 0 .55em}
+.fig-formula .katex-display{margin:.35em 0 .55em}.fig-formula{container:formula/inline-size}
+@container formula (max-width:560px){.fig-formula .katex-display>.katex{white-space:normal}.fig-formula .katex-display>.katex>.katex-html{display:block;white-space:normal;line-height:1.9}}
 .fig-lecturas{display:flex;flex-wrap:wrap;gap:4px 26px;justify-content:center;margin:4px 0 8px;font-variant-numeric:tabular-nums}
 .lectura{display:inline-flex;align-items:baseline;gap:7px}
 .lectura output{min-width:3.4em;font-size:15px}
@@ -76,6 +77,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fig-vistas[data-reparto=diagrama] .rotulo{font-size:14px}
 @media(max-width:560px){.fig-vistas[data-reparto=diagrama]{padding-top:36px}.fig.ampliada .fig-vistas[data-reparto=diagrama]{padding-top:0}}
 .dominio .vista-titulo{left:18px;top:15px;text-shadow:0 0 3px var(--fig-fondo),0 0 3px var(--fig-fondo),0 0 5px var(--fig-fondo)}
+.dominio.titulo-der .vista-titulo{left:auto;right:18px}
 .dg-h{display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;gap:3px;color:var(--tinta);padding:0 3px}.dg-h svg{width:100%;height:12px}
 .dg-v{display:flex;align-items:center;justify-content:center;gap:7px;height:30px;color:var(--tinta)}.dg-v svg{width:12px;height:26px}
 .fig.ampliada .fig-vistas[data-reparto=diagrama]{grid-template-rows:1.5fr 30px 1fr 30px 1fr;align-items:stretch}

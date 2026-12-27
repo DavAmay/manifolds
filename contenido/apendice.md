@@ -75,6 +75,25 @@ Las **líneas coordenadas** no son poligonales pegadas a la superficie. Cada pí
 
 El **contorno** que recorta la superficie es el conjunto donde la normal es perpendicular a la dirección de la mirada. Dicho de otro modo, son los puntos críticos de la proyección desde el ojo, restringida a la superficie.
 
+## Una aplicación, vista en todas partes a la vez | #diagrama
+
+El [[2-4/fig-diferencial|diagrama completo]] reúne seis dibujos: las dos superficies, sus dominios de coordenadas y los dos planos tangentes. Todos salen de tres fórmulas: las de las cartas $\x$ e $\y$ y la de la expresión en coordenadas $\hat\varphi=\y^{-1}\circ\varphi\circ\x$. Lo demás se calcula:
+
+- El punto $\varphi(p)$ es $\y(\hat\varphi(q))$. Las curvas coordenadas de $S_1$ se llevan a $S_2$ del mismo modo, punto a punto.
+- La matriz $A$ de $d\varphi_p$, en las bases $\{\x_u,\x_v\}$ y $\{\y_{\bar u},\y_{\bar v}\}$, es la jacobiana de $\hat\varphi$ en $q$.
+- Los planos tangentes se dibujan con sus longitudes verdaderas, que dan las primeras formas $G_1$ y $G_2$. El disco unidad de $T_pS_1$ va a una elipse de $T_{\varphi(p)}S_2$.
+- Los **estiramientos** son los semiejes de esa elipse: las raíces cuadradas de los valores propios de $G_1^{-1}A^{\mathsf T}G_2A$. Si los dos valen $1$, la diferencial conserva longitudes en ese punto. Si son iguales y no nulos, conserva ángulos. Si su producto es $1$, conserva áreas. Si uno es $0$, no hay difeomorfismo local en $p$.
+
+El diagrama está hecho con cartas, pero los estiramientos no dependen de ellas. En el [laboratorio](#laboratorio), pestaña «Aplicación», puedes escribir las tres fórmulas.
+
+:::detente ¿Por qué no dependen? | #sin-cartas
+Al cambiar de carta en $S_1$, la matriz $A$ pasa a $AP$, con $P$ invertible. ¿A qué pasa $G_1$? Comprueba que los valores propios de $G_1^{-1}A^{\mathsf T}G_2A$ son los mismos.
+--- respuesta
+$G_1$ pasa a $P^{\mathsf T}G_1P$. El producto queda
+$$(P^{\mathsf T}G_1P)^{-1}(AP)^{\mathsf T}G_2(AP)=P^{-1}\bigl(G_1^{-1}A^{\mathsf T}G_2A\bigr)P,$$
+que es semejante al anterior. Un cambio de carta en $S_2$ lleva $A$ a $QA$ y $G_2$ a $Q^{-\mathsf T}G_2Q^{-1}$, y el producto no cambia.
+:::
+
 ## Superficies de nivel | #implicitas
 
 Para $F(x,y,z)=c$ no hay parametrización de la que partir. El cubo se divide en celdas y cada celda en seis tetraedros que comparten una diagonal. En cada tetraedro el signo de $F-c$ en los cuatro vértices indica por dónde pasa la superficie, sin casos ambiguos. Los vértices obtenidos por interpolación se llevan después a la superficie con tres pasos de Newton en la dirección del gradiente:
@@ -124,6 +143,18 @@ Tiene tres instrucciones de fondo:
 - Si no puede leer algo, decirlo en lugar de adivinar.
 
 Aun así, puede equivocarse. Puede leer mal un subíndice, dejar pasar un hueco o señalar un error que no existe. Mira siempre «Lo que Claude leyó en tus hojas», y si crees que tienes razón, defiende el paso: la conversación está para eso. Una revisión favorable es una opinión informada, no una verificación formal.
+
+## Cómo se comprueba un cálculo | #respuestas
+
+Las respuestas de los ejercicios paso a paso no pasan por Claude. Tu fórmula y la correcta se evalúan en 16 puntos al azar del dominio, dentro de la página, y se comparan con una tolerancia de $10^{-7}$. Por eso da igual cómo escribas el resultado: $1-\sin^2u$ y $\cos^2u$ son la misma respuesta.
+
+:::detente ¿Bastan 16 puntos? | #azar
+Dos funciones analíticas distintas pueden coincidir en algún punto. ¿Por qué es casi imposible que coincidan en los 16?
+--- respuesta
+Si $f$ es analítica en un abierto conexo y no es la función cero, su conjunto de ceros tiene medida cero. La diferencia de dos fórmulas distintas es una de esas funciones, así que un solo punto elegido al azar la descubre con probabilidad $1$. Lo que limita la prueba es el redondeo: dos fórmulas que difieran en menos de $10^{-7}$ en todo el dominio pasarían por iguales.
+:::
+
+En los ejercicios de práctica los datos cambian cada vez. Las soluciones se obtienen derivando la fórmula con las reglas del cálculo y simplificando después, sin aproximar.
 
 ## Lo que estas figuras no pueden hacer | #limites
 
