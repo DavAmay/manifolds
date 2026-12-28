@@ -264,6 +264,9 @@ textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:trans
 .en-paginas .fig-vistas[data-reparto=columna] .vista:not(:only-child){max-height:calc(var(--alto,700px)*.25)}
 .en-paginas .lamina{break-inside:auto}.en-paginas .lamina figcaption{break-inside:avoid}
 .en-paginas :is(.detente,.recuerdo):not(:has(.det-res:not([hidden]))),.en-paginas :is(.antes,.errata,.nota,tr,.corto,.ej-lista>li,.practica:not(:has(.g-paso))){break-inside:avoid}
+/* el pie de un ejercicio guiado ocupa un sitio reservado dentro del último paso, y así nunca queda solo en la página siguiente (Chromium no respeta break-before:avoid aquí) */
+.en-paginas .guiado>:is(.g-pasos,.g-caja){display:flow-root}.en-paginas .guiado .g-paso:last-child{padding-bottom:3.2em}
+.en-paginas .guiado>:is(.g-pasos,.g-caja):has(.g-paso:last-child:not([hidden]))+.g-fin{margin-top:-3.9em}
 .en-paginas .sujeta{break-before:column;margin-top:0}
 .en-paginas .lamina-hueco{min-height:calc(var(--alto,700px)*.62)}
 .pag-marcas{position:absolute;inset:0 auto 0 0;height:1px;pointer-events:none}
