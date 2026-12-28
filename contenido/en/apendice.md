@@ -165,6 +165,33 @@ In the [[3-5/fig-variacion|figure of the first variation]], the graph and its ta
 
 In [[1-7/crofton]] the length is estimated by counting intersections. The lines that meet the disk of radius $R$ are chosen with $\theta$ uniform on $[0,\pi)$ and $p$ uniform on $[-R,R]$, which is the measure invariant under rigid motions. If $\bar n$ is the average number of intersections of $N$ lines, the estimator is $\hat l=\pi R\,\bar n$. Its typical error is $\pi R\,\sigma/\sqrt N$, where $\sigma$ is the standard deviation of the number of intersections. Gaining one decimal digit takes a hundred times more lines: it is an experiment, not a practical way to measure.
 
+## Loops, coverings, and degrees | #topologia
+
+The figures of the deeper questions have to draw objects that do not fit in $\R^3$, and decide whether a loop can be contracted or how many preimages a point has. In each one, topology is translated into something that can be computed.
+
+**A loop of rotations** ([[1-5/f-vuelta|§1-5]]). The rotation through the angle $\theta\le\pi$ about the unit vector $e$ is drawn as the point $\theta e$ of the ball of radius $\pi$. Two opposite points of the surface are the same rotation, and that is why the loop jumps from one to the other. To compute, each rotation is stored as a unit quaternion $q$, which acts on $\R^3$ by $x\mapsto qx\bar q$. The quaternions $q$ and $-q$ give the same rotation. The program goes along the loop and at each step chooses, of the two, the one closer to the previous one. If at the end it comes back to $1$, the loop can be contracted. If it ends at $-1$, it cannot.
+
+To contract it we use the fact that $S^3$ is a group. Let $a$ be a point of $S^3$ such that the loop does not pass through $-a$. Each $q$ approaches $a$ along the segment that joins them, projected onto the sphere, and multiplying by an inverse takes the beginning of the loop back to $1$:
+$$h_c(q)=\frac{(1-c)\,q+c\,a}{\norma{(1-c)\,q+c\,a}},\qquad q\longmapsto h_c(1)^{-1}\,h_c(q).$$
+
+:::detente What can go wrong when counting crossings? | #cruces
+The program knows the loop only at a few hundred points. If between two of them the loop crosses the surface of the ball twice, those crossings are not seen. Can it be wrong when it decides whether the loop can be contracted?
+--- respuesta
+Not for that reason. What decides is the parity, and two consecutive crossings do not change it. Besides, the program does not rely on the crossings: it compares the last quaternion with $1$ and with $-1$, which are very far from each other, and no rounding error leads from one to the other. It could only fail if, between two consecutive points of the sample, the trihedron turned through $180^\circ$ or more.
+:::
+
+**The lines of the plane** ([[1-7/f-rectas|§1-7]]). The pairs $(p,\theta)$ and $(-p,\theta+\pi)$ are the same line with its two directions. The band in the figure is
+$$\x(\theta,p)=\begin{pmatrix}(1+\lambda p\cos\theta)\cos2\theta\\(1+\lambda p\cos\theta)\sin2\theta\\\lambda p\sin\theta\end{pmatrix},$$
+with $\lambda=0.22$, and it satisfies $\x(\theta+\pi,-p)=\x(\theta,p)$ and $N(\theta+\pi,-p)=-N(\theta,p)$. So each line is a point, and each direction, one of the two normals.
+
+**The maps of the torus** ([[2-3/f-matrices|§2-3]]). The preimages of $q$ under $\varphi_A$ are the classes of the points $A^{-1}(q+m)$, with $m\in\Z^2$. Two values of $m$ give the same one if they differ by a vector of $A\Z^2$, and this is decided with integers, without rounding. When the map is made wavy, $A$ is composed with a diffeomorphism of the torus that can be deformed into the identity, and the preimages are corrected with Newton’s method.
+
+**The orientations** ([[2-6/f-doble|§2-6]]). The pair $(p,N)$ is drawn as the point $p+\varepsilon N$. If the normal comes back with its sign changed after one turn, it takes two turns for the surface of those points to close up: that is why a single sheet appears, twice as long.
+
+**The degree of the Gauss map** ([[3-3/f-grado|§3-3]]). The surface is a level set $F=0$ deformed by $\Phi_h(q)=q+h\,W(q)\,e$, where $W$ is a function and $e$ is a fixed vector. The points with $N=\pm\nu$ are the critical points of the height $\ip{\Phi_h(q)}\nu$ on that level set, that is, the solutions of
+$$\nabla\ip{\Phi_h}\nu=\lambda\,\nabla F,\qquad F=0.$$
+This is a system of four equations in $(q,\lambda)$. It is solved with Newton’s method, starting from each triangle of the mesh whose spherical image passes near $\nu$. The sign of $K$ is that of the determinant of the Hessian of the height, with exact derivatives. The difficulty lies near the curve $K=0$, where two solutions almost coincide. The theorem itself serves as a test: in more than eleven thousand random cases, many of them next to that curve, the sum was always $1$, $0$, and $-1$ for genus $0$, $1$, and $2$.
+
 ## The surface on the cover | #portada
 
 The cover shows a family of surfaces that begins with a helicoid and ends with a catenoid:

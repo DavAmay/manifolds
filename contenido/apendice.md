@@ -165,6 +165,33 @@ En la [[3-5/fig-variacion|figura de la primera variación]], la gráfica y su re
 
 En el [[1-7/crofton]] la longitud se estima contando cortes. Las rectas que tocan el disco de radio $R$ se eligen con $\theta$ uniforme en $[0,\pi)$ y $p$ uniforme en $[-R,R]$, que es la medida invariante por movimientos rígidos. Si $\bar n$ es el promedio de cortes de $N$ rectas, el estimador es $\hat l=\pi R\,\bar n$. Su error típico es $\pi R\,\sigma/\sqrt N$, donde $\sigma$ es la desviación del número de cortes. Para ganar una cifra decimal hacen falta cien veces más rectas: es un experimento, no una forma práctica de medir.
 
+## Lazos, recubrimientos y grados | #topologia
+
+Las figuras de las preguntas de fondo tienen que dibujar objetos que no caben en $\R^3$, y decidir si un lazo se contrae o cuántas preimágenes tiene un punto. En cada una, la topología se traduce a algo que se puede calcular.
+
+**Un lazo de giros** ([[1-5/f-vuelta|§1-5]]). El giro de ángulo $\theta\le\pi$ alrededor del vector unitario $e$ se dibuja como el punto $\theta e$ de la bola de radio $\pi$. Dos puntos opuestos de la superficie son el mismo giro, y por eso el lazo salta de uno a otro. Para calcular, cada giro se guarda como un cuaternión unitario $q$, que actúa en $\R^3$ por $x\mapsto qx\bar q$. Los cuaterniones $q$ y $-q$ dan el mismo giro. El programa recorre el lazo y elige en cada paso, de los dos, el que queda más cerca del anterior. Si al final vuelve a $1$, el lazo se contrae. Si acaba en $-1$, no.
+
+Para contraerlo se usa que $S^3$ es un grupo. Sea $a$ un punto de $S^3$ tal que el lazo no pasa por $-a$. Cada $q$ se acerca a $a$ por el segmento que los une, proyectado a la esfera, y al multiplicar por un inverso el comienzo del lazo vuelve a $1$:
+$$h_c(q)=\frac{(1-c)\,q+c\,a}{\norma{(1-c)\,q+c\,a}},\qquad q\longmapsto h_c(1)^{-1}\,h_c(q).$$
+
+:::detente ¿Qué puede salir mal al contar cruces? | #cruces
+El programa solo conoce el lazo en unos cientos de puntos. Si entre dos de ellos el lazo cruza dos veces la superficie de la bola, esos cruces no se ven. ¿Puede equivocarse al decidir si el lazo se contrae?
+--- respuesta
+No por eso. Lo que decide es la paridad, y dos cruces seguidos no la cambian. Además, el programa no se fía de los cruces: compara el último cuaternión con $1$ y con $-1$, que están muy lejos uno de otro, y ningún error de redondeo lleva de uno a otro. Solo podría fallar si, entre dos puntos seguidos de la muestra, el triedro girase $180^\circ$ o más.
+:::
+
+**Las rectas del plano** ([[1-7/f-rectas|§1-7]]). Los pares $(p,\theta)$ y $(-p,\theta+\pi)$ son la misma recta con los dos sentidos. La banda de la figura es
+$$\x(\theta,p)=\begin{pmatrix}(1+\lambda p\cos\theta)\cos2\theta\\(1+\lambda p\cos\theta)\sin2\theta\\\lambda p\sin\theta\end{pmatrix},$$
+con $\lambda=0{,}22$, y cumple $\x(\theta+\pi,-p)=\x(\theta,p)$ y $N(\theta+\pi,-p)=-N(\theta,p)$. Así cada recta es un punto, y cada sentido, una de las dos normales.
+
+**Las aplicaciones del toro** ([[2-3/f-matrices|§2-3]]). Las preimágenes de $q$ por $\varphi_A$ son las clases de los puntos $A^{-1}(q+m)$, con $m\in\Z^2$. Dos valores de $m$ dan la misma si se diferencian en un vector de $A\Z^2$, y eso se decide con números enteros, sin redondeo. Al ondular la aplicación, $A$ se compone con un difeomorfismo del toro que se puede deformar en la identidad, y las preimágenes se corrigen con el método de Newton.
+
+**Las orientaciones** ([[2-6/f-doble|§2-6]]). El par $(p,N)$ se dibuja como el punto $p+\varepsilon N$. Si la normal vuelve cambiada de signo tras una vuelta, hay que dar dos para que la superficie de esos puntos se cierre: por eso aparece una sola hoja, el doble de larga.
+
+**El grado de la aplicación de Gauss** ([[3-3/f-grado|§3-3]]). La superficie es un nivel $F=0$ deformado por $\Phi_h(q)=q+h\,W(q)\,e$, donde $W$ es una función y $e$ un vector fijo. Los puntos con $N=\pm\nu$ son los puntos críticos de la altura $\ip{\Phi_h(q)}\nu$ en ese nivel, es decir, las soluciones de
+$$\nabla\ip{\Phi_h}\nu=\lambda\,\nabla F,\qquad F=0.$$
+Es un sistema de cuatro ecuaciones en $(q,\lambda)$. Se resuelve con el método de Newton, saliendo de cada triángulo de la malla cuya imagen esférica pasa cerca de $\nu$. El signo de $K$ es el del determinante de la hessiana de la altura, con derivadas exactas. La dificultad está cerca de la curva $K=0$, donde dos soluciones casi coinciden. El propio teorema sirve de prueba: en más de once mil casos al azar, muchos de ellos junto a esa curva, la suma salió siempre $1$, $0$ y $-1$ en los géneros $0$, $1$ y $2$.
+
 ## La superficie de la portada | #portada
 
 La portada muestra una familia de superficies que empieza en un helicoide y termina en un catenoide:

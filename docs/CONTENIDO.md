@@ -42,6 +42,7 @@ Un bloque tiene un solo título, que puede llevar fórmulas. La cita del libro e
 | `definicion`, `proposicion`, `teorema`, `lema`, `corolario`, `ejemplo`, `observacion` | Enunciados numerados | |
 | `demostracion` | Se abre por partes | `--- idea`, `--- esqueleto` (opcional), `--- prueba` con pasos separados por `+++` |
 | `antes`, `detente` | Preguntas con respuesta escondida | `--- respuesta` |
+| `fondo` | Pregunta de fondo, al final de la sección | una o más `--- pista`, `--- respuesta` |
 | `recuerdo` | La hoja en blanco del final | `--- compara` |
 | `puente` | Qué queda de esto en una variedad | |
 | `figura id caso modo clave=valor` | Una figura; el texto es el pie. Las claves son los nombres de sus controles | |
@@ -49,6 +50,22 @@ Un bloque tiene un solo título, que puede llevar fórmulas. La cita del libro e
 | `nota`, `errata` | Avisos | |
 
 Macros propias: `\x`, `\y`, `\R`, `\ip{u}{v}`, `\norma{u}`, `\parc{f}{x}`, `\azul{}`, `\rojo{}`, `\verde{}`. Azul es $u$ y la tangente; rojo, $v$, la normal y la curvatura; verde, la binormal, la torsión y $N$.
+
+### Preguntas de fondo
+
+Van bajo el título `## Preguntas de fondo | #fondo` (en inglés, `## Deeper questions | #fondo`), después de `:::puente` y antes de `:::recuerdo`:
+
+```
+:::fondo Título sin fórmulas | #f-algo | ~topología y grupos | dC p. 387
+Una situación concreta y dos o tres preguntas que llevan de lo que se acaba de leer a otra idea.
+--- pista
+Una pregunta que indique por dónde empezar.
+--- respuesta
+La respuesta completa, con la relación dicha con claridad.
+:::
+```
+
+El tema es `~grupos`, `~topología` o `~topología y grupos`, y el `#id` empieza por `f-`. La página pide escribir una conjetura antes de enseñar la respuesta. «Trabajarla en el taller» la abre como un ejercicio más, y la revisión de Claude recibe la respuesta como guía. Si se cita un teorema que todavía no se ha visto, se dice cuál es y dónde está.
 
 ### Cómo se parten las fórmulas
 
@@ -102,7 +119,7 @@ El asterisco indica que el libro da una indicación al final, y el segundo campo
 
 ## Figuras
 
-Viven en `js/figuras/` y se declaran con `definir(id, (fig, op) => { … })`. Las del laboratorio (`lab-curva`, `lab-superficie`, `lab-nivel`, `lab-aplicacion`) aceptan sus datos en la propia línea, y con ellas basta para casi todos los ejercicios. Para una aplicación entre superficies está `diagrama`, que dibuja a la vez las superficies, las cartas y los planos tangentes. `pruebas/figura.html?m=cap2&f=carta` muestra una figura suelta.
+Viven en `js/figuras/` y se declaran con `definir(id, (fig, op) => { … })`. Las de las preguntas de fondo están aparte, en `cap1-fondo.js`, `cap2-fondo.js` y `cap3-fondo.js`. Las del laboratorio (`lab-curva`, `lab-superficie`, `lab-nivel`, `lab-aplicacion`) aceptan sus datos en la propia línea, y con ellas basta para casi todos los ejercicios. Para una aplicación entre superficies está `diagrama`, que dibuja a la vez las superficies, las cartas y los planos tangentes. `pruebas/figura.html?m=cap2&f=carta` muestra una figura suelta.
 
 Cada figura declara las propiedades de las que habla su texto, con `fig.propiedad('N′ es paralelo a α′', () => error, tolerancia)`. El error se mide sobre lo que se dibuja, no sobre la fórmula de partida. `node pruebas/navegador/figuras.cjs` mueve los controles al azar y las comprueba todas; admite nombres (`cap3`, `lineas,dupin`), `--estados=40`, `--ancho=390` y `--lista`.
 
@@ -121,4 +138,4 @@ Las cadenas de la interfaz y de las figuras se escriben en español en el códig
 
 `node pruebas/idioma.mjs` compara los dos idiomas fragmento por fragmento, y `pruebas/figura.html?m=cap2&f=carta&idioma=en` muestra una figura en inglés.
 
-Vocabulario: *trace* (traza), *speed* (rapidez), *velocity* (velocidad), *cusp* (cúspide), *one-to-one* (inyectiva, para aplicaciones), *injective* (inyectiva, para diferenciales), *onto* (sobreyectiva), *arc length*, *trihedron*, *vector product*, *chart* (carta), *level set* (nivel), *stretch factor* (estiramiento), *workshop* (taller), *blank page* (hoja en blanco), *misprint* (errata). Del capítulo 3: *Gauss map* (aplicación de Gauss), *shape operator* (operador de forma), *normal section* (sección normal), *line of curvature*, *asymptotic curve*, *umbilical point*, *planar point* (punto plano), *monkey saddle* (silla de mono), *trajectory* (trayectoria), *first integral* (integral primera), *field of directions* (campo de direcciones), *sense* (sentido), *net* (red), *gap* (hueco del cuadrilátero), *ruling* (generatriz), *directrix* (directriz), *line of striction* (línea de estricción), *central point*, *distribution parameter*, *developable* (desarrollable), *envelope* (envolvente), *strip* (tira), *soap film* (película de jabón).
+Vocabulario: *trace* (traza), *speed* (rapidez), *velocity* (velocidad), *cusp* (cúspide), *one-to-one* (inyectiva, para aplicaciones), *injective* (inyectiva, para diferenciales), *onto* (sobreyectiva), *arc length*, *trihedron*, *vector product*, *chart* (carta), *level set* (nivel), *stretch factor* (estiramiento), *workshop* (taller), *blank page* (hoja en blanco), *misprint* (errata). Del capítulo 3: *Gauss map* (aplicación de Gauss), *shape operator* (operador de forma), *normal section* (sección normal), *line of curvature*, *asymptotic curve*, *umbilical point*, *planar point* (punto plano), *monkey saddle* (silla de mono), *trajectory* (trayectoria), *first integral* (integral primera), *field of directions* (campo de direcciones), *sense* (sentido), *net* (red), *gap* (hueco del cuadrilátero), *ruling* (generatriz), *directrix* (directriz), *line of striction* (línea de estricción), *central point*, *distribution parameter*, *developable* (desarrollable), *envelope* (envolvente), *strip* (tira), *soap film* (película de jabón). De las preguntas de fondo: *deeper question*, *two-sheeted covering* (recubrimiento de dos hojas), *half-turn* (media vuelta de un camino), *half-twist* (media vuelta de una banda), *directed line* (recta con sentido), *coset* (clase lateral), *kernel* (núcleo), *one-parameter subgroup* (subgrupo de un parámetro), *connected sum* (suma conexa), *degree* (grado), *periods* (periodos).

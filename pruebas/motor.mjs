@@ -2,13 +2,15 @@
 import { analizar, aTeX, componentes } from '../js/motor/expresion.js';
 import { Cinta, algebra } from '../js/motor/cinta.js';
 import { Curva, osculatriz } from '../js/motor/curvas.js';
-import { Superficie, elipseMetrica } from '../js/motor/superficies.js';
+import { Superficie, elipseMetrica, indices } from '../js/motor/superficies.js';
 import { Implicita } from '../js/motor/implicitas.js';
 import { integrarFrenet, defectoOrtonormal, expSE3 } from '../js/motor/lie.js';
 import { integrar, ceros, raiz, rk4 } from '../js/motor/numerico.js';
 import { norma, resta, punto, dist, cruz, unit, mas } from '../js/motor/vec.js';
 import { forma, tipo, anguloAsintotico, seguir, subir, CAMPOS, coordenadas, tangente, curvaturas } from '../js/motor/curvatura.js';
 import { Reglada, Revolucion } from '../js/motor/regladas.js';
+import { mul, gira, unit4, esc4, deBases, aBola, deBola, levantar, enBola, contraer } from '../js/motor/cuaterniones.js';
+import { Cerrada, esferaF, toroF, bulto, silla } from '../js/motor/grado.js';
 let mal = 0, bien = 0;
 const cerca = (n, a, b, e = 1e-9) => { if (Math.abs(a - b) <= e * (1 + Math.abs(b))) bien++; else { mal++; console.log('✗', n, 'obtenido', a, 'esperado', b); } };
 const igual = (n, a, b) => { if (a === b) bien++; else { mal++; console.log('✗', n, '\n   obtenido ', a, '\n   esperado ', b); } };
@@ -107,6 +109,24 @@ for (const m of ['cos(', '2+*3', '(1,2', 'x$', 'si(t>0,1)']) { let e = null; try
   const K = s => 1 + Math.sin(s), Q = s => Math.cos(2 * s) / 2, fino = integrarFrenet(K, Q, 0, 5, 4000).at(-1).p, e1 = dist(integrarFrenet(K, Q, 0, 5, 40).at(-1).p, fino), e2 = dist(integrarFrenet(K, Q, 0, 5, 80).at(-1).p, fino);
   cerca('orden 4', Math.log2(e1 / e2), 4, .06);
   const rk = rk4((s, y) => { const [t, n, b2] = [y.slice(3, 6), y.slice(6, 9), y.slice(9, 12)]; return [...t, ...n.map(v => K(s) * v), ...t.map((v, i) => -K(s) * v - Q(s) * b2[i]), ...n.map(v => Q(s) * v)]; }, [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1], 0, 5, 4000).at(-1)[1]; cerca('Magnus = RK4', dist(rk, fino), 0, 1e-9);
+}
+// --- cuaterniones: el recubrimiento S³ → SO(3)
+{
+  const PI = Math.PI, q = unit4([.3, -.7, .2, .5]), p = unit4([.6, .1, -.4, .8]), v = [.3, -1.2, .7], I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], d4 = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+  cerca('un giro conserva la norma', norma(gira(q, v)), norma(v)); cerca('homomorfismo', dist(gira(mul(q, p), v), gira(q, gira(p, v))), 0); cerca('dos hojas', dist(gira(q.map(x => -x), v), gira(q, v)), 0);
+  cerca('de dos bases a un cuaternión', Math.abs(esc4(deBases(I, I.map(e => gira(q, e))), q)), 1); cerca('punto de la bola', Math.abs(esc4(deBola(aBola(q)), q)), 1);
+  // n vueltas alrededor de un eje: el lazo levantado acaba en (−1)ⁿ, y toca n veces la superficie de la bola
+  const lazo = n => levantar(Array.from({ length: 401 }, (_, i) => { const a = n * PI * i / 400; return [Math.cos(a), 0, 0, Math.sin(a)]; })); for (const n of [1, 2, 3]) { cerca('final del lazo', lazo(n).at(-1)[0], (-1) ** n); igual('cruces', enBola(lazo(n)).cruces.length, n); }
+  const a = [0, 0, 1, 0], uno = [1, 0, 0, 0]; for (const c of [0, .3, .8, 1]) { const L = lazo(2).map(x => contraer(x, c, a)); cerca('la homotopía fija los extremos', d4(L[0], uno) + d4(L.at(-1), uno), 0); if (c === 1) cerca('lazo contraído', Math.max(...L.map(x => d4(x, uno))), 0); }
+}
+// --- grado de la aplicación de Gauss
+{
+  const PI = Math.PI, base = (f, a, b, n, m) => ({ pos: new Superficie(f, { u: a, v: b }).malla(n, m).pos, idx: indices(n, m) }), es = base('(sin(u) cos(v), sin(u) sin(v), cos(u))', [0, PI], [0, 2 * PI], 48, 72), to = base('((5/4 + cos(u)/2) cos(v), (5/4 + cos(u)/2) sin(v), sin(u)/2)', [0, 2 * PI], [0, 2 * PI], 40, 80), dirs = Array.from({ length: 40 }, (_, i) => { const z = 1 - (2 * i + 1) / 40, r = Math.sqrt(1 - z * z), w = 2.399963 * i; return [r * Math.cos(w), r * Math.sin(w), z]; }), suma = L => L.reduce((s, x) => s + Math.sign(x.K), 0);
+  // q + h⟨q, e⟩e lleva la esfera a un elipsoide de semiejes 1, 1, 1 + h, cuya curvatura se conoce
+  const E = new Cerrada({ F: esferaF, W: q => ({ f: q[2], g: [0, 0, 1], H: [0, 0, 0, 0, 0, 0] }), e: [0, 0, 1], base: es }).poner(.8), c = 1.8; for (const nu of dirs.slice(3, 8)) { const L = E.con(nu), [x, y, z] = L[0].p, N = unit([x, y, z / c ** 2]); igual('una normal en el elipsoide', L.length, 1); cerca('normal del elipsoide', dist(N, nu), 0); cerca('K del elipsoide', L[0].K, 1 / (c * c * (x * x + y * y + z * z / c ** 4) ** 2)); }
+  const T = new Cerrada({ F: toroF(1.25, .5), W: silla(.17), e: [0, 0, 1], base: to }); for (const nu of dirs.slice(4, 9)) { const L = T.con(nu).map(x => x.K).sort((a, b) => a - b), k = Math.hypot(nu[0], nu[1]); igual('dos normales en el toro', L.length, 2); cerca('K interior', L[0], -k / (.5 * (1.25 - .5 * k))); cerca('K exterior', L[1], k / (.5 * (1.25 + .5 * k))); }
+  cerca('K = 0 en el toro: dos paralelos', Math.max(...T.parabolica().P.filter(Boolean).map(([x, y, z]) => Math.abs(Math.hypot(x, y) - 1.25) + Math.abs(Math.abs(z) - .5))), 0, 1e-4);
+  const d = unit([1, -.55, .3]), B = new Cerrada({ F: esferaF, W: bulto(-.72, d, [1.9, 1.9, 4.2]), e: d, base: es }); for (const h of [.5, 1]) for (const [S, g] of [[B, 0], [T, 1]]) { S.poner(h); igual(`grado 1 − ${g} con h = ${h}`, dirs.every(nu => suma(S.con(nu)) === 1 - g), true); }
 }
 cerca('integral', integrar(z => Math.exp(z), 0, 1, 2), Math.E - 1, 1e-12); cerca('raíz', raiz(z => z ** 3 - 2, 0, 2), Math.cbrt(2), 1e-12);
 { const s = new Superficie('(cosh(v) cos(u), cosh(v) sin(u), v)', { u: [0, 6.28], v: [-1, 1] }); const t0 = performance.now(); for (let i = 0; i < 20; i++) s.malla(96, 64); console.log('malla 96x64 con normales:', ((performance.now() - t0) / 20).toFixed(2), 'ms'); }
