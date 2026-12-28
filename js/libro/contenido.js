@@ -40,7 +40,9 @@ export const contexto = (sec, extra = {}) => ({ sec, ref: refs(sec), ...extra })
 export const html = (sec, bloques, extra) => aHTML(bloques, contexto(sec, extra));
 export const linea = (sec, s) => enLinea(s, contexto(sec));
 export const ejercicio = id => { const m = /^(\d+-\d+)-(\d+)$/.exec(id); return m && docs.get(m[1])?.ejercicios.find(e => e.n === +m[2]); };
-export const textoDe = sec => aTexto(docs.get(sec).bloques);
+/** Texto plano de unos bloques, para enviarlo a Claude: cada referencia queda como «Proposición 1-5.3» o con el texto que lleve. */
+export const plano = (sec, bloques) => aTexto(bloques).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, id, txt) => refs(sec)(id, txt).replace(/<[^>]+>/g, ''));
+export const textoDe = sec => plano(sec, docs.get(sec).bloques);
 
 /** Demostraciones del texto que se pueden intentar en el taller: {id, sec, titulo, enunciado, prueba}. */
 export function demostracion(sec, id) {

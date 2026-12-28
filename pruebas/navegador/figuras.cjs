@@ -7,7 +7,7 @@
 //   --recorrido  además recorre cada deslizador en cada caso, y avisa si en un tramo no cambia nada de lo que se ve (en el laboratorio no: allí hay ecuaciones sin soluciones)
 const fs = require('node:fs'), path = require('node:path'), { abrir, contar } = require('./comun.cjs');
 const op = Object.fromEntries(process.argv.slice(2).filter(x => x.startsWith('--')).map(x => { const [k, v = true] = x.slice(2).split('='); return [k, v]; })), que = process.argv.slice(2).filter(x => !x.startsWith('--')).join(',').split(',').filter(Boolean);
-const dir = path.join(__dirname, '../../js/figuras'), FIG = [], MOD = { cap3: ['cap3', 'cap3-campos', 'cap3-minimas'] };
+const dir = path.join(__dirname, '../../js/figuras'), FIG = [], MOD = { cap1: ['cap1', 'cap1-fondo'], cap3: ['cap3', 'cap3-campos', 'cap3-minimas'] };
 for (const m of ['cap1', 'cap2', 'cap3', 'diagrama', 'portada', 'laboratorio', 'apendice']) for (const f of MOD[m] || [m]) { const t = fs.readFileSync(path.join(dir, f + '.js'), 'utf8'); for (const [, id] of t.matchAll(/definir\('([\w-]+)'/g)) { if (id === 'diagrama') for (const [, c] of t.matchAll(/^ {2}(\w+): \{ n: '/gm)) FIG.push({ m, id, caso: c }); else FIG.push({ m, id }); } }
 const elegidas = FIG.filter(f => !que.length || que.includes(f.m) || que.includes(f.id) || que.includes(f.caso)), N = +(op.estados || 24);
 

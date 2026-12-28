@@ -228,4 +228,21 @@ export default {
   'Paso h': 'Step h',
   'Hiperboloide de una hoja, con <i>c</i>² &lt; <i>λ</i> &lt; <i>b</i>².': 'Hyperboloid of one sheet, with <i>c</i>² &lt; <i>λ</i> &lt; <i>b</i>².',
   'Hiperboloide de dos hojas, con <i>b</i>² &lt; <i>λ</i> &lt; <i>a</i>². Se dibuja la hoja que pasa por <i>p</i>. Si <i>p</i> llega al plano <i>x</i> = 0, el hiperboloide se aplasta sobre ese plano y la curva es una elipse.': 'Hyperboloid of two sheets, with <i>b</i>² &lt; <i>λ</i> &lt; <i>a</i>². The sheet through <i>p</i> is drawn. If <i>p</i> reaches the plane <i>x</i> = 0, the hyperboloid flattens onto that plane and the curve is an ellipse.',
+  // figuras de las preguntas de fondo
+  'girar la recta alrededor de q': 'turn the line about q',
+  'Punto q, alrededor del que gira la recta': 'Point q, about which the line turns',
+  'Sentido de la recta': 'Direction of the line',
+  'La recta como punto de la banda': 'The line as a point of the band',
+  'Cada recta es un punto de la banda. Sus dos sentidos son las dos caras: la flecha azul marca el que has elegido.': 'Each line is a point of the band. Its two directions are the two sides: the blue arrow marks the one you have chosen.',
+  'La recta ha pasado ya de los 180°: vuelve a recorrer los mismos puntos de la banda, con la flecha en la otra cara.': 'The line has gone past 180°: it runs through the same points of the band again, with the arrow on the other side.',
+  'cruces': 'crossings',
+  'Una vuelta': 'One turn',
+  'Dos vueltas': 'Two turns',
+  'recorrer la curva': 'run along the curve',
+  'contraer el lazo': 'contract the loop',
+  'Al deformar el lazo, los cruces con la superficie aparecen y desaparecen de dos en dos. Aquí son un número impar, así que siempre queda alguno: <b>el lazo no se puede contraer</b>.': 'As the loop is deformed, its crossings with the surface appear and disappear in pairs. Here their number is odd, so there is always one left: <b>the loop cannot be contracted</b>.',
+  'El lazo es ya un punto: el triedro recorre la curva sin girar.': 'The loop is now a point: the trihedron runs along the curve without turning.',
+  'Todos estos son lazos de giros que empiezan y acaban en la identidad. El triedro ha dejado de ser el de Frenet.': 'All of these are loops of rotations that begin and end at the identity. The trihedron is no longer the Frenet trihedron.',
+  'Los cruces se han cancelado de dos en dos, y el lazo ya no toca la superficie. Se puede contraer dentro de la bola.': 'The crossings have canceled in pairs, and the loop no longer touches the surface. It can be contracted inside the ball.',
+  'Los cruces con la superficie son un número par. Mueve «contraer el lazo» y verás cómo se cancelan.': 'The number of crossings with the surface is even. Move “contract the loop” and watch them cancel.'
 };

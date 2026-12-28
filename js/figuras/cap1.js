@@ -9,6 +9,7 @@ import { integrarFrenet } from '../motor/lie.js';
 import { azar, ceros, lin } from '../motor/numerico.js';
 import { por, suma, resta, mas, cruz, unit, punto as esc, norma, det, rotar, TAU } from '../motor/vec.js';
 import { T as tr } from '../idioma/idioma.js';
+import './cap1-fondo.js';
 
 const PI = Math.PI;
 

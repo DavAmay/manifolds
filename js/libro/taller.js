@@ -3,8 +3,8 @@
 import { h, lit, icono, area, aviso, fecha, duracion, estudiar, alLatir } from './dom.js';
 import { T, idioma } from '../idioma/idioma.js';
 import { almacen, alSuceder, preguntar, hayClaude, limiteImagenes, mensajeDe, sesion, subirFoto, urlDeFoto, blobDeFoto, descargar, cap, nuevoId } from './plataforma.js';
-import { cargar, doc, ejercicio, demostracion, pregunta, html, linea, refs } from './contenido.js';
-import { aTexto, NOMBRES } from './marcado.js';
+import { cargar, doc, ejercicio, demostracion, pregunta, html, linea, refs, plano } from './contenido.js';
+import { NOMBRES } from './marcado.js';
 import { seccion } from './indice.js';
 import { Hojas, imagenes, hojaPNG } from './tinta.js';
 import { Figuras, leerLamina } from './laminas.js';
@@ -17,9 +17,9 @@ const MIENTRAS = ['Escribe con fórmulas qué sabes y qué quieres. ¿Se parecen
 /** Identifica el objetivo: ej-1-5-7 (ejercicio del libro), dem-1-5-dem-plana (demostración del texto) o preg-1-5-f-triedro (pregunta de fondo). «ver» es lo que se muestra como enunciado. */
 export function objetivo(obj) {
   let m = /^ej-((\d+-\d+)-\d+)$/.exec(obj); if (m) { const ej = ejercicio(m[1]); return ej && { obj, sec: m[2], ej, titulo: T`Ejercicio ${ej.n}`, volver: `#dc-${m[2]}-ejercicios` }; }
-  m = /^preg-(\d+-\d+)-(.+)$/.exec(obj); if (m) { const b = pregunta(m[1], m[2]), parte = n => b.partes.filter(p => p.nombre === n); return b && { obj, sec: m[1], preg: b, titulo: b.titulo, volver: `#dc-${m[1]}-${b.id}`, ver: parte('')[0].pasos.flat(), enunciado: `${b.titulo}\n${aTexto(parte('')[0].pasos.flat())}`, prueba: aTexto(parte('respuesta')[0].pasos.flat()), pistas: parte('pista') }; }
+  m = /^preg-(\d+-\d+)-(.+)$/.exec(obj); if (m) { const b = pregunta(m[1], m[2]), parte = n => b.partes.filter(p => p.nombre === n); return b && { obj, sec: m[1], preg: b, titulo: b.titulo, volver: `#dc-${m[1]}-${b.id}`, ver: parte('')[0].pasos.flat(), enunciado: `${b.titulo}\n${plano(m[1], parte('')[0].pasos.flat())}`, prueba: plano(m[1], parte('respuesta')[0].pasos.flat()), pistas: parte('pista') }; }
   m = /^dem-(\d+-\d+)-(.+)$/.exec(obj); const d = m && demostracion(m[1], m[2]); if (!d) return null; const e = d.enunciado;
-  return { obj, sec: m[1], dem: d, ver: [e], titulo: `${T(NOMBRES[e.tipo])} ${e.num}`, volver: `#dc-${m[1]}-${e.id}`, enunciado: aTexto([e]), prueba: aTexto([d.bloque]), pistas: ['idea', 'esqueleto'].map(n => d.bloque.partes.find(p => p.nombre === n)).filter(Boolean) };
+  return { obj, sec: m[1], dem: d, ver: [e], titulo: `${T(NOMBRES[e.tipo])} ${e.num}`, volver: `#dc-${m[1]}-${e.id}`, enunciado: plano(m[1], [e]), prueba: plano(m[1], [d.bloque]), pistas: ['idea', 'esqueleto'].map(n => d.bloque.partes.find(p => p.nombre === n)).filter(Boolean) };
 }
 export const intentosDe = obj => almacen.lista('intentos').filter(a => a.obj === obj).sort((a, b) => a.n - b.n);
 export const estadoDe = obj => { const L = intentosDe(obj); return L.some(a => a.estado === 'bien') ? 'bien' : L.at(-1)?.estado || 'nuevo'; };
@@ -44,7 +44,7 @@ export async function vistaTaller(raiz, obj, n) {
   if (o.ej) info.append(h('label', { class: 'campo' }, h('span', {}, 'El enunciado, con tus palabras'), area({ valor: a.enun, etiqueta: 'Qué tienes y qué hay que demostrar', guardar: v => { if (v !== a.enun) guardar({ enun: v }); } })));
 
   // ---------- pistas ----------
-  const dPistas = h('section', { class: 'pistas' }); info.append(dPistas); const propias = o.ej ? o.ej.pistas.map(p => ({ html: linea(o.sec, p), txt: p })) : o.pistas.map(p => ({ html: html(o.sec, p.pasos.flat()), txt: aTexto(p.pasos.flat()) })); let atascado = false;
+  const dPistas = h('section', { class: 'pistas' }); info.append(dPistas); const propias = o.ej ? o.ej.pistas.map(p => ({ html: linea(o.sec, p), txt: p })) : o.pistas.map(p => ({ html: html(o.sec, p.pasos.flat()), txt: plano(o.sec, p.pasos.flat()) })); let atascado = false;
   const abrir = async () => {
     const k = a.pistas.length; if (k < propias.length) { guardar({ pistas: [...a.pistas, { k, seg: a.seg, f: Date.now() }] }); pintaPistas(); return; }
     const caja = h('div', { class: 'pista viva' }, h('p', { class: 'tenue' }, 'Leyendo lo que llevas')); dPistas.querySelector('.pistas-pie').replaceWith(caja); const { ims, ets } = await reunir(4);

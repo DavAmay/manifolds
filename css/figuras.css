@@ -55,7 +55,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .opciones button[aria-checked=true]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
 .fig-boton{min-height:40px;padding:0 15px;border:1px solid var(--hilo-2);border-radius:20px;background:transparent;font-size:14.5px}
 .fig-boton:hover,.opciones button:hover:not([aria-checked=true]){background:var(--papel-2)}
-.fig-nota{margin:4px auto 0;text-align:center;color:var(--tinta-2);max-width:60ch;font-size:14.5px}
+.fig .fig-nota{margin:4px auto 0;text-align:center;text-indent:0;text-wrap:balance;color:var(--tinta-2);max-width:60ch;font-size:14.5px}
 .fig-error{color:var(--rojo);text-align:center;padding:16px}
 .fig figcaption{font-family:var(--letra);font-size:.86em;line-height:1.45;color:var(--tinta-2);max-width:64ch;margin:8px auto 0;padding:0 4px}
 .fig figcaption b{color:var(--tinta);font-weight:600}

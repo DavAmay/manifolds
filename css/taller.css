@@ -51,7 +51,7 @@
 .taller-cab h1{font-size:34px;margin:.1em 0 .15em}
 .taller-ref{margin:0;color:var(--tinta-2);font-size:16px}
 .taller-tema{margin:.7em 0;font-size:19px;line-height:1.4}
-.taller-enun .enunciado{margin:.8em 0}.taller-enun .enunciado.formal{margin-inline:0}.taller-enun .margen,.taller-enun .e-cab b{display:none}.taller-enun .e-cab{font-weight:600}.taller-enun .e-cab:not(:has(.e-tit)){display:none}.taller-enun .e-cab .e-tit::before,.taller-enun .e-cab .e-tit::after{content:none}
+.taller-enun{margin-top:.8em}.taller-enun .enunciado{margin:.8em 0}.taller-enun .enunciado.formal{margin-inline:0}.taller-enun .margen,.taller-enun .e-cab b{display:none}.taller-enun .e-cab{font-weight:600}.taller-enun .e-cab:not(:has(.e-tit)){display:none}.taller-enun .e-cab .e-tit::before,.taller-enun .e-cab .e-tit::after{content:none}
 .taller-info .errata{margin-inline:0;font-size:16px}.taller-info .errata p{margin:0}
 .taller-intentos{margin:.6em 0;font:400 15px/1.4 var(--ui);color:var(--tinta-2)}
 .taller-intentos a{display:inline-grid;place-content:center;min-width:36px;height:36px;border-radius:8px;text-decoration:none}
