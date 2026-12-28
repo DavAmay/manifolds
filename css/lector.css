@@ -77,7 +77,10 @@ main{display:block}
 .toc-e{display:inline-flex;gap:6px;align-items:center;font:400 14px/1 var(--ui);color:var(--tinta-3);white-space:nowrap}
 .toc-e .ico{color:var(--verde)}
 .toc .pendiente{color:var(--tinta-3)}.toc .pendiente .toc-n{color:inherit}.toc .pendiente .toc-cap{margin:0!important;font-weight:400}
-.toc-pp{margin-left:auto;font:400 14px/1 var(--ui);white-space:nowrap}
+.toc-pp{font:400 14px/1 var(--ui);white-space:nowrap}
+/* número y título en dos columnas; las páginas del libro van a la derecha si caben, y si no, debajo del título */
+.toc .toc-cap{display:grid;grid-template-columns:1.5em minmax(0,1fr);column-gap:14px;row-gap:7px}.toc .toc-pp{grid-column:2}
+@media(min-width:640px){:not(.cajon)>.toc .toc-cap{grid-template-columns:1.5em minmax(0,1fr) auto}:not(.cajon)>.toc .toc-pp{grid-column:3}}
 .nav-areas{display:flex;flex-wrap:wrap;gap:4px 20px;font:500 16px/1.2 var(--ui);padding:2px 0 14px}
 .nav-areas a{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--tinta);text-decoration:none}
 .nav-areas a:hover,.nav-areas a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--rojo)}
