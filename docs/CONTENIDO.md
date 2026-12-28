@@ -106,6 +106,8 @@ Viven en `js/figuras/` y se declaran con `definir(id, (fig, op) => { … })`. La
 
 Cada figura declara las propiedades de las que habla su texto, con `fig.propiedad('N′ es paralelo a α′', () => error, tolerancia)`. El error se mide sobre lo que se dibuja, no sobre la fórmula de partida. `node pruebas/navegador/figuras.cjs` mueve los controles al azar y las comprueba todas; admite nombres (`cap3`, `lineas,dupin`), `--estados=40`, `--ancho=390` y `--lista`.
 
+Un deslizador cambia algo en todo su recorrido. Si el intervalo posible depende del estado, se ajusta con `.limites(a, b)`; si a un valor no le corresponde nada que dibujar, la nota dice por qué. `--recorrido` busca los tramos que no hacen nada.
+
 ## La versión en inglés
 
 El texto en inglés de `contenido/2-4.md` está en `contenido/en/2-4.md`, y el de sus ejercicios, en `contenido/en/2-4.ej.md`. Si falta alguno, la página muestra el texto en español con un aviso.

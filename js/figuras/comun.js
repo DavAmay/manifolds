@@ -31,3 +31,7 @@ export function flujo(w, p, t, n = 120, lim = 60) {
 }
 /** Lo mismo para un campo de R³ tangente a una superficie; pega devuelve el punto a la superficie. */
 export function flujo3(w, p, t, n = 120, pega = x => x) { const L = [p.slice()], h = t / n; if (!t) return L; for (let i = 0; i < n; i++) { const x = L[L.length - 1], a = w(x), b = w(mas(x, h / 2, a)), c = w(mas(x, h / 2, b)), d = w(mas(x, h, c)); L.push(pega([0, 1, 2].map(j => x[j] + h / 6 * (a[j] + 2 * b[j] + 2 * c[j] + d[j])))); } return L; }
+/** Parte de un polígono convexo del plano (u, v) que queda en el rectángulo D. En una dirección que se cierra no se corta. */
+export const recorta = (P, D, cierra = []) => [[0, 1, D[0][0]], [0, -1, D[0][1]], [1, 1, D[1][0]], [1, -1, D[1][1]]].filter(([k]) => !cierra[k]).reduce((P, [k, s, m]) => P.flatMap((a, i) => {
+  const b = P[(i + 1) % P.length], x = s * (a[k] - m), y = s * (b[k] - m), r = x >= 0 ? [a] : []; if (x * y < 0) { const c = a.map((q, j) => q + x / (x - y) * (b[j] - q)); c[k] = m; r.push(c); } return r;
+}), P);

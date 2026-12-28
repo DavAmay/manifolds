@@ -4,6 +4,7 @@
 //   node pruebas/navegador/figuras.cjs cap3            un módulo
 //   node pruebas/navegador/figuras.cjs gauss,campo     algunas figuras
 //   --estados=40 (por figura), --semilla=7, --ancho=390, --lista (muestra el error mayor de cada propiedad)
+//   --recorrido  además recorre cada deslizador en cada caso, y avisa si en un tramo no cambia nada de lo que se ve (en el laboratorio no: allí hay ecuaciones sin soluciones)
 const fs = require('node:fs'), path = require('node:path'), { abrir, contar } = require('./comun.cjs');
 const op = Object.fromEntries(process.argv.slice(2).filter(x => x.startsWith('--')).map(x => { const [k, v = true] = x.slice(2).split('='); return [k, v]; })), que = process.argv.slice(2).filter(x => !x.startsWith('--')).join(',').split(',').filter(Boolean);
 const dir = path.join(__dirname, '../../js/figuras'), FIG = [], MOD = { cap3: ['cap3', 'cap3-campos', 'cap3-minimas'] };
@@ -27,12 +28,27 @@ async function recorrer([id, N, semilla]) {
   return { mal, peor, estados: n };
 }
 
+/** Se ejecuta en la página. Tramos de un deslizador que no cambian ni el dibujo ni los textos, en cada combinación de opciones. */
+async function muertos(id) {
+  const f = window.figs[id], out = new Set(), visto = e => e.style.display !== 'none', cuadro = () => { for (let k = 0; k < 4 && (!k || f.cambio); k++) { f.cambio = true; f.cuadro(performance.now()); if (!f.cambio) break; } };
+  const firma = p => {
+    let h = 0; for (const o of f.nodo.querySelectorAll('output, .fig-nota, .fig-formula')) if (!p.e.contains(o)) for (const x of o.textContent) h = Math.imul(h, 31) + x.codePointAt(0) | 0;
+    for (const c of f.nodo.querySelectorAll('canvas')) { const g = c.width && c.getContext('2d'); if (g) { const d = new Uint32Array(g.getImageData(0, 0, c.width, c.height).data.buffer); for (let i = 0; i < d.length; i += 3) h = Math.imul(h, 16777619) ^ d[i]; } } return h;
+  };
+  const recorre = caso => { for (const p of Object.values(f.usados)) {
+    if (p.min === undefined || !visto(p.e)) continue; const antes = f.v[p.id], a = p.min, b = p.max, M = Math.min(12, Math.round((b - a) / +p.e.querySelector('input').step)), F = []; for (let i = 0; i <= M; i++) { p.poner(a + (b - a) * i / M); cuadro(); F.push(firma(p)); }
+    for (let i = 1, r = 0; i <= M; i++) { r = F[i] === F[i - 1] ? r + 1 : 0; if (r === 2 || r && M < 3) { const v = k => +(a + (b - a) * k / M).toPrecision(3); out.add(`el deslizador «${p.id}» no hace nada entre ${v(i - r)} y ${v(i)}${caso ? ` en «${caso}»` : ''}`); } } p.poner(antes); cuadro();
+  } };
+  const opc = Object.values(f.usados).filter(p => p.e.classList.contains('opciones') || p.e.classList.contains('selector')), elige = (p, b) => b.tagName === 'OPTION' ? (p.e.querySelector('select').value = b.value, p.e.querySelector('select').dispatchEvent(new Event('change'))) : b.click();
+  const todas = (k, n) => { if (k === opc.length) return recorre(n.join(', ')); if (!visto(opc[k].e)) return todas(k + 1, n); for (const b of [...opc[k].e.querySelectorAll('button, option')]) { elige(opc[k], b); cuadro(); todas(k + 1, [...n, b.textContent.trim()]); } }; cuadro(); todas(0, []); return [...out];
+}
+
 (async () => {
   const A = await abrir(), C = contar(); let total = 0, props = 0; const cola = elegidas.slice(), sin = [];
   const hilo = async () => {
     for (let x; (x = cola.shift());) {
       const nombre = x.id + (x.caso ? ' ' + x.caso : ''), p = await A.pagina({ ancho: +(op.ancho || 820), alto: 900, nombre }); await p.goto(`${A.base}pruebas/figura.html?m=${x.m}&f=${x.id}${x.caso ? '&caso=' + x.caso : ''}`); await p.waitForFunction('window.listo===true', null, { timeout: 60000 });
-      await p.waitForTimeout(150); const r = await p.evaluate(recorrer, [x.id, N, +(op.semilla || 1)]).catch(e => ({ mal: [String(e).slice(0, 300)], peor: {}, estados: 0 })); total += r.estados; C.di(!r.mal.length, `${nombre}: ${[...new Set(r.mal)].slice(0, 3).join(' · ')}`); const P = Object.entries(r.peor); if (!P.length) sin.push(nombre); props += P.length;
+      await p.waitForTimeout(150); const r = await p.evaluate(recorrer, [x.id, N, +(op.semilla || 1)]).catch(e => ({ mal: [String(e).slice(0, 300)], peor: {}, estados: 0 })); if (op.recorrido && !x.id.startsWith('lab-')) { const m = await p.evaluate(muertos, x.id).catch(e => [String(e).slice(0, 300)]); C.di(!m.length, `${nombre}: ${m.slice(0, 3).join(' · ')}`); } total += r.estados; C.di(!r.mal.length, `${nombre}: ${[...new Set(r.mal)].slice(0, 3).join(' · ')}`); const P = Object.entries(r.peor); if (!P.length) sin.push(nombre); props += P.length;
       for (const [t, q] of P) { C.di(q.e <= q.tol, `${nombre}: «${t}» se aparta ${q.e.toExponential(2)} (tolerancia ${q.tol}) con ${q.en}`); if (op.lista) console.log(`   ${nombre}: ${t}  ${q.e.toExponential(1)} / ${q.tol}`); } await p.context().close();
     }
   };
