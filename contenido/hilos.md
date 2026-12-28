@@ -16,7 +16,7 @@ objetivo: Las preguntas de fondo relacionan cada sección con las demás. Aquí 
 8. [[2-4/f-fijo]]. En un grupo finito de simetrías que fijan un punto, la diferencial en ese punto distingue unas de otras.
 9. [[3-1/f-invariantes]]. En las matrices simétricas $2\times2$, la traza y el determinante generan todos los polinomios que no dependen de la base ortonormal.
 10. [[3-2/f-umbilicos]]. Si un giro de $120^\circ$ alrededor de la normal conserva la superficie, las dos curvaturas principales son iguales en ese punto.
-11. [[3-3/f-afin]]. Las curvas asintóticas se conservan con las aplicaciones lineales. Las líneas de curvatura, con las inversiones.
+11. [[3-3/f-afin]]. Las curvas asintóticas se conservan con los isomorfismos lineales. Las líneas de curvatura, con las inversiones.
 
 El hilo lleva a los espacios homogéneos, las variedades en las que un grupo lleva cualquier punto a cualquier otro (Lee §5.8, p. 240).
 
@@ -29,7 +29,7 @@ El hilo lleva a los espacios homogéneos, las variedades en las que un grupo lle
 3. [[1-4/f-cuaterniones]]. Los cuaterniones unitarios son una esfera de dimensión $3$ que cubre dos veces el grupo de los giros.
 4. [[2-2/f-grupo]]. Un grupo puede ser el nivel de una función, y basta mirar la derivada en la identidad.
 5. [[2-5/f-loxodromas]]. Los meridianos, los paralelos y las loxodromas son las clases laterales de los subgrupos de un parámetro de $\C^*$.
-6. [[3-4/f-conmutan]]. Dos campos independientes que conmutan convierten una superficie compacta en un cociente de $\R^2$.
+6. [[3-4/f-conmutan]]. Dos campos independientes que conmutan convierten una superficie compacta y conexa en un cociente de $\R^2$.
 7. [[3-4/f-grupos]]. De todas las superficies compactas y conexas, solo el toro puede ser un grupo.
 8. [[3-4/f-mobius]]. Tres campos de una recta generan el grupo $\operatorname{SL}(2,\R)/\{\pm\id\}$, que actúa en la recta proyectiva.
 
@@ -55,13 +55,13 @@ El hilo continúa con los recubrimientos, en do Carmo §5-6 (p. 371) y en Lee §
 
 ¿Qué queda al identificar los puntos que un grupo lleva unos a otros? A veces, otra variedad. A veces, algo con bordes o con puntas.
 
-1. [[1-2/f-periodos]]. Los periodos de una curva continua forman un subgrupo cerrado de $\R$. Si es $c\,\Z$, el cociente es una circunferencia.
+1. [[1-2/f-periodos]]. Los periodos de una curva continua forman un subgrupo cerrado de $\R$. Si es $c\,\Z$ con $c>0$, el cociente es una circunferencia.
 2. [[1-7/f-rectas]]. Las rectas del plano son un cociente del grupo de los movimientos, y forman una banda de Möbius.
 3. [[2-3/f-cociente]]. Donde el grupo fija puntos, el cociente tiene bordes o puntas.
 4. [[2-5/f-metricas]]. Los productos interiores de un plano forman un cociente que se contrae a un punto. Las orientaciones, uno de dos puntos. Por eso siempre se puede elegir una métrica, y no siempre una orientación.
 5. [[2-6/f-cocientes]]. Un cociente sin puntos fijos es orientable cuando el grupo conserva la orientación.
 6. [[3-1/f-proyectivo]]. El plano proyectivo es la esfera dividida por $\{\id,-\id\}$, y toda función en él tiene al menos tres puntos críticos.
-7. [[3-5/f-hiperboloide]]. Los pares de rectas distintas del plano que pasan por el origen forman un hiperboloide, y un grupo lleva cualquiera de ellos a cualquier otro.
+7. [[3-5/f-hiperboloide]]. Los pares ordenados de rectas distintas del plano que pasan por el origen forman un hiperboloide, y un grupo lleva cualquiera de ellos a cualquier otro.
 
 Muchos cocientes no están dentro de $\R^3$. Las superficies que no necesitan el espacio están en do Carmo §5-10 (p. 425), y las variedades, en el capítulo 1 de Lee.
 
@@ -76,7 +76,7 @@ Si una cantidad varía con continuidad al deformar una figura y solo toma valore
 5. [[3-1/f-proyectivo]]. Si los puntos críticos de una función son no degenerados, máximos menos sillas más mínimos da siempre la característica de Euler.
 6. [[3-2/f-umbilicos]]. Los índices de los $14$ puntos umbilicales de un cubo redondeado suman $2$, la característica de Euler de la esfera.
 7. [[3-3/f-grado]]. El grado de la aplicación de Gauss es la mitad de la característica de Euler, y decide la curvatura total.
-8. [[3-5/f-total]]. En una superficie mínima completa de curvatura total finita, esa curvatura cuenta cuántas veces aparece cada normal.
+8. [[3-5/f-total]]. En una superficie mínima completa de curvatura total finita, esa curvatura cuenta cuántas veces aparece cada normal, salvo un número finito de ellas.
 
 El hilo lleva a los teoremas de Gauss–Bonnet y de Poincaré, en do Carmo §4-5 (p. 264).
 
@@ -102,9 +102,9 @@ Es el tema del capítulo 5 de do Carmo, que trata de la geometría global (p. 31
 
 1. [[1-7/f-formas]]. Al deformar una curva cambia el área que encierra y no cambia su índice, porque de las dos formas que se integran solo la del índice es cerrada.
 2. [[1-7/f-rectas]]. Las rectas del plano tienen una medida que los movimientos no cambian, aunque la banda que forman no se pueda orientar.
-3. [[2-8/f-medir]]. Se puede dar un área a todos los conjuntos acotados del plano, y no a todos los de la esfera. La diferencia está en los grupos.
+3. [[2-8/f-medir]]. En el plano se puede dar a todos los conjuntos acotados un área que los movimientos no cambian. En la esfera no se puede. La diferencia está en los grupos.
 4. [[2-8/f-sombras]]. El área de una superficie convexa es cuatro veces la media de las áreas de sus sombras.
-5. [[3-4/f-area]]. En la esfera, toda corriente que conserva el área viene de una función. En otras superficies no siempre, y la diferencia es un grupo de cohomología.
+5. [[3-4/f-area]]. En la esfera, todo flujo que conserva el área viene de una función. En otras superficies no siempre, y la diferencia es un grupo de cohomología.
 6. [[3-5/f-asociada]]. Los periodos de una superficie mínima son un homomorfismo de un grupo fundamental en $\C^3$.
 
 El hilo continúa con las formas, el teorema de Stokes y la cohomología de De Rham, en los capítulos 8, 9 y 10 de Lee (p. 345).
