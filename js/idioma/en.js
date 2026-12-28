@@ -282,7 +282,7 @@ export default {
   'deformar la superficie': 'deform the surface',
   'marcar también los puntos con N = −ν': 'mark the points with N = −ν as well',
   'Dirección ν': 'Direction ν',
-  'Puntos con normal ν: {0}. Lleva <i>ν</i> al otro lado de la curva ocre. ¿Cuántos aparecen o desaparecen, y con qué signos?': 'Points with normal ν: {0}. Take <i>ν</i> to the other side of the ocher curve. How many appear or disappear, and with which signs?',
+  'Puntos con normal ν: {0}. Lleva <i>ν</i> al otro lado de la curva ocre. ¿Cuántos aparecen o desaparecen, y con qué signos?': 'Points with normal ν: {0}. Take <i>ν</i> to the other side of the ochre curve. How many appear or disappear, and with which signs?',
   'Las curvas grabadas son curvas de nivel de la altura en la dirección de <i>ν</i>. Alrededor de los puntos rojos se cierran, y en los azules se cruzan.': 'The engraved curves are level curves of the height in the direction of <i>ν</i>. They close up around the red points, and they cross at the blue ones.',
   'Toda una curva de puntos tiene esta normal: <i>ν</i> es un valor crítico de <i>N</i>. Mueve <i>ν</i> o deforma la superficie.': 'A whole curve of points has this normal: <i>ν</i> is a critical value of <i>N</i>. Move <i>ν</i> or deform the surface.',
   'En la esfera unidad <i>N</i> es la identidad, y cada normal aparece una sola vez.': 'On the unit sphere <i>N</i> is the identity, and each normal appears just once.',
