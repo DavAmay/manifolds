@@ -8,6 +8,7 @@ import { por, suma, resta, mas, cruz, unit, punto as esc, norma, acotar, rotar, 
 import { T as tr } from '../idioma/idioma.js';
 
 import { PI, grados, sobre, circulo, marco, facetas, movil, dominio } from './comun.js';
+import './cap2-fondo.js';
 
 // ---------- 2-1: ¿qué es una superficie regular? ----------
 const CUALES = {
