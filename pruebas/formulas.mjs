@@ -4,7 +4,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 const raiz = new URL('..', import.meta.url), lee = f => readFileSync(new URL(f, raiz), 'utf8');
 const umd = { exports: {} }; new Function('module', 'exports', lee('vendor/katex/katex.min.js'))(umd, umd.exports); const katex = umd.exports; globalThis.window = { katex };
-const { preparar, repartir, macros } = await import('../js/escena/formula.js'), { SECCIONES } = await import('../js/libro/indice.js'), { GENERADORES } = await import('../js/libro/practica.js');
+const { preparar, repartir, minima, macros } = await import('../js/escena/formula.js'), { SECCIONES } = await import('../js/libro/indice.js'), { GENERADORES } = await import('../js/libro/practica.js');
 const fallos = [], mal = (d, m) => fallos.push(`${d}: ${m}`); let nF = 0, nC = 0;
 
 // ---------- 1. los tramos ----------
@@ -27,8 +27,8 @@ for (const [t, k] of [['A=\\int_a^b x+y\\,dt+c=\\frac12', 'rsr'], ['\\alpha:I\\t
 
 // ---------- 2. el reparto ----------
 let nR = 0; for (let v = 0; v < 6000; v++) {
-  const n = 1 + Math.floor(Math.random() * 7), w = Array.from({ length: n }, () => 15 + Math.random() ** 2 * 420), k = Array.from({ length: n - 1 }, () => 'rrrlssc'[Math.floor(Math.random() * 7)]).join(''), C = 240 + Math.random() * 500, em = 20, p = repartir(w, k, C, em); nR++;
-  const total = w.reduce((a, b) => a + b, 0), I = [0, ...p.c, n]; if (total <= C && (p.c.length || p.s !== 1)) mal('reparto', 'parte una fórmula que cabe'); if (p.s < .64 || p.s > 1) mal('reparto', `escala ${p.s}`); if (p.c.some((c, i) => i && c <= p.c[i - 1]) || p.x.some(x => x < 0)) mal('reparto', 'cortes desordenados');
+  const n = 1 + Math.floor(Math.random() * 7), w = Array.from({ length: n }, () => 15 + Math.random() ** 2 * 420), k = Array.from({ length: n - 1 }, () => 'rrrlssc'[Math.floor(Math.random() * 7)]).join(''), C = 240 + Math.random() * 500, em = 15 + Math.random() * 16, p = repartir(w, k, C, em); nR++;
+  const total = w.reduce((a, b) => a + b, 0), I = [0, ...p.c, n]; if (total <= C && (p.c.length || p.s !== 1)) mal('reparto', 'parte una fórmula que cabe'); if (p.s < minima(em) || p.s > 1 || p.s * em < Math.min(12.9, .64 * em) - 1e-9) mal('reparto', `escala ${p.s} con letra de ${em}`); if (p.c.some((c, i) => i && c <= p.c[i - 1]) || p.x.some(x => x < 0)) mal('reparto', 'cortes desordenados');
   let sobra = false; for (let i = 0; i + 1 < I.length; i++) { const a = (i ? p.x[i - 1] : 0) + w.slice(I[i], I[i + 1]).reduce((a, b) => a + b, 0) * p.s; if (a > C + .5 + 1e-9) { sobra = true; if (I[i + 1] - I[i] > 1) mal('reparto', 'una línea con varios tramos se sale'); } } if (sobra === p.cabe) mal('reparto', `cabe=${p.cabe} y sobra=${sobra}`);
 }
 console.log(`${nF} fórmulas, ${nC} cortes posibles, ${nR} repartos. ${fallos.length ? fallos.length + ' problemas:' : 'Sin problemas.'}`); fallos.slice(0, 40).forEach(f => console.log('  ' + f)); process.exit(fallos.length ? 1 : 0);

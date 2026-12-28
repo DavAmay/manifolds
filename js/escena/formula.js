@@ -86,13 +86,15 @@ export const texLinea = (tex, tras = '') => pedida('L' + tras + '\u0000', tex, t
 
 // ---------- reparto en líneas ----------
 /** Coste de cortar según la clase del corte. Una línea más cuesta 10; reducir la letra, lo que diga mengua(). */
-const PENA = { r: 0, l: 1, c: 26, s: 10 }, LINEA = 10, MINIMA = .64, mengua = s => 40 * (1 - s) + 430 * (1 - s) ** 2;
+const PENA = { r: 0, l: 1, c: 26, s: 10 }, LINEA = 10, mengua = s => 40 * (1 - s) + 430 * (1 - s) ** 2;
+/** Hasta dónde se puede reducir una fórmula con cuerpo de letra em (px): al 64 %, o a 12.9 px si la letra elegida es grande. Por debajo de eso ya no se lee. */
+export const minima = em => Math.min(.64, 12.9 / em);
 /** Reparte tramos de anchuras w (px, a tamaño normal) en líneas de anchura C. k[i] es la clase del corte que hay entre los tramos i e i + 1, y em el cuerpo de letra.
  *  Elige lo más barato entre reducir un poco la fórmula y partirla. Devuelve { s: escala, c: tramos que empiezan línea, x: sus sangrías, cabe }. */
 export function repartir(w, k, C, em, escala = 0) {
   const n = w.length, suma = (i, j) => { let a = 0; while (i < j) a += w[i++]; return a; }, total = suma(0, n), una = (s, cabe = true) => ({ s, c: [], x: [], cabe }); C += .5;
-  if (total * (escala || 1) <= C) return una(escala || 1); let mejor = null, coste = Infinity; if (!escala && C / total >= MINIMA) { mejor = una(C / total); coste = mengua(C / total); }
-  const r1 = k.indexOf('r') + 1, cabeza = r1 ? suma(0, r1) : 0, escalas = escala ? [escala] : [1, .97, .94, .91, .88, .85, .82, .79, .76, .73, .7, .67, MINIMA];
+  if (total * (escala || 1) <= C) return una(escala || 1); const M = minima(em); let mejor = null, coste = Infinity; if (!escala && C / total >= M) { mejor = una(C / total); coste = mengua(C / total); }
+  const r1 = k.indexOf('r') + 1, cabeza = r1 ? suma(0, r1) : 0, escalas = escala ? [escala] : []; if (!escala) { for (let s = 1; s > M + .005; s -= .03) escalas.push(+s.toFixed(2)); escalas.push(M); }
   const prueba = (s, forzar) => {
     const x0 = (i, S) => !i || k[i - 1] === 'l' ? 0 : S + (k[i - 1] === 'r' ? 0 : (k[i - 1] === 's' ? 1.35 : 1.75) * em * s);
     for (const [e, S] of [[0, cabeza * s], [2, 2.2 * em * s], [3, em * s], [4, 0]]) {
@@ -104,7 +106,7 @@ export function repartir(w, k, C, em, escala = 0) {
       if (f[0] && f[0].p < coste) { coste = f[0].p; const c = [], x = []; for (let i = f[0].j; i < n; i = f[i].j) { c.push(i); x.push(x0(i, S)); } mejor = { s, c, x, cabe: coste < 1000 }; }
     }
   };
-  escalas.forEach(s => prueba(s, false)); if (!mejor) prueba(escalas.at(-1), true); return mejor || una(escala || MINIMA, false);
+  escalas.forEach(s => prueba(s, false)); if (!mejor) prueba(escalas.at(-1), true); return mejor || una(escala || M, false);
 }
 
 // ---------- medida y ajuste en la página ----------
