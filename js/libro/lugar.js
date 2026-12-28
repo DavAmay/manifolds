@@ -59,8 +59,13 @@ export class Paginas {
   }
   /** Cuántas páginas hay. Las marcas son los puntos donde se detiene el desplazamiento: solo se añaden o se quitan al final, para no estorbar a una página que está pasando. */
   contar() {
-    const W = this.W, r = this.a.getBoundingClientRect(); let fin = 0; for (const e of this.a.lastElementChild.children) for (const q of e.getClientRects()) fin = Math.max(fin, q.right - r.left); this.total = Math.max(1, Math.ceil((fin - 4) / W)); this.marcas.style.width = this.total * W + 'px'; while (this.marcas.childElementCount > this.total) this.marcas.lastChild.remove(); for (let i = this.marcas.childElementCount; i < this.total; i++) this.marcas.append(h('i', { style: `left:${i * W}px;width:${W}px` }));
+    this.cortos(); const W = this.W, r = this.a.getBoundingClientRect(); let fin = 0; for (const e of this.a.lastElementChild.children) for (const q of e.getClientRects()) fin = Math.max(fin, q.right - r.left); this.total = Math.max(1, Math.ceil((fin - 4) / W)); this.marcas.style.width = this.total * W + 'px'; while (this.marcas.childElementCount > this.total) this.marcas.lastChild.remove(); for (let i = this.marcas.childElementCount; i < this.total; i++) this.marcas.append(h('i', { style: `left:${i * W}px;width:${W}px` }));
     this.a.querySelectorAll('.fig:not(.ampliada)').forEach(f => f.classList.toggle('partida', f.getClientRects().length > 1)); this.pinta();
+  }
+  /** Un párrafo de hasta tres renglones no se parte: si no, el navegador deja dos abajo y uno suelto al principio de la página siguiente. */
+  cortos() {
+    const t = this.a.querySelector('.texto'), ren = t ? parseFloat(getComputedStyle(t).lineHeight) || 30 : 30, L = [...this.a.querySelectorAll('.texto :is(p,li)')].map(e => { let s = 0; for (const q of e.getClientRects()) s += q.height; return [e, s > 0 && s < 3.6 * ren]; });
+    for (const [e, c] of L) if (e.classList.contains('corto') !== c) e.classList.toggle('corto', c);
   }
   pag(r) { return Math.max(0, Math.floor((r.left - this.a.getBoundingClientRect().left + 2) / this.W)); }
   desde(e) { const q = e.getClientRects(); return q.length ? this.pag(q[0]) : -1; }
@@ -90,5 +95,5 @@ export class Paginas {
   tope(p) { return Math.max(0, Math.min(this.total - 1, p)); }
   saltar(p, suave) { p = this.tope(p); suave &&= p !== this.actual && !quieto(); this.meta = suave ? p : null; if (suave) this.enMarcha(); else { this.actual = p; this.pinta(); } this.m.scrollTo({ left: p * this.W, behavior: suave ? 'smooth' : 'auto' }); }
   pinta() { this.num.textContent = T`página ${Math.min(this.actual + 1, this.total)} de ${this.total}`; }
-  soltar() { this.ro.disconnect(); this.rh.disconnect(); cancelAnimationFrame(this.raf); clearTimeout(this.t); this.m.removeEventListener('scroll', this.sc); for (const t of ['touchstart', 'touchend', 'touchcancel']) this.m.removeEventListener(t, this.dedo); this.m.removeEventListener('click', this.toque); this.a.removeEventListener('click', this.abre, true); removeEventListener('keydown', this.tecla); this.pie.remove(); this.marcas.remove(); this.m.classList.remove('en-paginas', 'col-corta', 'col-minima'); this.m.removeAttribute('tabindex'); this.a.querySelectorAll('.sujeta,.partida').forEach(n => n.classList.remove('sujeta', 'partida')); ['--col', '--hueco', '--alto'].forEach(v => this.a.style.removeProperty(v)); }
+  soltar() { this.ro.disconnect(); this.rh.disconnect(); cancelAnimationFrame(this.raf); clearTimeout(this.t); this.m.removeEventListener('scroll', this.sc); for (const t of ['touchstart', 'touchend', 'touchcancel']) this.m.removeEventListener(t, this.dedo); this.m.removeEventListener('click', this.toque); this.a.removeEventListener('click', this.abre, true); removeEventListener('keydown', this.tecla); this.pie.remove(); this.marcas.remove(); this.m.classList.remove('en-paginas', 'col-corta', 'col-minima'); this.m.removeAttribute('tabindex'); this.a.querySelectorAll('.sujeta,.partida,.corto').forEach(n => n.classList.remove('sujeta', 'partida', 'corto')); ['--col', '--hueco', '--alto'].forEach(v => this.a.style.removeProperty(v)); }
 }

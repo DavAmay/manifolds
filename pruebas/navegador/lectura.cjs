@@ -1,4 +1,4 @@
-// El lugar de lectura no se pierde: al pasar páginas, al girar el iPad, al cambiar la letra, al volver a una sección.
+// El modo libro no se salta nada ni deja renglones sueltos, y el lugar de lectura no se pierde: al pasar páginas, al girar el iPad, al cambiar la letra, al volver a una sección.
 //   node pruebas/navegador/lectura.cjs [3-3 1-5 …]
 const { abrir, contar } = require('./comun.cjs');
 const secs = process.argv.slice(2).filter(x => /^\d-\d$/.test(x)), SECS = secs.length ? secs : ['1-5', '2-3', '3-3', '3-5'], MEDIDAS = [[1180, 820], [820, 1180], [390, 844]];
@@ -16,7 +16,13 @@ const secs = process.argv.slice(2).filter(x => /^\d-\d$/.test(x)), SECS = secs.l
       const e = await p.evaluate(q => { const m = document.querySelector('.en-paginas').getBoundingClientRect(), L = [...document.querySelectorAll(q)], n = document.querySelector('.pag-pie [role=status]').textContent.match(/\d+/g).map(Number); return { n, v: L.flatMap((e, i) => { const R = [...e.getClientRects()]; if (!R.length) return [i + ':*']; return R.flatMap((r, j) => r.right > m.left + 4 && r.left < m.right - 4 ? [`${i}:${j}`, ...(j === R.length - 1 ? [i + ':fin'] : [])] : []); }), total: L.length }; }, TROZO);
       e.v.forEach(x => vistos.add(x)); if (k && e.n[0] !== antes + 1) saltos.push(`${antes}->${e.n[0]}`); antes = e.n[0]; if (e.n[0] >= e.n[1]) { const falta = []; for (let i = 0; i < e.total; i++) if (![i + ':*', i + ':0'].some(x => vistos.has(x)) && !vistos.has(i + ':fin')) falta.push(i); di(!saltos.length && !falta.length, `${sec} a ${a}×${b}: ${e.n[1]} páginas; saltos ${saltos.join(' ') || 'ninguno'}; sin ver ${falta.slice(0, 8).join(' ') || 'nada'}`); break; }
       await p.getByRole('button', { name: 'Página siguiente' }).click(); await p.waitForTimeout(620);
-    } await p.context().close();
+    }
+    // ningún párrafo deja un solo renglón al pie de una página ni al principio de la siguiente
+    const sueltos = await p.evaluate(() => [...document.querySelectorAll('.texto :is(p,li,figcaption)')].filter(e => !e.closest('.fig') && e.getClientRects().length > 1).map(e => {
+      const R = document.createRange(); R.selectNodeContents(e); const q = [...R.getClientRects()].filter(r => r.width > .5);
+      return [[...e.getClientRects()].map(c => { const s = []; for (const r of q) if (r.left >= c.left - 2 && r.right <= c.right + 60 && r.top >= c.top - 14 && r.bottom <= c.bottom + 14) { const m = (r.top + r.bottom) / 2; if (!s.some(x => Math.abs(x - m) < 13)) s.push(m); } return s.length; }), e.textContent.trim().slice(0, 40)];
+    }).filter(([L]) => L[0] < 2 || L.at(-1) < 2).map(([L, t]) => `${L.join('+')} «${t}»`));
+    di(!sueltos.length, `${sec} a ${a}×${b}: ${sueltos.slice(0, 4).join(' | ') || 'ningún renglón suelto'}`); await p.context().close();
   }
   // cada página se reconoce por lo primero que hay en ella
   for (const [a, b] of MEDIDAS) for (const sec of SECS) {
