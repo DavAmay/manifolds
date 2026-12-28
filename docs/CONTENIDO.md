@@ -7,7 +7,8 @@ Cada sección tiene dos archivos en `contenido/`: el texto (`2-4.md`) y la guía
 - Se sigue el orden del libro, pero la exposición y las demostraciones se escriben con palabras propias. No se copian enunciados de ejercicios, ni párrafos, ni figuras.
 - Los ejercicios se citan por libro, sección y número, con un tema de pocas palabras.
 - La pregunta va antes que la respuesta, y cada demostración empieza por la idea.
-- «Diferenciable» es $C^\infty$ y la torsión cumple $b'=\tau n$, como en do Carmo. Cuando Lee o Lang usan otro convenio, se avisa.
+- «Diferenciable» es $C^\infty$ y la torsión cumple $b'=\tau n$, como en do Carmo. Los demás convenios están en `convenios`, en `js/libro/revision.js`. Cuando Lee o Lang usan otro, se avisa.
+- Notación: `\norma{…}`, `\ip{u}{v}`, `\operatorname{grad}h`, `\log` (no `\ln`), `\iint … \,dA`. Se escribe `\sin` en los dos idiomas; en español la página muestra «sen».
 - El repositorio es público: no se suben los libros ni los apuntes de nadie.
 
 ## El texto
@@ -22,7 +23,9 @@ libro: Lee §2.1, pp. 55–65
 ---
 ```
 
-Después admite `## Título | #id`, listas, tablas, `$…$`, `$$…$$`, `*énfasis*` y `**término**`. Las referencias son `[[id]]`, `[[1-5/id]]` o `[[id|texto]]`.
+Después admite `## Título | #id`, listas, tablas, `$…$`, `$$…$$`, `*énfasis*` y `**término**`. Cada párrafo va en una sola línea. Una lista numerada conserva la cuenta aunque haya una fórmula de bloque entre dos puntos.
+
+Las referencias son `[[id]]`, `[[1-5/id]]` o `[[id|texto]]`. La página escribe «Proposición 1-5.4», así que en español llevan artículo: «por la `[[id]]`». En inglés no: “by `[[id]]`”.
 
 Los bloques tienen la forma
 
@@ -32,6 +35,8 @@ texto
 :::
 ```
 
+Un bloque tiene un solo título, que puede llevar fórmulas. La cita del libro empieza por `dC`, `Lee` o `Lang` y sigue con `p.`, `pp.` o `§`.
+
 | Bloque | Para qué | Partes |
 | --- | --- | --- |
 | `definicion`, `proposicion`, `teorema`, `lema`, `corolario`, `ejemplo`, `observacion` | Enunciados numerados | |
@@ -39,7 +44,7 @@ texto
 | `antes`, `detente` | Preguntas con respuesta escondida | `--- respuesta` |
 | `recuerdo` | La hoja en blanco del final | `--- compara` |
 | `puente` | Qué queda de esto en una variedad | |
-| `figura id caso modo` | Una figura; el texto es el pie | |
+| `figura id caso modo clave=valor` | Una figura; el texto es el pie. Las claves son los nombres de sus controles | |
 | `guiado`, `practica` | Cálculo que comprueba la página | ver abajo |
 | `nota`, `errata` | Avisos | |
 
@@ -52,6 +57,7 @@ El navegador no corta ninguna por su cuenta: lo decide `js/escena/formula.js`. N
 - Una fórmula de bloque que no cabe se corta delante de una relación (`=`, `≤`, `→`…) y las líneas siguientes se alinean con ella. A veces basta con reducirla un poco. Si no hay relación, se corta delante de un `+` o un `−` que no esté encerrado.
 - Una fórmula en línea baja entera a la línea siguiente. Si es más ancha que la columna de un teléfono (unos 320 px), hay que escribirla como fórmula de bloque, en los dos idiomas.
 - Un vector con componentes largas va en columna, con `pmatrix`.
+- En medio de un párrafo no van fracciones altas (`\dfrac`): separan los renglones. Van en una fórmula de bloque.
 - `\quad` y `\qquad` separan dos fórmulas de un mismo bloque: en una pantalla estrecha quedan una debajo de otra.
 
 `node pruebas/formulas.mjs` comprueba todas las de los textos y las de la práctica al azar.
@@ -77,9 +83,9 @@ opcion: - Otra. => Comentario.
 :::
 ```
 
-Cada campo ocupa una sola línea. `dominio`, `error`, `explica` y `proporcional: sí` son opcionales. La respuesta se compara con la escrita en puntos al azar, así que vale cualquier forma equivalente.
+Cada campo ocupa una sola línea. `dominio`, `error`, `explica` y `proporcional: sí` son opcionales; `pista` es obligatoria, salvo en los pasos con opciones. La respuesta se compara con la escrita en puntos al azar, así que vale cualquier forma equivalente.
 
-`:::practica tipo` genera ejercicios al azar. Tipos: `tangentes`, `metrica`, `nivel`, `gradiente`, `curvatura`, `corchete` y `pullback`.
+`:::practica tipo` genera ejercicios al azar. Tipos: `tangentes`, `metrica`, `nivel`, `gradiente`, `curvatura`, `segunda`, `principales`, `campo`, `corchete`, `reglada`, `conjugada` y `pullback`. Están en `js/libro/practica.js`, y `node pruebas/practica.mjs` genera muchos de cada uno y comprueba sus soluciones.
 
 ## La guía de los ejercicios
 
@@ -92,11 +98,13 @@ criterio: Lo que debe contener una solución. Solo lo lee Claude.
 pista: De la más vaga a la más concreta. Se muestran de una en una.
 ```
 
-El asterisco indica que el libro da una indicación al final, y el segundo campo es la página. `clave` marca los ejercicios que conviene no saltarse. `criterio` va en texto corrido, sin `$`. Antes de escribirlo hay que resolver el ejercicio: varios enunciados y respuestas del libro tienen erratas.
+El asterisco indica que el libro da una indicación al final, y el segundo campo es la página donde empieza el ejercicio, un solo número. `clave` marca los ejercicios que conviene no saltarse. `criterio` va en texto corrido, sin `$`. Antes de escribirlo hay que resolver el ejercicio: varios enunciados y respuestas del libro tienen erratas.
 
 ## Figuras
 
 Viven en `js/figuras/` y se declaran con `definir(id, (fig, op) => { … })`. Las del laboratorio (`lab-curva`, `lab-superficie`, `lab-nivel`, `lab-aplicacion`) aceptan sus datos en la propia línea, y con ellas basta para casi todos los ejercicios. Para una aplicación entre superficies está `diagrama`, que dibuja a la vez las superficies, las cartas y los planos tangentes. `pruebas/figura.html?m=cap2&f=carta` muestra una figura suelta.
+
+Cada figura declara las propiedades de las que habla su texto, con `fig.propiedad('N′ es paralelo a α′', () => error, tolerancia)`. El error se mide sobre lo que se dibuja, no sobre la fórmula de partida. `node pruebas/navegador/figuras.cjs` mueve los controles al azar y las comprueba todas; admite nombres (`cap3`, `lineas,dupin`), `--estados=40`, `--ancho=390` y `--lista`.
 
 ## La versión en inglés
 
@@ -107,8 +115,8 @@ El texto en inglés de `contenido/2-4.md` está en `contenido/en/2-4.md`, y el d
 - En el archivo de ejercicios solo van la línea `## 6 | 88 | Tema`, `errata:` y `pista:`. `clave`, `figura` y `criterio` se toman del archivo en español.
 - Se traduce el sentido, no la frase, y se evita acercarse a la redacción de los libros. Ortografía estadounidense, comillas “ ” y apóstrofo ’.
 
-Las cadenas de la interfaz y de las figuras se escriben en español en el código, dentro de `` T`…` `` o de las funciones que ya traducen (`h`, `fig.deslizador`, `fig.nota`…), y su traducción se añade a `js/idioma/en.js`. La clave es la propia cadena en español, con `{0}`, `{1}`… en lugar de los valores.
+Las cadenas de la interfaz y de las figuras se escriben en español en el código, dentro de `` T`…` `` o de las funciones que ya traducen (`h`, `fig.deslizador`, `fig.nota`…), y su traducción se añade a `js/idioma/en.js`. La clave es la propia cadena en español, con `{0}`, `{1}`… en lugar de los valores. Una nota con valores se escribe como plantilla etiquetada, `` tr`Con ${n} pasos` ``, y no pegando trozos: si no, no se puede traducir.
 
 `node pruebas/idioma.mjs` compara los dos idiomas fragmento por fragmento, y `pruebas/figura.html?m=cap2&f=carta&idioma=en` muestra una figura en inglés.
 
-Vocabulario: *trace* (traza), *speed* (rapidez), *velocity* (velocidad), *cusp* (cúspide), *one-to-one* (inyectiva, para aplicaciones), *injective* (inyectiva, para diferenciales), *onto* (sobreyectiva), *arc length*, *trihedron*, *vector product*, *chart* (carta), *level set* (nivel), *stretch factor* (estiramiento), *workshop* (taller), *blank page* (hoja en blanco), *misprint* (errata).
+Vocabulario: *trace* (traza), *speed* (rapidez), *velocity* (velocidad), *cusp* (cúspide), *one-to-one* (inyectiva, para aplicaciones), *injective* (inyectiva, para diferenciales), *onto* (sobreyectiva), *arc length*, *trihedron*, *vector product*, *chart* (carta), *level set* (nivel), *stretch factor* (estiramiento), *workshop* (taller), *blank page* (hoja en blanco), *misprint* (errata). Del capítulo 3: *Gauss map* (aplicación de Gauss), *shape operator* (operador de forma), *normal section* (sección normal), *line of curvature*, *asymptotic curve*, *umbilical point*, *planar point* (punto plano), *monkey saddle* (silla de mono), *trajectory* (trayectoria), *first integral* (integral primera), *field of directions* (campo de direcciones), *sense* (sentido), *net* (red), *gap* (hueco del cuadrilátero), *ruling* (generatriz), *directrix* (directriz), *line of striction* (línea de estricción), *central point*, *distribution parameter*, *developable* (desarrollable), *envelope* (envolvente), *strip* (tira), *soap film* (película de jabón).

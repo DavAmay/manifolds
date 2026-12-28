@@ -101,6 +101,66 @@ $$p\;\longmapsto\;p-\frac{F(p)-c}{|\nabla F(p)|^2}\,\nabla F(p).$$
 
 El método supone que $\nabla F\neq0$ cerca de la superficie, la misma hipótesis que pide el teorema del valor regular. Por eso las figuras muestran el mínimo de $|\nabla F|$ sobre los vértices: si es casi cero, desconfía del dibujo y estudia ese punto a mano.
 
+## La aplicación de Gauss en un punto | #gauss
+
+Para la segunda forma basta el jet de orden 2 de $\x$ en $q$. De él salen $\x_u$, $\x_v$, las derivadas segundas, la normal $N$ y los coeficientes $E,F,G,e,f,g$. La matriz de $-dN_p$ en la base $\{\x_u,\x_v\}$ no suele ser simétrica, aunque el operador sea autoadjunto, porque esa base no suele ser ortonormal. Por eso el programa pasa a la base ortonormal $u_1=\x_u/|\x_u|$, $u_2=N\wedge u_1$. En ella la segunda forma tiene una matriz simétrica:
+$$\begin{pmatrix}a&b\\b&c\end{pmatrix},\qquad a=\frac eE,\qquad b=\frac{Ef-Fe}{E\sqrt{EG-F^2}},\qquad c=\frac{E^2g-2EFf+F^2e}{E(EG-F^2)}.$$
+
+Las curvaturas principales son sus valores propios,
+$$k_1,k_2=\frac{a+c}2\pm\sqrt{\Bigl(\frac{a-c}2\Bigr)^2+b^2},$$
+y el ángulo $\theta$ de $u_1$ a $e_1$ cumple
+$$(a-c,\,2b)=(k_1-k_2)\,(\cos2\theta,\,\sin2\theta).$$
+
+Con $k_1,k_2,e_1,e_2$ se calcula todo lo demás: $II_p$, la curvatura normal, $dN_p$, las direcciones conjugadas y las asintóticas. En un punto umbilical los dos lados de la última ecuación son cero y $\theta$ no está determinado. El programa toma entonces $\theta=0$, y esa elección no dice nada de la superficie.
+
+:::detente ¿Por qué no usar $H^2-K$? | #cancelacion
+Dentro de la raíz hay una expresión conocida: $\frac14(a-c)^2+b^2=H^2-K$. Sin embargo, si el programa calculara $\sqrt{H^2-K}$ cerca de un punto umbilical, perdería la mitad de las cifras. ¿Por qué?
+--- respuesta
+Cerca de un punto umbilical $H^2$ y $K$ casi coinciden. Si las curvaturas son del orden de $1$, cada uno lleva un error de redondeo del orden de $10^{-16}$, y la resta lo conserva. Al sacar la raíz, un error de $10^{-16}$ puede convertirse en uno de $10^{-8}$, y a veces la resta incluso sale negativa. La otra expresión resta los datos, $a$ y $c$, y después suma cuadrados. El error de la raíz sigue siendo del orden de $10^{-16}$.
+:::
+
+## Líneas de curvatura y curvas asintóticas | #direcciones
+
+Estas curvas no son trayectorias de un campo de vectores. En cada punto hay una recta de $T_pS$, y a veces no hay manera continua de darle un sentido en toda la superficie, como en el [[3-4/sin-sentido]]. El programa avanza por longitud de arco con el método de Runge y Kutta de orden 4, aplicado a las coordenadas $(u,v)$. En cada evaluación toma un vector unitario $w$ de la recta y halla sus coordenadas con la primera forma:
+$$w=\xi\,\x_u+\eta\,\x_v,\qquad \begin{pmatrix}E&F\\F&G\end{pmatrix}\begin{pmatrix}\xi\\\eta\end{pmatrix}=\begin{pmatrix}\ip{w}{\x_u}\\\ip{w}{\x_v}\end{pmatrix}.$$
+
+Quedan dos sentidos, $w$ y $-w$, y el programa elige el que forma con el anterior un ángulo menor que $\pi/2$. Con pasos cortos, eso equivale a prolongar por continuidad el sentido inicial.
+
+Para medir el error hace falta un caso con solución conocida. Lo da el elipsoide de semiejes $a>b>c$. Por cada punto suyo que no está en los planos coordenados pasan tres cuádricas de la familia confocal
+$$\frac{x^2}{a^2-\lambda}+\frac{y^2}{b^2-\lambda}+\frac{z^2}{c^2-\lambda}=1.$$
+Una es el propio elipsoide, con $\lambda=0$. Las otras dos son hiperboloides. Las tres se cortan en ángulo recto, y el teorema de Dupin (§3-2, ejercicio 20) dice que entonces se cortan en líneas de curvatura. Por tanto, a lo largo de cada línea de curvatura del elipsoide es constante el $\lambda$ de uno de los dos hiperboloides.
+
+:::figura ap-lineas
+La curva azul sale de $p$ y sigue paso a paso una dirección principal del elipsoide de semiejes 1,6; 1,2 y 0,8. En ocre, el hiperboloide confocal que pasa por $p$: la línea de curvatura exacta es su intersección con el elipsoide. A la derecha, lo que llega a cambiar $\lambda$ a lo largo de la curva dibujada, según el paso $h$. Al reducir $h$ a la mitad, el error se divide más o menos por 16, y a veces por más. Arrastra $p$.
+:::
+
+:::detente ¿Por qué se cortan en ángulo recto? | #confocales
+Sean $\lambda\neq\mu$ los valores de dos de esas cuádricas que pasan por $(x,y,z)$. ¿Qué queda al restar sus ecuaciones?
+--- respuesta
+Queda, después de dividir por $\lambda-\mu$,
+$$\frac{x^2}{(a^2-\lambda)(a^2-\mu)}+\frac{y^2}{(b^2-\lambda)(b^2-\mu)}+\frac{z^2}{(c^2-\lambda)(c^2-\mu)}=0.$$
+El primer miembro es la cuarta parte del producto interior de los dos gradientes en ese punto, así que las normales son perpendiculares.
+:::
+
+## Flujos y corchetes | #flujos
+
+El flujo $\varphi_t(p)$ de un campo se calcula con el mismo método, y aquí el sentido no da problemas. Si el campo es tangente a una superficie de $\R^3$, la trayectoria exacta se queda en ella, pero la numérica se separa un poco en cada paso. El programa la devuelve a la superficie antes de dar el siguiente.
+
+Un flujo mal calculado se delata de dos maneras: deja de cumplir $\varphi_{s+t}=\varphi_s\circ\varphi_t$, o cambia el valor de una integral primera. Las figuras de la §3-4 se prueban con esas dos cuentas.
+
+El corchete, en cambio, no se mide siguiendo trayectorias. Se calcula con las derivadas exactas de las componentes, $[X,Y]=DY\,X-DX\,Y$. Después se compara con el hueco del cuadrilátero de la [[3-4/cuadrilatero]], dividido por $st$.
+
+## Rectas, tiras y películas de jabón | #regladas
+
+Una superficie reglada se da con dos curvas: $\alpha(t)$ y la dirección $w(t)$ de la generatriz, que el programa hace unitaria. Con las derivadas primeras de las dos se obtienen el punto central $\beta$, el parámetro de distribución $\lambda$ y la curvatura a distancia $r$ del punto central:
+$$\beta=\alpha-\frac{\ip{\alpha'}{w'}}{\norma{w'}^2}\,w,\qquad \lambda=\frac{(\alpha',w,w')}{\norma{w'}^2},\qquad K=-\frac{\lambda^2}{(\lambda^2+r^2)^2}.$$
+
+Para extender sobre el plano la tira de la [[3-5/fig-envolvente|figura de la envolvente]], el programa dibuja la curva plana que tiene en cada instante la misma rapidez y la misma curvatura geodésica $k_g$, y coloca cada generatriz con el mismo ángulo respecto de la tangente. Si $\alpha$ está parametrizada por longitud de arco, $k_g=\ip{\alpha''}{N\wedge\alpha'}$: es la curvatura con signo de la proyección de la curva sobre el plano tangente. Que ese número no cambie al doblar la superficie es un resultado del capítulo 4.
+
+Los catenoides de la [[3-5/fig-jabon|película de jabón]] salen de una ecuación. Si los aros tienen radio $1$ y están a distancia $d$, con $x=d/(2c)$ la condición $c\cosh\frac{d}{2c}=1$ se convierte en $d=2x/\cosh x$. El segundo miembro crece hasta que $x\tanh x=1$ y después decrece. Hay, por tanto, dos catenoides, uno o ninguno, y cada uno se busca en su lado del máximo.
+
+En la [[3-5/fig-variacion|figura de la primera variación]], la gráfica y su recta tangente se calculan por separado: el área $A(t)$, integrando $\sqrt{EG-F^2}$ en cada superficie de la familia; la pendiente de la recta, con la fórmula $-2\iint hH\,dA$. Que la recta salga tangente no demuestra la fórmula, pero la pone a prueba.
+
 ## Medir curvas con rectas al azar | #crofton
 
 En el [[1-7/crofton]] la longitud se estima contando cortes. Las rectas que tocan el disco de radio $R$ se eligen con $\theta$ uniforme en $[0,\pi)$ y $p$ uniforme en $[-R,R]$, que es la medida invariante por movimientos rígidos. Si $\bar n$ es el promedio de cortes de $N$ rectas, el estimador es $\hat l=\pi R\,\bar n$. Su error típico es $\pi R\,\sigma/\sqrt N$, donde $\sigma$ es la desviación del número de cortes. Para ganar una cifra decimal hacen falta cien veces más rectas: es un experimento, no una forma práctica de medir.
@@ -131,6 +191,12 @@ Por último, $X_{uu}+X_{vv}=0$ y lo mismo vale para $Y$. En una parametrización
 :::
 
 Cada longitud, cada ángulo y cada área medidos sobre la superficie se conservan durante toda la película, aunque su forma en el espacio cambie por completo. Eso es lo que estudia la geometría intrínseca. Do Carmo la propone en el ejercicio 14 de la sección 3-5 y la retoma en la 4-2 (pp. 221–222).
+
+## Lo que se comprueba en cada figura | #propiedades
+
+Cada figura lleva anotadas las propiedades de las que habla su texto. Algunas del capítulo 3: $N'$ es paralelo a $\alpha'$ en las líneas de curvatura; la generatriz de la envolvente es conjugada a la tangente; $E$, $F$, $G$ y $K$ no cambian al pasar del catenoide al helicoide. Antes de cada versión, un programa mueve los controles al azar, varias decenas de veces por figura, y mide cuánto se aparta de esas propiedades lo que se ve en pantalla.
+
+Así aparecen errores que una buena fórmula no evita: una flecha al revés, una curva que se sale de la superficie, un plano tangente que no toca donde debe. Es una prueba del dibujo, no del teorema. El teorema te toca a ti.
 
 ## Cómo se revisa una demostración | #revision
 

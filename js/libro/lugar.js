@@ -69,7 +69,7 @@ export class Paginas {
   pieza() { return this.lugar?.e || this.bloque(); }
   /** Lo primero que se lee en la página p. Si es un párrafo que viene de la anterior, la letra por la que sigue. */
   primero(p) {
-    const b = p > 0 && this.hijos().find(e => this.hasta(e) >= p); if (!b) return null;
+    const b = p > 0 && [this.a.querySelector('.sec-cab'), ...this.hijos()].find(e => e && this.hasta(e) >= p); if (!b) return null; // la cabecera también se lee, y en un teléfono ocupa dos páginas
     const e = [...b.querySelectorAll(TROZO)].find(x => this.hasta(x) >= p) || b, d = p - this.desde(e); return d > 0 ? { e, k: d, ...this.letra(e, p) } : { e, k: 0 };
   }
   letra(e, p) {

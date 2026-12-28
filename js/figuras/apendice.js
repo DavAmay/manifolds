@@ -7,7 +7,9 @@ import { Curva } from '../motor/curvas.js';
 import { Superficie } from '../motor/superficies.js';
 import { integrarFrenet, defectoOrtonormal } from '../motor/lie.js';
 import { rk4 } from '../motor/numerico.js';
-import { cruz, dist, norma, resta, TAU } from '../motor/vec.js';
+import { cruz, dist, norma, punto, resta, TAU } from '../motor/vec.js';
+import { seguir, subir, CAMPOS } from '../motor/curvatura.js';
+import { movil } from './comun.js';
 import './portada.js';
 
 const L10 = x => Math.log10(Math.max(x, 1e-17)), SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }, pot = e => Math.abs(e) < 1e-9 ? '1' : '10' + String(Math.round(e)).replace(/./g, c => SUP[c] || c);
@@ -42,4 +44,29 @@ definir('ap-malla', fig => {
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), e = at(i, j + 1); tri(a, b, c); tri(a, c, e); W.push(b, a, e, null, a, c, null); }
     s.malla({ pos: new Float32Array(pos), nor: new Float32Array(nor), uv: new Float32Array(2 * pos.length / 3), idx: new Uint32Array(idx) }); ar.ver(v.ar); ar.puntos(W); La.poner(A); Le.poner(ex); Ld.poner(d); });
   fig.propiedad('los vértices están en el toro', () => { const q = s.m.pos; let e = 0; for (let i = 0; i < q.length; i += 3) e = Math.max(e, Math.abs(Math.hypot(Math.hypot(q[i], q[i + 1]) - 2, q[i + 2]) - 1)); return e; }, 1e-6).propiedad('el área se acerca a la del toro con un error del orden de 1/n²', () => Math.max(0, Math.abs(La.valor / Le.valor - 1) * fig.v.n ** 2 - 6)).propiedad('la distancia es del orden de 1/n²', () => Math.max(0, Ld.valor * fig.v.n ** 2 - 14));
+});
+
+// Líneas de curvatura del elipsoide seguidas paso a paso. La solución exacta la dan las cuádricas confocales.
+definir('ap-lineas', fig => {
+  const A = [2.56, 1.44, .64], H = [.4, .2, .1, .05, .025], P4 = 4 * Math.log10(2), // P4: lo que baja log₁₀(h⁴) al reducir h a la mitad
+    S = new Superficie('(8/5 sin(v), 6/5 cos(v) cos(u), 4/5 cos(v) sin(u))', { u: [0, TAU], v: [-Math.PI / 2, Math.PI / 2], cierraU: true });
+  /** λ de los dos hiperboloides confocales que pasan por un punto del elipsoide: c² ≤ λ₁ ≤ b² ≤ λ₂ ≤ a². */
+  const lam = x => { const [a, b, c] = A, s = a + b + c - punto(x, x), p = a * b + b * c + c * a - x[0] ** 2 * (b + c) - x[1] ** 2 * (a + c) - x[2] ** 2 * (a + b), r = Math.sqrt(Math.max(0, s * s / 4 - p)); return [s / 2 - r, s / 2 + r]; };
+  const E = fig.espacio({ radio: 1.95, razon: '1 / 1', ancho: '53%', el: .42, az: -1.15 }), P = fig.plano({ x: [-.35, 4.35], y: [-11, 1.8], grafica: true, nombres: ['h', ''], razon: '1 / 1', ancho: '45%', formatoX: v => H[Math.round(v)] ? numero(H[Math.round(v)], 3).replace(/0+$/, '') : '', pasoX: 1, formatoY: pot, pasoY: 2 });
+  const s = E.superficie({ lineas: [0, 0], borde: 0 }), hi = E.superficie({ color: 'ocre', dorso: 'ocre', alfa: .3, lineas: [0, 0] }), c = E.linea({ color: 'azul', ancho: 3, capa: 1.3, oculta: .35 }), pasos = E.punto({ color: 'azul', tam: 6, aro: false }), p = E.punto({ tex: 'p', dx: -13, dy: -11 }); s.desde(S, 72, 48);
+  const una = new Superficie('(a cosh(v) cos(u), b cosh(v) sin(u), c sinh(v))', { u: [0, TAU], v: [-.94, .94], cierraU: true, params: { a: 1, b: 1, c: 1 } }), dos = new Superficie('(a cosh(v), b sinh(v) cos(u), c sinh(v) sin(u))', { u: [0, TAU], v: [0, 1.08], cierraU: true, params: { a: 1, b: 1, c: 1 } });
+  const ref = P.linea({ color: 'tenue', ancho: 1.4, raya: [6, 5] }), li = P.linea({ color: 'azul', ancho: 2.3 }), pu = P.punto({ color: 'azul', tam: 7, aro: false }), ya = P.linea({ color: 'linea', ancho: 1.2 }), rr = P.rotulo('h^4', { color: 'tenue' });
+  const Ll = fig.lectura('\\lambda(p)', { d: 4 }), Le = fig.lectura('\\max|\\lambda-\\lambda(p)|', { color: 'azul', formato: cientifico }); fig.opciones('c', { lista: [[0, 'Primera familia'], [1, 'Segunda familia']], valor: 0 }); fig.opciones('h', { lista: H.map((h, i) => [i, numero(h, 3).replace(/0+$/, '')]), valor: 1, etiqueta: 'Paso h' }); const nota = fig.nota(), m = movil(fig, { E, s, S, q: [2.3, .45], D: [[1.95, 2.6], [-.75, .75]], margen: 0 }); let llave, D, L, l, x;
+  fig.al(z => {
+    const k = +z.c, ll = [k, ...m.q].join(); if (ll !== llave) {
+      llave = ll; x = S.punto(...m.q); l = lam(x)[k]; L = H.map(h => seguir(S, m.q, CAMPOS.principal(k + 1), { h, n: Math.ceil(10 / h) })); D = L.map(q => Math.max(...subir(S, q).map(y => Math.abs(lam(y)[k] - l))));
+      const [a, b, e] = A.map(y => Math.sqrt(Math.abs(y - l))); if (k) dos.poner({ a: x[0] < 0 ? -a : a, b, c: e }); else una.poner({ a, b, c: e }); hi.desde(k ? dos : una, 72, 32); p.poner(x);
+      const Y = D.map(y => Math.max(-11, L10(y))); li.puntos(Y.map((y, i) => [i, y])); pu.poner(Y.map((y, i) => [i, y])); const y0 = Math.max(Y[1] + 1.5, -6); ref.segmento([-.35, y0 + .35 * P4], [4.35, y0 - 4.35 * P4]); rr.poner([3.4, y0 - 3.4 * P4], 10, -13);
+      nota.poner(k ? 'Hiperboloide de dos hojas, con <i>b</i>² &lt; <i>λ</i> &lt; <i>a</i>². Se dibuja la hoja que pasa por <i>p</i>. Si <i>p</i> llega al plano <i>x</i> = 0, el hiperboloide se aplasta sobre ese plano y la curva es una elipse.' : 'Hiperboloide de una hoja, con <i>c</i>² &lt; <i>λ</i> &lt; <i>b</i>².');
+    }
+    // entre dos pasos, la curva se dibuja sobre la superficie
+    const Q = L[z.h], T = Q.cerrada ? [...Q, [Q[0][0] + TAU * Math.round((Q.at(-1)[0] - Q[0][0]) / TAU), Q[0][1]]] : Q, n = Math.max(1, Math.round(H[z.h] / .02)); c.puntos(subir(S, T.flatMap((q, i) => i ? Array.from({ length: n }, (_, j) => q.map((y, r) => T[i - 1][r] + (y - T[i - 1][r]) * (j + 1) / n)) : [q]))); pasos.poner(z.h < 3 ? subir(S, Q) : null); ya.segmento([+z.h, -11], [+z.h, 1.8]); Ll.poner(l); Le.poner(D[z.h]);
+  });
+  const G = q => x.map((y, i) => y / (A[i] - q));
+  fig.propiedad('λ es constante en la curva, con un error de orden 4', () => D[2] < 1e-10 ? 0 : Math.max(0, D[4] - 2e-5) + Math.max(0, 3.5 - Math.log2(D[2] / D[3])), 1e-12).propiedad('el hiperboloide pasa por p y corta al elipsoide en ángulo recto', () => { const g = G(l), f = G(0); return A[0] - l < 1e-6 ? 0 : Math.abs(punto(g, x) - 1) + Math.abs(punto(g, f)) / (norma(g) * norma(f)); }, 1e-9).propiedad('el hiperboloide dibujado es el de λ', () => { if (A[0] - l < 1e-3) return 0; const q = hi.m.pos; let e = 0; for (let i = 0; i < q.length; i += 3) e = Math.max(e, Math.abs(q[i] ** 2 / (A[0] - l) + q[i + 1] ** 2 / (A[1] - l) + q[i + 2] ** 2 / (A[2] - l) - 1)); return e; }, 2e-4);
 });

@@ -101,6 +101,66 @@ $$p\;\longmapsto\;p-\frac{F(p)-c}{|\nabla F(p)|^2}\,\nabla F(p).$$
 
 The method assumes that $\nabla F\neq0$ near the surface, the same hypothesis that the regular value theorem requires. That is why the figures show the minimum of $|\nabla F|$ over the vertices: if it is almost zero, do not trust the drawing, and study that point by hand.
 
+## The Gauss map at a point | #gauss
+
+For the second form, the jet of order 2 of $\x$ at $q$ is enough. It gives $\x_u$, $\x_v$, the second derivatives, the normal $N$ and the coefficients $E,F,G,e,f,g$. The matrix of $-dN_p$ in the basis $\{\x_u,\x_v\}$ is not usually symmetric, even though the operator is self-adjoint, because that basis is not usually orthonormal. So the program changes to the orthonormal basis $u_1=\x_u/|\x_u|$, $u_2=N\wedge u_1$. In it the second form has a symmetric matrix:
+$$\begin{pmatrix}a&b\\b&c\end{pmatrix},\qquad a=\frac eE,\qquad b=\frac{Ef-Fe}{E\sqrt{EG-F^2}},\qquad c=\frac{E^2g-2EFf+F^2e}{E(EG-F^2)}.$$
+
+The principal curvatures are its eigenvalues,
+$$k_1,k_2=\frac{a+c}2\pm\sqrt{\Bigl(\frac{a-c}2\Bigr)^2+b^2},$$
+and the angle $\theta$ from $u_1$ to $e_1$ satisfies
+$$(a-c,\,2b)=(k_1-k_2)\,(\cos2\theta,\,\sin2\theta).$$
+
+Everything else is computed from $k_1,k_2,e_1,e_2$: $II_p$, the normal curvature, $dN_p$, the conjugate directions and the asymptotic ones. At an umbilical point both sides of the last equation are zero and $\theta$ is not determined. The program then takes $\theta=0$, and that choice says nothing about the surface.
+
+:::detente Why not use $H^2-K$? | #cancelacion
+Inside the root there is a familiar expression: $\frac14(a-c)^2+b^2=H^2-K$. And yet, if the program computed $\sqrt{H^2-K}$ near an umbilical point, it would lose half of the digits. Why?
+--- respuesta
+Near an umbilical point $H^2$ and $K$ almost coincide. If the curvatures are of the order of $1$, each of them carries a rounding error of the order of $10^{-16}$, and the subtraction keeps it. When the root is taken, an error of $10^{-16}$ can turn into one of $10^{-8}$, and sometimes the subtraction even comes out negative. The other expression subtracts the data, $a$ and $c$, and then adds squares. The error of the root is still of the order of $10^{-16}$.
+:::
+
+## Lines of curvature and asymptotic curves | #direcciones
+
+These curves are not trajectories of a vector field. At each point there is a line of $T_pS$, and sometimes there is no continuous way to give it a sense on the whole surface, as in [[3-4/sin-sentido]]. The program moves forward by arc length with the Runge–Kutta method of order 4, applied to the coordinates $(u,v)$. At each evaluation it takes a unit vector $w$ on the line and finds its coordinates with the first form:
+$$w=\xi\,\x_u+\eta\,\x_v,\qquad \begin{pmatrix}E&F\\F&G\end{pmatrix}\begin{pmatrix}\xi\\\eta\end{pmatrix}=\begin{pmatrix}\ip{w}{\x_u}\\\ip{w}{\x_v}\end{pmatrix}.$$
+
+Two senses are left, $w$ and $-w$, and the program chooses the one that makes an angle smaller than $\pi/2$ with the previous one. With short steps, this amounts to extending the initial sense by continuity.
+
+To measure the error we need a case with a known solution. The ellipsoid with semiaxes $a>b>c$ provides one. Through each of its points outside the coordinate planes pass three quadrics of the confocal family
+$$\frac{x^2}{a^2-\lambda}+\frac{y^2}{b^2-\lambda}+\frac{z^2}{c^2-\lambda}=1.$$
+One is the ellipsoid itself, with $\lambda=0$. The other two are hyperboloids. The three meet at right angles, and Dupin’s theorem (§3-2, Exercise 20) says that they then meet in lines of curvature. Therefore, along each line of curvature of the ellipsoid the value of $\lambda$ of one of the two hyperboloids is constant.
+
+:::figura ap-lineas
+The blue curve starts at $p$ and follows, step by step, a principal direction of the ellipsoid with semiaxes 1.6, 1.2 and 0.8. In ochre, the confocal hyperboloid through $p$: the exact line of curvature is its intersection with the ellipsoid. On the right, how much $\lambda$ comes to change along the drawn curve, according to the step $h$. When $h$ is halved, the error is divided by about 16, and sometimes by more. Drag $p$.
+:::
+
+:::detente Why do they meet at right angles? | #confocales
+Let $\lambda\neq\mu$ be the values of two of those quadrics that pass through $(x,y,z)$. What is left when their equations are subtracted?
+--- respuesta
+After dividing by $\lambda-\mu$, what is left is
+$$\frac{x^2}{(a^2-\lambda)(a^2-\mu)}+\frac{y^2}{(b^2-\lambda)(b^2-\mu)}+\frac{z^2}{(c^2-\lambda)(c^2-\mu)}=0.$$
+The left-hand side is one fourth of the inner product of the two gradients at that point, so the normals are perpendicular.
+:::
+
+## Flows and brackets | #flujos
+
+The flow $\varphi_t(p)$ of a field is computed with the same method, and here the sense causes no trouble. If the field is tangent to a surface in $\R^3$, the exact trajectory stays on it, but the numerical one moves away a little at each step. The program brings it back to the surface before taking the next one.
+
+A badly computed flow gives itself away in two ways: it stops satisfying $\varphi_{s+t}=\varphi_s\circ\varphi_t$, or it changes the value of a first integral. The figures of §3-4 are tested with these two computations.
+
+The bracket, on the other hand, is not measured by following trajectories. It is computed with the exact derivatives of the components, $[X,Y]=DY\,X-DX\,Y$. It is then compared with the gap of the quadrilateral in [[3-4/cuadrilatero]], divided by $st$.
+
+## Lines, strips and soap films | #regladas
+
+A ruled surface is given by two curves: $\alpha(t)$ and the direction $w(t)$ of the ruling, which the program makes a unit vector. The first derivatives of the two give the central point $\beta$, the distribution parameter $\lambda$ and the curvature at distance $r$ from the central point:
+$$\beta=\alpha-\frac{\ip{\alpha'}{w'}}{\norma{w'}^2}\,w,\qquad \lambda=\frac{(\alpha',w,w')}{\norma{w'}^2},\qquad K=-\frac{\lambda^2}{(\lambda^2+r^2)^2}.$$
+
+To spread on the plane the strip in the [[3-5/fig-envolvente|figure of the envelope]], the program draws the plane curve that has at each instant the same speed and the same geodesic curvature $k_g$, and it places each ruling at the same angle to the tangent. If $\alpha$ is parametrized by arc length, $k_g=\ip{\alpha''}{N\wedge\alpha'}$: it is the signed curvature of the projection of the curve onto the tangent plane. That this number does not change when the surface is bent is a result of Chapter 4.
+
+The catenoids of the [[3-5/fig-jabon|soap film]] come from an equation. If the rings have radius $1$ and are at distance $d$, then with $x=d/(2c)$ the condition $c\cosh\frac{d}{2c}=1$ becomes $d=2x/\cosh x$. The right-hand side increases until $x\tanh x=1$ and decreases afterwards. So there are two catenoids, one or none, and each is sought on its own side of the maximum.
+
+In the [[3-5/fig-variacion|figure of the first variation]], the graph and its tangent line are computed separately: the area $A(t)$, by integrating $\sqrt{EG-F^2}$ on each surface of the family; the slope of the line, with the formula $-2\iint hH\,dA$. That the line comes out tangent does not prove the formula, but it puts it to the test.
+
 ## Measuring curves with random lines | #crofton
 
 In [[1-7/crofton]] the length is estimated by counting intersections. The lines that meet the disk of radius $R$ are chosen with $\theta$ uniform on $[0,\pi)$ and $p$ uniform on $[-R,R]$, which is the measure invariant under rigid motions. If $\bar n$ is the average number of intersections of $N$ lines, the estimator is $\hat l=\pi R\,\bar n$. Its typical error is $\pi R\,\sigma/\sqrt N$, where $\sigma$ is the standard deviation of the number of intersections. Gaining one decimal digit takes a hundred times more lines: it is an experiment, not a practical way to measure.
@@ -131,6 +191,12 @@ Finally, $X_{uu}+X_{vv}=0$, and the same holds for $Y$. In a parametrization wit
 :::
 
 Every length, every angle and every area measured on the surface is preserved throughout the film, even though its shape in space changes completely. That is what intrinsic geometry studies. Do Carmo proposes it in Exercise 14 of Section 3-5 and takes it up again in 4-2 (pp. 221–222).
+
+## What is checked in each figure | #propiedades
+
+Each figure carries a list of the properties that its text talks about. Some from Chapter 3: $N'$ is parallel to $\alpha'$ along the lines of curvature; the ruling of the envelope is conjugate to the tangent; $E$, $F$, $G$ and $K$ do not change on the way from the catenoid to the helicoid. Before each version, a program moves the controls at random, several dozen times per figure, and measures how far what you see on the screen is from having those properties.
+
+This brings out mistakes that a good formula does not prevent: an arrow pointing the wrong way, a curve that leaves the surface, a tangent plane that does not touch where it should. It is a test of the drawing, not of the theorem. The theorem is up to you.
 
 ## How a proof is checked | #revision
 
