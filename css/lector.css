@@ -127,7 +127,7 @@ main{display:block}
 .texto{position:relative}
 .texto p{margin:0;hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}.texto :is(li,figcaption){text-wrap:pretty}
 .texto p+p{text-indent:1.45em}
-.texto .e-cab+p,.texto .det-cab+p,.texto .demo-cab+p,.texto .pu-cab+p,.texto .demo-et+p,.texto .demo-pie p,.texto .det-ayuda,.texto .g-paso p,.texto .g-dato p,.texto textarea+p{text-indent:0}
+.texto .e-cab+p,.texto .det-cab+p,.texto .demo-cab+p,.texto .pu-cab+p,.texto .demo-et+p,.texto .demo-pie p,.texto .det-ayuda,.texto .g-paso p,.texto .g-dato p,.texto textarea+p,.texto .fondo>p,.texto .fondo .demo-et+p{text-indent:0}
 .texto h2{margin:2em 0 .6em;font-size:1.52em;break-after:avoid}
 .texto h3{margin:1.6em 0 .45em;font-size:1.16em;font-style:italic;font-weight:400;break-after:avoid}
 .texto ul,.texto ol{margin:.65em 0;padding-left:1.5em}
@@ -211,6 +211,11 @@ a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .det-ayuda{margin:.5em 0 0!important;font-size:.88em;color:var(--tinta-2)}
 .det-nota{font-size:15px;color:var(--tinta-2);margin-right:4px}
 .cierre-antes>.b{margin-top:.8em}
+/* preguntas de fondo: doble línea, como las láminas de los tratados antiguos */
+.fondo{border:4px double var(--azul);padding:1em 1.05em 1.1em}
+.fondo-tit{display:block;margin-top:.12em;font:700 1.28em/1.2 var(--titulo);color:var(--tinta);text-wrap:balance}
+.fondo-pista{margin:.9em 0 0;padding:.7em 0 0;border-top:1px dashed color-mix(in srgb,var(--azul) 45%,transparent)}.fondo-pista[hidden]{display:none}
+.det-nota.sola{flex:1 1 100%}
 .det-res{margin-top:.8em;padding-top:.8em;border-top:1px solid color-mix(in srgb,var(--azul) 35%,transparent)}
 textarea{display:block;width:100%;margin:.75em 0 0;padding:.65em .8em;border:1px solid var(--hilo-2);border-radius:8px;background:var(--papel);font:400 max(16px,.95em)/1.5 var(--letra);color:var(--azul);resize:none;overflow:hidden}
 textarea::placeholder{color:var(--tinta-3);opacity:1}

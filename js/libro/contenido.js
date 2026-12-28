@@ -46,6 +46,9 @@ export const textoDe = sec => aTexto(docs.get(sec).bloques);
 export function demostracion(sec, id) {
   const d = docs.get(sec); if (!d) return null; let ultimo = null, r = null; const mira = L => { for (const b of L) { if (r) return; if (b.t !== 'bloque') continue; if (['proposicion', 'teorema', 'lema', 'corolario'].includes(b.tipo)) ultimo = b; if (b.tipo === 'demostracion' && b.id === id) { r = { id, sec, bloque: b, enunciado: ultimo }; return; } for (const p of b.partes) for (const q of p.pasos) mira(q); } }; mira(d.bloques); return r;
 }
+/** Preguntas de fondo de una sección, en orden, y una de ellas por su id. */
+export const preguntasDe = sec => { const o = [], d = docs.get(sec); if (d) recorrer(d.bloques, b => { if (b.tipo === 'fondo') o.push(b); }); return o; };
+export const pregunta = (sec, id) => preguntasDe(sec).find(b => b.id === id);
 /** Tarjetas de repaso que salen del propio texto: enunciados con título, ideas de demostración y preguntas. */
 export function tarjetasDe(sec) {
   const o = [], d = docs.get(sec); let ult = null; if (!d) return o;
@@ -53,7 +56,7 @@ export function tarjetasDe(sec) {
     if (b.t !== 'bloque') return; const g = `dc-${sec}-${b.id}`; const parte = n => b.partes.find(p => p.nombre === n)?.pasos.flat() || [];
     if (['definicion', 'proposicion', 'teorema', 'lema', 'corolario'].includes(b.tipo)) { ult = b; if (b.titulo) o.push({ id: g, sec, clase: T(b.tipo === 'definicion' ? 'Define con precisión' : 'Enuncia con todas sus hipótesis'), pregunta: [{ t: 'parrafo', texto: b.titulo }], respuesta: parte('') }); }
     if (b.tipo === 'demostracion' && ult && parte('idea').length) o.push({ id: g, sec, clase: T('Cuenta la idea de la demostración'), pregunta: [{ t: 'parrafo', texto: `[[${ult.id}]]${ult.titulo ? ' (' + ult.titulo + ')' : ''}${b.titulo ? ', ' + b.titulo : ''}` }], respuesta: parte('idea') });
-    if (b.tipo === 'detente') o.push({ id: g, sec, clase: b.titulo || T('Responde'), pregunta: parte(''), respuesta: parte('respuesta') });
+    if (b.tipo === 'detente' || b.tipo === 'fondo') o.push({ id: g, sec, clase: b.titulo || T('Responde'), pregunta: parte(''), respuesta: parte('respuesta') });
   });
   return o;
 }

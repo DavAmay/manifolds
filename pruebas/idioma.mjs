@@ -17,7 +17,7 @@ function texto(a, b, d) {
   nT++; if (!b?.trim() !== !a?.trim()) return mal(d, a?.trim() ? `sin traducir «${a.slice(0, 60)}»` : `sobra «${b.slice(0, 60)}»`); if (!a) return;
   for (const [f, n] of [[formulas, 'fórmulas'], [refs, 'referencias'], [codigo, 'código']]) { const A = f(a), B = f(b), x = faltan(A, B), y = faltan(B, A); if (x.length || y.length) mal(d, `${n} distintas: faltan [${x.join(' ; ')}], sobran [${y.join(' ; ')}] en «${b.slice(0, 60)}»`); }
   if (negritas(a) !== negritas(b)) mal(d, `negritas distintas en «${b.slice(0, 60)}»`);
-  const r = b.replace(FORMULA, ' ').replace(/`[^`]*`/g, ' ').replace(/Radó/g, ' '), e = /[«»¿¡ñáíóú]|['"]/.exec(r); if (e) mal(d, `signo «${e[0]}» en «${r.slice(Math.max(0, e.index - 30), e.index + 30)}»`);
+  const r = b.replace(FORMULA, ' ').replace(/`[^`]*`/g, ' ').replace(/Radó|Fáry/g, ' '), e = /[«»¿¡ñáíóú]|['"]/.exec(r); if (e) mal(d, `signo «${e[0]}» en «${r.slice(Math.max(0, e.index - 30), e.index + 30)}»`);
   if (a === b && (a.replace(FORMULA, ' ').match(/\p{L}{3,}/gu) || []).length > 3) mal(d, `igual en los dos idiomas: «${a.slice(0, 60)}»`);
 }
 const iguales = (a, b, d, q) => { if ((a ?? '') !== (b ?? '')) mal(d, `${q}: «${a}» en español, «${b}» en inglés`); };
@@ -33,7 +33,7 @@ function bloques(A, B, d) {
       if (['respuesta', 'vars', 'dominio', 'proporcional'].includes(a.k)) iguales(a.v, b.v, q, 'valor'); else if (a.k === 'etiqueta') iguales(limpia(a.v), limpia(b.v), q, 'valor'); else if (a.k === 'pista' || a.k === 'explica') texto(a.v, b.v, q);
       else { const [x, ...x2] = a.v.split(/\s=>\s/), [y, ...y2] = b.v.split(/\s=>\s/); if (a.k === 'error') iguales(x, y, q, 'error previsto'); else { iguales(x[0], y[0], q, 'signo de la opción'); texto(x, y, q); } iguales(x2.length, y2.length, q, 'comentarios'); if (x2.length) texto(x2.join(' '), y2.join(' '), q); }
     } else if (a.t === 'bloque') {
-      iguales(a.ref, b.ref, q, 'página'); if (a.tipo === 'figura' || a.tipo === 'practica') iguales(a.titulo, b.titulo, q, 'figura'); else texto(a.titulo, b.titulo, q); iguales(a.partes.map(p => `${p.nombre}:${p.pasos.length}`).join(' '), b.partes.map(p => `${p.nombre}:${p.pasos.length}`).join(' '), q, 'partes');
+      iguales(a.ref, b.ref, q, 'página'); iguales(a.tema, b.tema, q, 'tema'); if (a.tipo === 'figura' || a.tipo === 'practica') iguales(a.titulo, b.titulo, q, 'figura'); else texto(a.titulo, b.titulo, q); iguales(a.partes.map(p => `${p.nombre}:${p.pasos.length}`).join(' '), b.partes.map(p => `${p.nombre}:${p.pasos.length}`).join(' '), q, 'partes');
       a.partes.forEach((p, j) => p.pasos.forEach((x, k) => { const y = b.partes[j]?.pasos[k]; if (y) bloques(x, y, q); }));
     }
   });

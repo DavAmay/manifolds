@@ -17,6 +17,7 @@ export const CAPITULOS = [
   { n: 4, libro: 'dc', titulo: 'Geometría intrínseca de las superficies', pp: '217–314' }, { n: 5, libro: 'dc', titulo: 'Geometría diferencial global', pp: '315–470' }
 ];
 export const LEE = ['Variedades diferenciables', 'La estructura tangente', 'Inmersiones y sumersiones', 'Curvas e hipersuperficies en el espacio euclídeo', 'Grupos de Lie', 'Fibrados', 'Tensores', 'Formas diferenciales', 'Integración y teorema de Stokes', 'Cohomología de De Rham', 'Distribuciones y teorema de Frobenius', 'Conexiones y derivadas covariantes', 'Geometría riemanniana y semirriemanniana'];
+export const LANG = ['Cálculo diferencial', 'Variedades', 'Fibrados vectoriales', 'Campos de vectores y ecuaciones diferenciales', 'Operaciones con campos y formas diferenciales', 'El teorema de Frobenius', 'Métricas', 'Derivadas covariantes y geodésicas', 'Curvatura', 'Formas de volumen', 'Integración de formas diferenciales', 'El teorema de Stokes', 'Aplicaciones del teorema de Stokes'];
 export const SECCIONES = CAPITULOS.filter(c => c.listo).flatMap(c => c.secciones.filter(x => !x.falta).map(x => ({ ...x, cap: c })));
 export const seccion = id => SECCIONES.find(x => x.id === id);
 export const vecina = (id, d) => { const i = SECCIONES.findIndex(x => x.id === id); return SECCIONES[i + d]; };
