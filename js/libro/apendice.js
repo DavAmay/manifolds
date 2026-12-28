@@ -4,7 +4,7 @@ import { T } from '../idioma/idioma.js';
 import { analizar, numerar, aHTML, enLinea } from './marcado.js';
 import { cargar, contexto, leerTexto } from './contenido.js';
 import { Figuras } from './laminas.js';
-import { Corrida } from './lugar.js';
+import { Corrida, destapar } from './lugar.js';
 import { montarPrecisos } from './preciso.js';
 import { alSuceder } from './plataforma.js';
 import { numero } from '../escena/vista.js';
@@ -40,9 +40,9 @@ export async function vistaApendice(raiz, ancla) {
   const [{ t }] = await Promise.all([leerTexto('apendice.md'), cargar()]), d = analizar(t); d.etiquetas = numerar('A', d); const ref = contexto('A').ref;
   const cuerpo = h('div', { class: 'texto', html: aHTML(d.bloques, { ref, precisos: true, raiz: 'apendice-' }) }), ind = h('nav', { class: 'ap-indice', 'aria-label': 'Partes del apéndice' }, ...d.bloques.filter(b => b.t === 'titulo').map(b => h('a', { href: '#apendice-' + b.id }, b.texto)));
   raiz.append(h('div', { class: 'pagina' }, h('h1', {}, 'Apéndice de modelos'), h('p', { class: 'entradilla' }, d.meta.objetivo?.[0] || ''), ind, cuerpo)); cuerpo.querySelectorAll('.demo>.demo-pasos').forEach(p => p.classList.add('entera'));
-  cuerpo.querySelectorAll('.detente').forEach(n => { const r = n.querySelector('.det-res'), b = h('button', { type: 'button', class: 'b', 'aria-expanded': 'false', onclick: () => { r.hidden = !r.hidden; b.setAttribute('aria-expanded', String(!r.hidden)); b.textContent = T(r.hidden ? 'Ver la respuesta' : 'Ocultar la respuesta'); } }, 'Ver la respuesta'); r.hidden = true; n.append(h('div', { class: 'det-pie' }, b)); });
+  cuerpo.querySelectorAll('.detente').forEach(n => { const r = n.querySelector('.det-res'), pon = v => { r.hidden = !v; b.setAttribute('aria-expanded', String(v)); b.textContent = T(v ? 'Ocultar la respuesta' : 'Ver la respuesta'); }, b = h('button', { type: 'button', class: 'b', 'aria-expanded': 'false', onclick: () => pon(r.hidden) }, 'Ver la respuesta'); r.hidden = true; r.abrir = () => pon(true); n.append(h('div', { class: 'det-pie' }, b)); });
   const figs = new Figuras('apendice').buscar(cuerpo), lugar = new Corrida(raiz.querySelector('.pagina'), () => [...cuerpo.children]), precisos = montarPrecisos(cuerpo, null, () => lugar), sinAjustes = alSuceder('ajustes', precisos);
   const e = await import('../figuras/apendice.js'), tabla = h('table', { class: 'ap-pruebas' }, h('thead', {}, h('tr', {}, ['Qué se calcula', 'Teoría', 'Motor', 'Diferencia'].map(x => h('th', {}, x))))), tb = h('tbody'); tabla.append(tb); cuerpo.append(h('div', { class: 'tabla' }, tabla), h('p', { class: 'tenue', id: 'ap-tiempo' }));
   let vivo = true; (async () => { let ms = 0; for (const [nombre, teo, mot] of PRUEBAS) { if (!vivo) return; const t0 = performance.now(), a = teo(), b = mot(); ms += performance.now() - t0; const er = Math.abs(a - b), z = Math.abs(b) < 1e-3 && b !== 0; tb.append(h('tr', {}, h('td', { html: enLinea(T(nombre)) }), h('td', {}, numero(a, 6)), h('td', {}, z ? e.cientifico(Math.abs(b)) : numero(b, 6)), h('td', { class: er > 1e-6 ? 'mal' : '' }, e.cientifico(er)))); await new Promise(r => setTimeout(r)); } document.getElementById('ap-tiempo')?.replaceChildren(T`Tardó ${numero(ms, 0)} ms.`); })();
-  const ir = () => { const n = ancla && document.getElementById(ancla); if (n) { n.closest('.preciso')?.abrir(); lugar.irA(n); } }; requestAnimationFrame(ir); return () => { vivo = false; sinAjustes(); lugar.soltar(); figs.soltar(); };
+  const ir = () => { const n = ancla && document.getElementById(ancla); if (n) { destapar(n); lugar.irA(n); } }; requestAnimationFrame(ir); return () => { vivo = false; sinAjustes(); lugar.soltar(); figs.soltar(); };
 }

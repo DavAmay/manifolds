@@ -9,6 +9,8 @@ const TROZO = 'p,li,h2,h3,tr,figcaption,.fig,.lamina-hueco,x-tex.katex-display,.
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Si lo que se leía se ha ocultado, el primer antepasado que todavía se ve. */
 const aLaVista = e => { while (e && !e.getClientRects().length) e = e.parentElement; return e; };
+/** Abre lo que tenga plegado a «e»: una respuesta, una pista, un paso o un enunciado preciso. Cada pieza lo hace con su abrir(), para que sus botones lo sepan. */
+export const destapar = e => { for (let c, n = 9; n-- && (c = e.closest('[hidden]'));) { c.abrir?.(); c.hidden = false; } };
 
 // ---------- texto corrido ----------
 export class Corrida {

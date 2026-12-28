@@ -1,13 +1,13 @@
 /* El libro: barra, portada, secciones, modo por páginas, índice y ajustes. */
 
 /* ---------- barra ---------- */
-.barra{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:2px;min-height:var(--barra);padding:env(safe-area-inset-top) max(6px,env(safe-area-inset-right)) 0 max(6px,env(safe-area-inset-left));background:var(--papel);color:var(--tinta);border-bottom:1px solid var(--hilo);font:500 15px/1 var(--ui);--claude-height:var(--barra);--claude-background:transparent;--claude-color:var(--tinta);--claude-font-family:var(--ui)}
+.barra{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:2px;min-height:var(--barra);padding:env(safe-area-inset-top) max(6px,env(safe-area-inset-right)) 0 max(6px,env(safe-area-inset-left));background:var(--papel);color:var(--tinta);box-shadow:0 1px 0 var(--hilo);font:500 15px/1 var(--ui);--claude-height:var(--barra);--claude-background:transparent;--claude-color:var(--tinta);--claude-font-family:var(--ui)}
 .barra-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;height:44px;padding:0 10px;border:0;background:none;border-radius:8px;font:inherit;color:inherit}
 .barra-b:hover{background:var(--papel-2)}
 .barra-b svg{width:22px;height:22px}
 .barra-b b{font:700 20px/1 var(--titulo)}
 .barra-sitio{flex:1;margin:0;padding:0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:400 16.5px/1.3 var(--letra);color:var(--tinta-2)}
-.en-portada .barra{background:var(--bermellon);color:var(--sobre-bermellon);border-color:transparent;--claude-color:var(--sobre-bermellon)}
+.en-portada .barra{background:var(--bermellon);color:var(--sobre-bermellon);box-shadow:none;--claude-color:var(--sobre-bermellon)}
 .en-portada .barra-b:hover{background:rgb(255 255 255/.14)}
 .en-portada #b-cuaderno{display:none}
 .barra-lengua{min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:inherit;font:500 15px/1 var(--ui);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
@@ -225,7 +225,7 @@ a.pre[aria-expanded=true]::after{margin-bottom:-.06em;transform:rotate(-135deg)}
 a.pre:hover,a.pre[aria-expanded=true]{color:var(--azul)}
 .preciso{margin:.85em 0 1.5em;padding:.85em 1.1em .95em;border-block:1px solid color-mix(in srgb,var(--azul) 38%,transparent);background:color-mix(in srgb,var(--azul-suave) 68%,var(--papel))}
 .preciso[hidden],.pre-por[hidden]{display:none}
-.preciso+.preciso{margin-top:-.6em}
+.preciso:not([hidden])+.preciso{margin-top:-.6em}
 .pre-cab{margin:0 0 .35em!important;break-after:avoid;hyphens:none;-webkit-hyphens:none}.pre-cab b{color:var(--azul)}
 .texto .pre-cab+p,.texto .preciso+p,.texto .preciso .demo-et+p{text-indent:0}
 .pre-por{margin-top:.8em;padding-top:.7em;border-top:1px dashed color-mix(in srgb,var(--azul) 45%,transparent)}

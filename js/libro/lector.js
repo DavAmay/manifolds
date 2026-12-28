@@ -9,7 +9,7 @@ import { Figuras } from './laminas.js';
 import { calificar, programarSeccion } from './repaso.js';
 import { estadoDe } from './taller.js';
 import { montarGuiado, montarPractica } from './guiado.js';
-import { Corrida, Paginas } from './lugar.js';
+import { Corrida, Paginas, destapar } from './lugar.js';
 import { alAjustar } from '../escena/formula.js';
 import { TEMAS } from './marcado.js';
 import { siguientes } from './hilos.js';
@@ -31,7 +31,9 @@ export function montarDemo(n, sec, cambio = () => { }) {
     if (!e.paso) { pie.append(h('p', { class: 'demo-reto' }, g.vista ? T`La leíste el ${fecha(g.vista)}. ¿Podrías reconstruirla ahora sin mirar?` : e.idea && e.esq && (partes.idea || partes.esqueleto) ? 'Con esto ya puedes escribirla. Inténtalo antes de seguir.' : 'Intenta demostrarlo tú antes de leer.')); pie.append(h('a', { class: 'b lleno', href: `#dem-${sec}-${id}` }, 'Intentarlo en el taller')); if (!e.idea) pie.append(b('Ver la idea', () => e.idea = true)); else if (!e.esq) pie.append(b('Ver el esqueleto', () => e.esq = true)); pie.append(b(pasos.length > 1 ? 'Leer paso a paso' : 'Leer la demostración', () => e.paso = 1, 'liso')); }
     else if (e.paso < pasos.length) pie.append(h('p', { class: 'demo-reto' }, '¿Cómo seguirías?'), b(T`Siguiente paso (${e.paso + 1} de ${pasos.length})`, () => e.paso++), b('Mostrar todo', () => e.paso = pasos.length, 'liso'));
     else pie.append(b('Ocultar la demostración', () => { e.paso = 0; e.idea = !partes.idea; e.esq = !partes.esqueleto; g.vista ||= Date.now(); }, 'liso'));
-  }; pinta(); return pinta;
+  };
+  if (partes.idea) partes.idea.abrir = () => { e.idea = true; pinta(); }; if (partes.esqueleto) partes.esqueleto.abrir = () => { e.esq = true; pinta(); }; pasos.forEach((p, i) => p.abrir = () => { e.paso = Math.max(e.paso, i + 1); pinta(); });
+  pinta(); return pinta;
 }
 
 // ---------- preguntas ----------
@@ -43,11 +45,11 @@ export function montarDetente(n, sec, cambio = () => { }) {
     if (fondo) { const s = estadoDe(`preg-${sec}-${id}`); pie.append(h('a', { class: 'b' + (ver ? '' : ' lleno'), href: `#preg-${sec}-${id}` }, s === 'nuevo' ? 'Trabajarla en el taller' : 'Seguir en el taller'), ...(s === 'nuevo' ? [] : [h('span', { class: 'ej-est e-' + s }, ESTADOS[s])])); if (!ver && np < pistas.length) pie.append(h('button', { type: 'button', class: 'b', onclick: () => { np++; pinta(); cambio(); } }, np ? 'Otra pista' : 'Una pista')); }
     if (!ver) pie.append(h('button', { type: 'button', class: 'b', onclick: () => { if (!libre && !t.value.trim() && !n.dataset.avisado) { n.dataset.avisado = 1; aviso('Escribe algo primero, aunque tengas dudas: recordar es lo que fija. Si ya lo pensaste, toca otra vez.', 6000); t.focus(); return; } ver = true; pinta(); cambio(); } }, libre ? 'Ver la respuesta' : 'Comparar'));
     else pie.append(h('span', { class: 'det-nota' + (fondo ? ' sola' : '') }, g.n == null ? '¿Cómo te fue?' : 'Anotado.'), ...NOTAS.map(([v, s]) => h('button', { type: 'button', class: 'b chico', 'aria-pressed': String(g.n === v), onclick: () => { g.n = v; enMapa(sec, 'resp', id, { n: v }); calificar(`dc-${sec}-${id}`, sec, v); pinta(); } }, s)), h('button', { type: 'button', class: 'b liso chico', onclick: () => { ver = false; pinta(); cambio(); } }, 'Ocultar')); };
-  pinta(); return pinta;
+  res.abrir = () => { ver = true; pinta(); }; pistas.forEach((p, i) => p.abrir = () => { np = Math.max(np, i + 1); pinta(); }); pinta(); return pinta;
 }
 function montarAntes(n, sec) { const g = progreso(sec); n.append(area({ valor: g.antes || '', etiqueta: 'Tu conjetura', guardar: v => { if (v !== (progreso(sec).antes || '')) anotar(sec, { antes: v }); } }), h('p', { class: 'det-ayuda' }, 'No busques la respuesta todavía: al final de la sección la comparas con lo que escribiste.')); }
-function montarCierre(n, sec, cambio) { const g = progreso(sec), res = n.querySelector('.det-res'); res.hidden = true; if (g.antes?.trim()) n.querySelector('.det-res').before(h('blockquote', { class: 'tu-respuesta' }, h('b', {}, 'Escribiste: '), lit(g.antes))); const b = h('button', { type: 'button', class: 'b', onclick: () => { res.hidden = !res.hidden; b.textContent = T(res.hidden ? 'Ver la respuesta' : 'Ocultar'); cambio(); } }, 'Ver la respuesta'); n.append(b); }
-function montarRecuerdo(n, sec, cambio, abrirCuaderno) { const res = n.querySelector('.det-res'); res.hidden = true; const b = h('button', { type: 'button', class: 'b', onclick: () => { res.hidden = !res.hidden; b.textContent = T(res.hidden ? 'Comparar' : 'Ocultar'); if (!res.hidden) anotar(sec, { recuerdo: Date.now() }); cambio(); } }, 'Comparar'); n.append(h('div', { class: 'det-pie' }, h('button', { type: 'button', class: 'b lleno', onclick: () => abrirCuaderno(sec) }, 'Abrir una hoja'), b)); }
+function montarCierre(n, sec, cambio) { const g = progreso(sec), res = n.querySelector('.det-res'); res.hidden = true; if (g.antes?.trim()) n.querySelector('.det-res').before(h('blockquote', { class: 'tu-respuesta' }, h('b', {}, 'Escribiste: '), lit(g.antes))); const pon = v => { res.hidden = !v; b.textContent = T(v ? 'Ocultar' : 'Ver la respuesta'); }, b = h('button', { type: 'button', class: 'b', onclick: () => { pon(res.hidden); cambio(); } }, 'Ver la respuesta'); res.abrir = () => pon(true); n.append(b); }
+function montarRecuerdo(n, sec, cambio, abrirCuaderno) { const res = n.querySelector('.det-res'); res.hidden = true; const pon = v => { res.hidden = !v; b.textContent = T(v ? 'Ocultar' : 'Comparar'); }, b = h('button', { type: 'button', class: 'b', onclick: () => { pon(res.hidden); if (!res.hidden) anotar(sec, { recuerdo: Date.now() }); cambio(); } }, 'Comparar'); res.abrir = () => pon(true); n.append(h('div', { class: 'det-pie' }, h('button', { type: 'button', class: 'b lleno', onclick: () => abrirCuaderno(sec) }, 'Abrir una hoja'), b)); }
 
 // ---------- ejercicios ----------
 export const ESTADOS = { nuevo: 'Sin empezar', curso: 'En curso', huecos: 'Con huecos', error: 'Con un error', bien: 'Correcta' };
@@ -79,7 +81,7 @@ export async function abrirSeccion(raiz, sec, ancla, { abrirCuaderno }) {
   // posición: se guarda el primer bloque visible, que no depende del tamaño de letra ni del dispositivo
   const hijos = () => [...cuerpo.children, ...fin.children], esPreciso = e => e?.classList.contains('preciso'), fijos = () => hijos().filter(e => !esPreciso(e)); let r = 0; // los enunciados precisos no cuentan: así una posición guardada sigue valiendo aunque se añadan
   const recordar = () => { if (r) return; r = setTimeout(() => { r = 0; if (abierta?.sec !== sec) return; let b = abierta.vista.bloque(); while (esPreciso(b)) b = b.previousElementSibling; const i = fijos().indexOf(b); if (i < 0) return; try { localStorage.setItem('v-pos', JSON.stringify({ sec, i, t: Date.now() })); localStorage.setItem('v-pos-' + sec, i); } catch { /* sin almacenamiento */ } }, 700); };
-  abierta.ir = (a, suave) => { const e = a && document.getElementById(`dc-${sec}-${a}`); if (e) { e.closest('.preciso')?.abrir(); const c = e.closest('[hidden]'); if (c) c.hidden = false; abierta.vista.irA(e, suave); e.classList.add('senalado'); setTimeout(() => e.classList.remove('senalado'), 1800); } else if (!a && suave) abierta.vista.irA(null, true); };
+  abierta.ir = (a, suave) => { const e = a && document.getElementById(`dc-${sec}-${a}`); if (e) { destapar(e); abierta.vista.irA(e, suave); e.classList.add('senalado'); setTimeout(() => e.classList.remove('senalado'), 1800); } else if (!a && suave) abierta.vista.irA(null, true); };
   const modo = () => { const e = abierta.vista?.pieza(), libro = ajustes.modo === 'paginas'; abierta.vista?.soltar(); document.documentElement.classList.toggle('paginado', libro); abierta.vista = libro ? new Paginas(marco, art, hijos, recordar) : new Corrida(art, hijos, recordar); abierta.figs.mirar(libro ? marco : null); if (e) abierta.vista.irA(e); }; modo();
   const baja = [alAjustar(cambio), alSuceder('ajustes', c => { if ('estudio' in c) repintar.forEach(f => f()); precisos(c); if ('precisos' in c) cambio(); if ('modo' in c) modo(); if ('tam' in c || 'estudio' in c) cambio(); }), alSuceder('doc', ({ col, id }) => { if (col === 'progreso' && id === sec) pintaLeida(); if (col === 'intentos') { const v = art.querySelector('.ejercicios'); v?.replaceWith(listaEjercicios(sec)); } })];
   abierta.soltar = () => { baja.forEach(f => f()); clearTimeout(r); abierta.vista.soltar(); abierta.figs.soltar(); document.documentElement.classList.remove('paginado'); };
