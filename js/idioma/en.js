@@ -274,5 +274,17 @@ export default {
   'Los trozos llenan el cuadrado una sola vez. Cada punto tiene una sola preimagen: es un difeomorfismo.': 'The pieces fill the square just once. Each point has a single preimage: it is a diffeomorphism.',
   'Los trozos llenan el cuadrado una sola vez. Es un difeomorfismo, e invierte la orientación.': 'The pieces fill the square just once. It is a diffeomorphism, and it reverses the orientation.',
   'El paralelogramo tiene área {0} y contiene {1} trasladados de <i>q</i>: son las preimágenes. Recoge los trozos en el cuadrado unidad.': 'The parallelogram has area {0} and contains {1} translates of <i>q</i>: they are the preimages. Gather the pieces in the unit square.',
-  'Los trozos cubren el cuadrado {0} veces. Cada punto tiene {1} preimágenes, una en cada hoja.': 'The pieces cover the square {0} times. Each point has {1} preimages, one on each sheet.'
+  'Los trozos cubren el cuadrado {0} veces. Cada punto tiene {1} preimágenes, una en cada hoja.': 'The pieces cover the square {0} times. Each point has {1} preimages, one on each sheet.',
+  'máx': 'max',
+  'sillas': 'saddles',
+  'mín': 'min',
+  'Género dos': 'Genus two',
+  'deformar la superficie': 'deform the surface',
+  'marcar también los puntos con N = −ν': 'mark the points with N = −ν as well',
+  'Dirección ν': 'Direction ν',
+  'Puntos con normal ν: {0}. Lleva <i>ν</i> al otro lado de la curva ocre. ¿Cuántos aparecen o desaparecen, y con qué signos?': 'Points with normal ν: {0}. Take <i>ν</i> to the other side of the ocher curve. How many appear or disappear, and with which signs?',
+  'Las curvas grabadas son curvas de nivel de la altura en la dirección de <i>ν</i>. Alrededor de los puntos rojos se cierran, y en los azules se cruzan.': 'The engraved curves are level curves of the height in the direction of <i>ν</i>. They close up around the red points, and they cross at the blue ones.',
+  'Toda una curva de puntos tiene esta normal: <i>ν</i> es un valor crítico de <i>N</i>. Mueve <i>ν</i> o deforma la superficie.': 'A whole curve of points has this normal: <i>ν</i> is a critical value of <i>N</i>. Move <i>ν</i> or deform the surface.',
+  'En la esfera unidad <i>N</i> es la identidad, y cada normal aparece una sola vez.': 'On the unit sphere <i>N</i> is the identity, and each normal appears just once.',
+  'En el toro de revolución, la curva <i>K</i> = 0 son dos paralelos, y <i>N</i> lleva cada uno a un solo punto de la esfera.': 'On the torus of revolution, the curve <i>K</i> = 0 consists of two parallels, and <i>N</i> takes each of them to a single point of the sphere.'
 };

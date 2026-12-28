@@ -11,6 +11,7 @@ import { T as tr } from '../idioma/idioma.js';
 import { PI, grados, sobre, circulo, movil, alFrente } from './comun.js';
 import './cap3-campos.js';
 import './cap3-minimas.js';
+import './cap3-fondo.js';
 
 export const TIPOS = { eliptico: 'elíptico', hiperbolico: 'hiperbólico', parabolico: 'parabólico', plano: 'plano' };
 /** f: fórmula; D: dominio; cierra: parámetros periódicos; sg: orientación; q: punto inicial; r, c, el, az: encuadre; p: paso de la cuadrícula. */
