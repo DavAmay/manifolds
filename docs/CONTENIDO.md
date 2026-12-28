@@ -43,6 +43,7 @@ Un bloque tiene un solo título, que puede llevar fórmulas. La cita del libro e
 | `demostracion` | Se abre por partes | `--- idea`, `--- esqueleto` (opcional), `--- prueba` con pasos separados por `+++` |
 | `antes`, `detente` | Preguntas con respuesta escondida | `--- respuesta` |
 | `fondo` | Pregunta de fondo, al final de la sección | una o más `--- pista`, `--- respuesta` |
+| `preciso` | Enunciado preciso, detrás del párrafo que lo enlaza | `--- porque` |
 | `recuerdo` | La hoja en blanco del final | `--- compara` |
 | `puente` | Qué queda de esto en una variedad | |
 | `figura id caso modo clave=valor` | Una figura; el texto es el pie. Las claves son los nombres de sus controles | |
@@ -50,6 +51,27 @@ Un bloque tiene un solo título, que puede llevar fórmulas. La cita del libro e
 | `nota`, `errata` | Avisos | |
 
 Macros propias: `\x`, `\y`, `\R`, `\ip{u}{v}`, `\norma{u}`, `\parc{f}{x}`, `\azul{}`, `\rojo{}`, `\verde{}`. Azul es $u$ y la tangente; rojo, $v$, la normal y la curvatura; verde, la binormal, la torsión y $N$.
+
+### Enunciados precisos
+
+Toda afirmación dicha con palabras lleva un enlace que abre, debajo de su párrafo, lo mismo en notación matemática y con su comprobación:
+
+```
+En un plano hay dos sentidos de giro. […] [[+p-orientacion|dos bases están **igualmente orientadas** si …]]. Una parametrización […]
+
+:::preciso Título sin fórmulas | #p-orientacion | dC p. 11
+Los objetos, los cuantificadores y la afirmación, con la notación de la sección.
+--- porque
+La demostración completa. Si no se demuestra aquí, el teorema exacto y dónde está (libro y página).
+:::
+```
+
+- El id empieza por `p-`. El bloque va justo detrás del párrafo o de la lista (y de la fórmula destacada en la que siga la frase). Cada enlace abre un solo bloque, y cada bloque tiene un solo enlace.
+- La frase enlazada no lleva `|` ni `]`, tampoco dentro de una fórmula. El signo de puntuación que la sigue se une solo al enlace.
+- El texto tiene que entenderse sin abrir ninguno. El enunciado preciso no añade ideas: dice qué son los objetos, para todo qué, existe qué, y en qué orden.
+- No se enlaza dentro de los pies de figura, los pasos guiados, los títulos ni otro enunciado preciso (ahí se usan referencias normales, `[[p-signo|tiene signo constante]]`).
+- Si la comprobación es un ejercicio del libro, no se resuelve: se dice cuál es.
+- En el taller es `#pre-<sección>-<id>`. El ajuste «Enunciados precisos» del panel Aa los deja siempre abiertos.
 
 ### Preguntas de fondo
 

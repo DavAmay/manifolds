@@ -2,7 +2,7 @@
 import { h, lit, area, dia, hoy, duracion, fecha, estudiar } from './dom.js';
 import { T } from '../idioma/idioma.js';
 import { almacen, alSuceder } from './plataforma.js';
-import { cargar, tarjetasDe, html, linea, doc, ejercicio, pregunta } from './contenido.js';
+import { cargar, tarjetasDe, html, linea, doc, ejercicio, pregunta, preciso } from './contenido.js';
 import { SECCIONES, seccion } from './indice.js';
 
 /** Próximo intervalo en días. Acertar lo multiplica por ~2,3; a medias lo mantiene; fallar vuelve a mañana. */
@@ -24,7 +24,7 @@ export async function vistaRepaso(raiz) {
   const viejos = almacen.lista('intentos').filter(a => a.estado === 'bien' && Date.now() - a._t > 21 * 864e5).slice(0, 4); if (viejos.length) hoja.append(h('section', {}, h('h2', {}, 'Vuelve a demostrarlo'), h('p', {}, 'Hace más de tres semanas que resolviste estos. Hazlos otra vez en una hoja nueva, sin mirar la anterior.'), h('ul', { class: 'lista-simple' }, viejos.map(a => h('li', {}, h('a', { href: '#' + a.obj }, nombreDe(a.obj)))))));
   hoja.append(bitacora());
 }
-export function nombreDe(obj) { let m = /^ej-(\d+-\d+)-(\d+)$/.exec(obj); if (m) { const e = ejercicio(`${m[1]}-${m[2]}`); return T`§${m[1]}, ejercicio ${m[2]}` + (e ? ': ' + e.tema.replace(/\$[^$]*\$/g, x => x.slice(1, -1)) : ''); } m = /^dem-(\d+-\d+)-(.+)$/.exec(obj); if (m) return T`§${m[1]}, demostración`; m = /^preg-(\d+-\d+)-(.+)$/.exec(obj); const q = m && pregunta(m[1], m[2]); return q ? `§${m[1]}: ${q.titulo.replace(/\$/g, '')}` : obj; }
+export function nombreDe(obj) { let m = /^ej-(\d+-\d+)-(\d+)$/.exec(obj); if (m) { const e = ejercicio(`${m[1]}-${m[2]}`); return T`§${m[1]}, ejercicio ${m[2]}` + (e ? ': ' + e.tema.replace(/\$[^$]*\$/g, x => x.slice(1, -1)) : ''); } m = /^dem-(\d+-\d+)-(.+)$/.exec(obj); if (m) return T`§${m[1]}, demostración`; m = /^(preg|pre)-(\d+-\d+)-(.+)$/.exec(obj); const q = m && (m[1] === 'pre' ? preciso : pregunta)(m[2], m[3]); return q ? `§${m[2]}: ${q.titulo.replace(/\$/g, '')}` : obj; }
 
 export function bitacora() {
   const L = new Map(almacen.lista('bitacora').map(b => [b.id, b.s || {}])), dias = []; for (let i = 27; i >= 0; i--) { const d = Date.now() - i * 864e5, k = hoy(d), s = Object.values(L.get(k) || {}).reduce((a, b) => a + b, 0); dias.push([d, s]); } const max = Math.max(3600, ...dias.map(x => x[1])), semana = dias.slice(-7).reduce((a, x) => a + x[1], 0);

@@ -1,6 +1,7 @@
 // El lugar de lectura. El texto cambia de medida mientras se lee: una figura que se monta, el iPad que gira, otro tamaño
 // de letra, una respuesta que se abre. Aquí se recuerda qué hay arriba del todo y se vuelve ahí, tanto en el texto corrido
-// como en el libro de páginas. Las dos clases tienen la misma forma: bloque(), pieza(), irA(e), recalcular() y soltar().
+// como en el libro de páginas. Las dos clases tienen la misma forma: bloque(), pieza(), irA(e), recalcular(), soltar() y, para
+// lo que se abre debajo de un párrafo, descubrir(e), que lo deja a la vista, y quedar(e), que al cerrarlo vuelve a su enlace.
 import { h, icono } from './dom.js';
 import { T } from '../idioma/idioma.js';
 
@@ -36,6 +37,9 @@ export class Corrida {
     if (!e) { scrollTo({ top: 0, behavior: suave && !quieto() ? 'smooth' : 'auto' }); return; } const lejos = Math.abs(e.getBoundingClientRect().top - ARRIBA) > innerHeight * 1.6;
     if (suave && !lejos && !quieto()) { this.yendo = e; this.llegar(); e.scrollIntoView({ block: 'start', behavior: 'smooth' }); } else { e.scrollIntoView({ block: 'start' }); this.marcar(e); }
   }
+  /** Si lo que se acaba de abrir queda por debajo de la pantalla, sube lo justo para que se vea empezar. */
+  descubrir(e) { this.marcar(); const r = e.getBoundingClientRect(), d = r.top + Math.min(r.height, innerHeight * .45) - innerHeight + 24; if (d > 0 && r.top - d > ARRIBA + 60) scrollBy({ top: d, behavior: quieto() ? 'auto' : 'smooth' }); }
+  quedar(e) { const r = e.getBoundingClientRect(); if (r.top < LINEA || r.top > innerHeight - 40) e.scrollIntoView({ block: 'center' }); this.marcar(); }
   llegar() { clearTimeout(this.t); this.t = setTimeout(() => { const e = this.yendo; this.yendo = null; if (e && Math.abs(e.getBoundingClientRect().top - ARRIBA) > 2) e.scrollIntoView({ block: 'start' }); this.marcar(e); }, 160); }
   soltar() { this.ro.disconnect(); clearTimeout(this.t); removeEventListener('scroll', this.sc); for (const t of ['wheel', 'touchstart', 'keydown']) removeEventListener(t, this.gesto); document.documentElement.style.overflowAnchor = ''; }
 }
@@ -92,6 +96,8 @@ export class Paginas {
   enMarcha() { this.moviendo = true; clearTimeout(this.t); this.t = setTimeout(() => { if (this.tocando) return; this.moviendo = false; this.meta = null; if (this.pendiente) this.recalcular(); }, 140); }
   ir(p, suave) { p = this.tope(p); this.lugar = this.primero(p); this.saltar(p, suave); }
   irA(e, suave) { const p = e ? Math.max(0, this.desde(e)) : 0; this.lugar = p ? { e, k: 0 } : null; this.saltar(p, suave && Math.abs(p - this.actual) < 2); }
+  descubrir(e) { this.contar(); this.volver(); if (this.desde(e) > this.actual) this.irA(e, true); }
+  quedar(e) { this.contar(); const p = Math.max(0, this.desde(e)); if (p !== this.actual) this.irA(e); else this.ir(p); }
   tope(p) { return Math.max(0, Math.min(this.total - 1, p)); }
   saltar(p, suave) { p = this.tope(p); suave &&= p !== this.actual && !quieto(); this.meta = suave ? p : null; if (suave) this.enMarcha(); else { this.actual = p; this.pinta(); } this.m.scrollTo({ left: p * this.W, behavior: suave ? 'smooth' : 'auto' }); }
   pinta() { this.num.textContent = T`página ${Math.min(this.actual + 1, this.total)} de ${this.total}`; }

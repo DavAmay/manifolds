@@ -292,5 +292,17 @@ export default {
   'Aquí termina el hilo «{0}»': 'The thread “{0}” ends here',
   'Adónde lleva': 'Where it leads',
   'También está en «{0}»': 'Also on “{0}”',
-  'Verlas todas, ordenadas en hilos': 'See them all, arranged in threads'
+  'Verlas todas, ordenadas en hilos': 'See them all, arranged in threads',
+  'Enunciado preciso': 'Precise statement',
+  'Comprobación': 'Verification',
+  '¿Cómo lo comprobarías?': 'How would you verify it?',
+  'Ver la comprobación': 'See the verification',
+  'Ocultar la comprobación': 'Hide the verification',
+  'Comprobarlo en el taller': 'Verify it in the workshop',
+  'Un enunciado preciso del texto. Comprueba todo lo que afirma.': 'A precise statement from the text. Verify everything it claims.',
+  'Enunciados precisos': 'Precise statements',
+  'Al tocar la frase': 'When I tap',
+  'Siempre abiertos': 'Always open',
+  'Comprueba lo que lees': 'Verify what you read',
+  'Las frases con una flecha azul se abren. Debajo aparece lo mismo en notación matemática y, si la pides, su comprobación. También puedes escribirla tú y enviarla a revisión.': 'Sentences with a blue arrow open up. Below them you see the same thing in mathematical notation and, if you ask for it, its verification. You can also write it yourself and send it for review.'
 };

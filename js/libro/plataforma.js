@@ -135,7 +135,7 @@ export async function importar(o) {
 }
 
 // ---------- preferencias de este dispositivo ----------
-const PREDET = { idioma: 'es', lectura: 'auto', tam: 19, modo: 'corrido', estudio: 'activo', dedo: true, papel: 'cuadros' };
+const PREDET = { idioma: 'es', lectura: 'auto', tam: 19, modo: 'corrido', estudio: 'activo', precisos: 'tocar', dedo: true, papel: 'cuadros' };
 let pref = { ...PREDET }; try { pref = { ...PREDET, ...JSON.parse(localStorage.getItem('v-pref') || '{}') }; } catch { /* almacenamiento bloqueado */ }
 export const ajustes = { ...pref }; export const ajustar = c => { Object.assign(ajustes, c); try { localStorage.setItem('v-pref', JSON.stringify(ajustes)); } catch { /* idem */ } avisar('ajustes', c); };
 export const nuevoId = (p = '') => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

@@ -9,6 +9,7 @@ Por ahora están completos los capítulos 1 (curvas), 2 (superficies regulares) 
 
 - **Lector**, de corrido o por páginas, con demostraciones que se abren por partes: idea, esqueleto y prueba paso a paso.
 - **Figuras** calculadas en vivo a partir de sus fórmulas, con derivadas exactas. Las de aplicaciones muestran a la vez las dos superficies, sus cartas y sus planos tangentes. Un programa comprueba en cada una las propiedades de las que habla su texto.
+- **Enunciados precisos.** Las afirmaciones dichas con palabras llevan un enlace que abre debajo lo mismo en notación matemática, con sus cuantificadores y su comprobación. También se pueden comprobar en el taller y pedir su revisión.
 - **Preguntas de fondo** al final de cada sección, con pistas y respuesta, que relacionan lo que se acaba de leer con la topología y la teoría de grupos. Se pueden trabajar en el taller y pedir su revisión. Siete **hilos** las recorren de un capítulo a otro: cada uno sigue una idea.
 - **Ejercicios guiados** de cálculo, paso a paso, que la propia página comprueba y en los que reconoce los errores más comunes; y ejercicios de práctica generados al azar.
 - **Taller** para resolver ejercicios a mano, con teclado o con fotos, con pistas que tardan en abrirse y revisión de Claude.

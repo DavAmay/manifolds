@@ -10,6 +10,8 @@
 //   :::practica id            ejercicio con datos al azar (js/libro/practica.js)
 //   :::figura id caso1,caso2 modo   una figura, con los casos y el modo que admita (js/figuras/diagrama.js)
 //   :::fondo Título | #id | ~grupos   pregunta de fondo, con «--- pista» (una o varias) y «--- respuesta»; se trabaja en el taller como #preg-…
+//   [[+p-id|frase]]             una afirmación dicha con palabras. Al tocarla se abre, debajo de su párrafo, el bloque que va detrás de él:
+//   :::preciso Título | #p-id | dC p. 103   lo mismo en notación matemática, con «--- porque» (la comprobación); en el taller es #pre-…
 import { texHTML, texLinea } from '../escena/formula.js';
 import { T, idioma } from '../idioma/idioma.js';
 
@@ -74,6 +76,7 @@ export function enLinea(s, ctx = {}) {
   s = s.replace(/\$([^$]+)\$([.,;:!?)»”…]*)/g, (_, t, p) => { t = t.replace(/\n/g, ' '); ctx.formulas?.push(t); return G(texLinea(t, p)); });
   s = s.replace(/`([^`\n]+)`/g, (_, t) => G(`<code>${escapar(t)}</code>`));
   s = escapar(s);
+  s = s.replace(/\[\[\+([\w-]+)\|([^\]]+)\]\]([.,;:)»”?!]*)/g, (_, id, u, signo) => { const t = u + signo; if (!ctx.precisos) return t; const a = ctx.sec ? `dc-${ctx.sec}-${id}` : id; return G(`<a class="pre" role="button" aria-expanded="false" aria-controls="${a}" href="#${ctx.raiz || ''}${a}">`) + t + G('</a>'); });
   s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, id, txt) => G(ctx.ref ? ctx.ref(id, txt) : txt || id));
   s = s.replace(/\[([^\]]+)\]\((https:[^)\s]+|#[^)\s]*)\)/g, (_, t, u) => G(`<a href="${u}"${u[0] === '#' ? '' : ' target="_blank" rel="noopener"'}>${enteros(t)}</a>`));
   s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>');
@@ -108,6 +111,7 @@ export function aHTML(bloques, ctx = {}) {
       case 'errata': return `<section class="errata" id="${id}"><p class="e-cab"><b>${T('Errata del libro')}</b>${margen}</p>${todo(p.texto)}</section>`;
       case 'guiado': return `<section class="guiado" id="${id}" data-guiado="${escapar(b.id)}"><p class="det-cab"><b>${T('Paso a paso')}</b>${b.titulo ? ` <span class="e-tit">${li(b.titulo)}</span>` : ''}</p>${todo(p.texto)}<ol class="g-pasos">${b.partes.filter(x => x.nombre === 'paso').map(x => { const B = x.pasos.flat(), d = datosDePaso(B, li); return `<li class="g-paso" data-paso="${escapar(JSON.stringify(d))}">${H(B.filter(z => z.t !== 'campo'))}</li>`; }).join('')}</ol></section>`;
       case 'practica': return `<section class="guiado practica" id="${id}" data-practica="${escapar(b.titulo.split(/\s+/)[0])}"><p class="det-cab"><b>${T('Practica')}</b></p>${todo(p.texto)}</section>`;
+      case 'preciso': return ctx.precisos ? `<section class="preciso" id="${id}" data-preciso="${escapar(b.id)}" hidden><p class="pre-cab"><b>${T('Enunciado preciso')}</b>${b.titulo ? ` <span class="e-tit">${li(b.titulo)}</span>` : ''}${margen}</p>${todo(p.texto)}${p.porque ? `<div class="pre-por" data-parte="porque"><p class="demo-et">${T('Comprobación')}</p>${todo(p.porque)}</div>` : ''}</section>` : '';
       case 'nota': return `<section class="nota-al" id="${id}">${b.titulo ? `<p class="e-cab"><b>${li(b.titulo)}</b>${margen}</p>` : margen}${todo(p.texto)}</section>`;
     }
     throw new Error(`tipo de bloque desconocido «${b.tipo}» (línea ${b.linea})`);
@@ -122,7 +126,7 @@ export function datosDePaso(bloques, li) {
   return d;
 }
 
-/** Texto plano aproximado de un documento (para enviarlo a Claude como contexto). */
+/** Texto plano aproximado de un documento (para enviarlo a Claude como contexto). Los enunciados precisos van aparte. */
 export function aTexto(bloques) {
-  return bloques.filter(b => b.t !== 'campo' || b.k === 'respuesta').map(b => b.t === 'campo' ? `${T('Respuesta')}: ${b.v}` : b.t === 'parrafo' ? b.texto : b.t === 'formula' ? `$$${b.tex}$$` : b.t === 'titulo' ? `\n## ${b.texto}` : b.t === 'lista' ? b.items.map(x => '- ' + x).join('\n') : b.t === 'tabla' ? b.filas.map(f => f.join(' | ')).join('\n') : `[${b.nombre || b.tipo}${b.num ? ' ' + b.num : ''}${b.titulo ? ': ' + b.titulo : ''}]\n` + b.partes.map(p => (p.nombre ? `(${p.nombre}) ` : '') + p.pasos.map(aTexto).join('\n')).join('\n')).join('\n\n');
+  return bloques.filter(b => b.tipo !== 'preciso' && (b.t !== 'campo' || b.k === 'respuesta')).map(b => b.t === 'campo' ? `${T('Respuesta')}: ${b.v}` : b.t === 'parrafo' ? b.texto : b.t === 'formula' ? `$$${b.tex}$$` : b.t === 'titulo' ? `\n## ${b.texto}` : b.t === 'lista' ? b.items.map(x => '- ' + x).join('\n') : b.t === 'tabla' ? b.filas.map(f => f.join(' | ')).join('\n') : `[${b.nombre || b.tipo}${b.num ? ' ' + b.num : ''}${b.titulo ? ': ' + b.titulo : ''}]\n` + b.partes.map(p => (p.nombre ? `(${p.nombre}) ` : '') + p.pasos.map(aTexto).join('\n')).join('\n')).join('\n\n');
 }
