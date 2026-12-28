@@ -52,6 +52,9 @@ svg{display:block}
 .fila.partida .katex-base{padding-block:.12em}
 x-tex.nb{font-size:calc(1em*var(--fx,1))}
 x-tex.suelta .katex-html{white-space:normal}
+/* KaTeX apoya cada raíz, índice y fracción en un puntal invisible de hasta 3em. Sin esto, esa franja se queda con los toques de los renglones de encima. */
+x-tex .vlist>span{pointer-events:none}
+x-tex .vlist>span>:not(.pstrut){pointer-events:auto}
 .m-azul{color:var(--azul)}.m-rojo{color:var(--rojo)}.m-verde{color:var(--verde)}.m-ocre{color:var(--ocre)}.m-tenue{color:var(--tinta-3)}
 [hidden]{display:none!important}
 .solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
