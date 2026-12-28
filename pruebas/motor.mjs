@@ -119,6 +119,12 @@ for (const m of ['cos(', '2+*3', '(1,2', 'x$', 'si(t>0,1)']) { let e = null; try
   const lazo = n => levantar(Array.from({ length: 401 }, (_, i) => { const a = n * PI * i / 400; return [Math.cos(a), 0, 0, Math.sin(a)]; })); for (const n of [1, 2, 3]) { cerca('final del lazo', lazo(n).at(-1)[0], (-1) ** n); igual('cruces', enBola(lazo(n)).cruces.length, n); }
   const a = [0, 0, 1, 0], uno = [1, 0, 0, 0]; for (const c of [0, .3, .8, 1]) { const L = lazo(2).map(x => contraer(x, c, a)); cerca('la homotopía fija los extremos', d4(L[0], uno) + d4(L.at(-1), uno), 0); if (c === 1) cerca('lazo contraído', Math.max(...L.map(x => d4(x, uno))), 0); }
 }
+// --- la inversión x ↦ x/|x|² convierte dN en |x|² dN − 2⟨x, N⟩ id: conserva las direcciones principales
+{
+  const X = ['u + 3/2', 'v - 1/3', '1 + u^2 v - 0.4 v^2 + u/3'], r2 = '(' + X.map(x => `(${x})^2`).join(' + ') + ')', D = { u: [-1, 1], v: [-1, 1] }, A = new Superficie(`(${X.join(', ')})`, D), B = new Superficie(`(${X.map(x => `(${x})/${r2}`).join(', ')})`, D);
+  const dN = z => { const d = z.E * z.G - z.F ** 2; return [z.F * z.f - z.G * z.e, z.F * z.g - z.G * z.f, z.F * z.e - z.E * z.f, z.F * z.f - z.E * z.g].map(x => x / d); };
+  for (const [u, v] of [[.31, -.62], [-.8, .45], [.77, .9]]) { const a = A.en(u, v), b = B.en(u, v), q = punto(a.x, a.x), c = punto(a.x, a.N), s = Math.sign(punto(resta(a.N, a.x.map(z => 2 * c / q * z)), b.N)), P = dN(a), Q = dN(b); cerca('dN tras la inversión', Math.hypot(...Q.map((z, i) => s * z - q * P[i] + (i % 3 ? 0 : 2 * c))), 0); }
+}
 // --- grado de la aplicación de Gauss
 {
   const PI = Math.PI, base = (f, a, b, n, m) => ({ pos: new Superficie(f, { u: a, v: b }).malla(n, m).pos, idx: indices(n, m) }), es = base('(sin(u) cos(v), sin(u) sin(v), cos(u))', [0, PI], [0, 2 * PI], 48, 72), to = base('((5/4 + cos(u)/2) cos(v), (5/4 + cos(u)/2) sin(v), sin(u)/2)', [0, 2 * PI], [0, 2 * PI], 40, 80), dirs = Array.from({ length: 40 }, (_, i) => { const z = 1 - (2 * i + 1) / 40, r = Math.sqrt(1 - z * z), w = 2.399963 * i; return [r * Math.cos(w), r * Math.sin(w), z]; }), suma = L => L.reduce((s, x) => s + Math.sign(x.K), 0);

@@ -67,6 +67,23 @@ La respuesta completa, con la relación dicha con claridad.
 
 El tema es `~grupos`, `~topología` o `~topología y grupos`, y el `#id` empieza por `f-`. La página pide escribir una conjetura antes de enseñar la respuesta. «Trabajarla en el taller» la abre como un ejercicio más, y la revisión de Claude recibe la respuesta como guía. Si se cita un teorema que todavía no se ha visto, se dice cuál es y dónde está.
 
+### Hilos
+
+`contenido/hilos.md` ordena todas las preguntas de fondo por ideas. Es la página `#hilos`. Cada hilo es un título con `#id`, un párrafo con la pregunta que lo guía, una lista numerada y un párrafo que dice adónde lleva:
+
+```
+## Un grupo que actúa | #accion
+
+¿Qué propiedades de una figura no puede cambiar un grupo de transformaciones?
+
+1. [[1-1/f-klein]]. Una frase con lo que esa pregunta añade a la idea.
+2. [[1-3/f-parametros]]. …
+
+El hilo lleva a los espacios homogéneos (Lee §5.8, p. 240).
+```
+
+Las preguntas van en el orden del curso, y cada una está al menos en un hilo. Al escribir una pregunta nueva hay que ponerla en el suyo, en los dos idiomas: `node pruebas/contenido.mjs` avisa si falta. Al abrir la respuesta de una pregunta, la página ofrece la siguiente de cada uno de sus hilos.
+
 ### Cómo se parten las fórmulas
 
 El navegador no corta ninguna por su cuenta: lo decide `js/escena/formula.js`. Nunca se corta dentro de un paréntesis, de una integral ni de una fracción.

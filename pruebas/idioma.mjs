@@ -41,7 +41,7 @@ function bloques(A, B, d) {
 function valida(fs, d) { for (const t of fs) { nF++; try { katex.renderToString(t, { displayMode: true, throwOnError: true, strict: c => c === 'htmlExtension' ? 'ignore' : 'error', macros: { ...MACROS }, trust: true }); } catch (e) { mal(d, `fórmula: ${e.message.split('\n')[0].slice(0, 160)}  ⟶ ${t.slice(0, 80)}`); } } }
 
 let hechas = 0, pendientes = [];
-for (const id of [...SECCIONES.map(s => s.id), 'apendice']) {
+for (const id of [...SECCIONES.map(s => s.id), 'apendice', 'hilos']) {
   if (solo.length && !solo.includes(id)) continue; const f = `${id}.md`, g = `${id}.ej.md`; if (!hay(`contenido/en/${f}`)) { pendientes.push(id); continue; } hechas++;
   const a = analizar(lee(`contenido/${f}`)), b = analizar(lee(`contenido/en/${f}`)), ctx = { sec: id, ref: () => 'REF', formulas: [] }; numerar(id, analizar(lee(`contenido/en/${f}`)));
   iguales(Object.keys(a.meta).join(), Object.keys(b.meta).join(), id, 'cabecera'); for (const k in a.meta) { iguales(a.meta[k].length, b.meta[k]?.length, id, k); a.meta[k].forEach((x, i) => texto(x, b.meta[k]?.[i] || '', `${id} › ${k} ${i + 1}`)); }

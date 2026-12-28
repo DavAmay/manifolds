@@ -217,6 +217,24 @@ a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .fondo-pista{margin:.9em 0 0;padding:.7em 0 0;border-top:1px dashed color-mix(in srgb,var(--azul) 45%,transparent)}.fondo-pista[hidden]{display:none}
 .det-nota.sola{flex:1 1 100%}
 .det-res{margin-top:.8em;padding-top:.8em;border-top:1px solid color-mix(in srgb,var(--azul) 35%,transparent)}
+/* hilos: una línea a lápiz con un nudo en cada pregunta; donde se tocan dos ideas, el nudo es rojo */
+.hilo{list-style:none;margin:1.3em 0!important;padding:0!important}
+.hilo>li{position:relative;margin:0!important;padding:0 0 1em 34px!important}
+.hilo>li::before{content:"";position:absolute;z-index:1;box-sizing:border-box;left:2px;top:13px;width:18px;height:18px;border:2.5px solid var(--azul);border-radius:50%;background:var(--papel)}
+.hilo>li::after{content:"";position:absolute;left:10px;top:22px;bottom:-22px;border-left:2px solid var(--azul)}
+.hilo>li:last-child::after{border-left-style:dashed;bottom:-.5em}
+.hilo>li.cruce::before{border-color:var(--rojo);box-shadow:inset 0 0 0 2.5px var(--papel);background:var(--rojo)}
+.hilo>li>p{margin:0;text-indent:0}
+.hilo-ir{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;min-height:44px;padding:9px 0 3px;color:var(--tinta);text-decoration:none}
+.hilo-ir .toc-id,.hilo-sig .toc-id{min-width:0;font:500 .86em/1.2 var(--ui)}
+.hilo-tit{font:700 1.16em/1.25 var(--titulo);text-wrap:balance}
+.hilo-ir .hilo-tit{flex:1;color:var(--azul)}
+.hilo-ir:hover .hilo-tit,.hilo-sig:hover .hilo-tit{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+.hilo-otro{display:inline-flex;align-items:center;min-height:44px;font:400 15px/1.35 var(--ui);color:var(--rojo)}
+.hilo-sig{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 14px;min-height:44px;margin-top:.9em;padding:.6em 0 0;border-top:1px solid color-mix(in srgb,var(--azul) 35%,transparent);color:var(--tinta);text-decoration:none}
+.hilo-sig[hidden]{display:none}.hilo-sig+.hilo-sig{margin-top:.6em}
+.hilo-de{grid-column:1;font:400 15px/1.35 var(--ui);color:var(--tinta-2)}.hilo-a{grid-column:1;display:flex;align-items:baseline;gap:9px}.hilo-sig .hilo-tit{color:var(--azul)}
+.hilo-sig .ico{grid-column:2;grid-row:1/3;color:var(--azul)}
 textarea{display:block;width:100%;margin:.75em 0 0;padding:.65em .8em;border:1px solid var(--hilo-2);border-radius:8px;background:var(--papel);font:400 max(16px,.95em)/1.5 var(--letra);color:var(--azul);resize:none;overflow:hidden}
 textarea::placeholder{color:var(--tinta-3);opacity:1}
 textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:transparent}
@@ -274,7 +292,7 @@ textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:trans
 .col-minima .fig-controles{font-size:14px}
 .en-paginas .fig-vistas[data-reparto=columna] .vista:not(:only-child){max-height:calc(var(--alto,700px)*.25)}
 .en-paginas .lamina{break-inside:auto}.en-paginas .lamina figcaption{break-inside:avoid}
-.en-paginas :is(.detente,.recuerdo):not(:has(.det-res:not([hidden]))),.en-paginas :is(.antes,.errata,.nota,tr,.corto,.ej-lista>li,.practica:not(:has(.g-paso))){break-inside:avoid}
+.en-paginas :is(.detente,.recuerdo):not(:has(.det-res:not([hidden]))),.en-paginas :is(.antes,.errata,.nota,tr,.corto,.hilo-sig,.ej-lista>li,.practica:not(:has(.g-paso))){break-inside:avoid}
 /* el pie de un ejercicio guiado ocupa un sitio reservado dentro del último paso, y así nunca queda solo en la página siguiente (Chromium no respeta break-before:avoid aquí) */
 .en-paginas .guiado>:is(.g-pasos,.g-caja){display:flow-root}.en-paginas .guiado .g-paso:last-child{padding-bottom:3.2em}
 .en-paginas .guiado>:is(.g-pasos,.g-caja):has(.g-paso:last-child:not([hidden]))+.g-fin{margin-top:-3.9em}

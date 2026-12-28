@@ -3,7 +3,7 @@ import { analizar, numerar, recorrer, aHTML, aTexto, enLinea, escapar, enteros }
 import { SECCIONES } from './indice.js';
 import { T, idioma } from '../idioma/idioma.js';
 
-let docs = new Map(), todo, lengua;
+let docs = new Map(), losHilos = { presentacion: '', lista: [] }, todo, lengua;
 export function analizarEjercicios(texto, sec) {
   const o = []; let e, k;
   for (const l of texto.replace(/\r/g, '').split('\n')) {
@@ -11,6 +11,15 @@ export function analizarEjercicios(texto, sec) {
     const q = /^(clave|criterio|pista|errata|figura): (.*)$/.exec(l); if (q) { k = q[1]; if (k === 'clave') e.clave = /^s/.test(q[2]); else if (k === 'pista') e.pistas.push(q[2]); else e[k] = q[2]; } else if (l.trim() && k && k !== 'clave') { if (k === 'pista') e.pistas[e.pistas.length - 1] += '\n' + l; else e[k] += '\n' + l; } else if (l.trim()) throw new Error(`${sec}: línea suelta en los ejercicios: ${l.slice(0, 60)}`);
   }
   return o;
+}
+/** Los hilos de contenido/hilos.md: cada uno es una idea que pasa de una pregunta de fondo a otra. */
+export function analizarHilos(t) {
+  const d = analizar(t), lista = []; let H;
+  for (const b of d.bloques) {
+    if (b.t === 'titulo') lista.push(H = { id: b.id, titulo: b.texto, intro: [], pasos: [], fin: [] }); else if (b.t === 'parrafo') H[H.pasos.length ? 'fin' : 'intro'].push(b.texto);
+    else if (b.t === 'lista') for (const x of b.items) { const m = /^\[\[(\d+-\d+)\/(f-[\w-]+)\]\]\. ([\s\S]+)$/.exec(x); if (!m) throw new Error(`hilos: línea mal escrita: ${x.slice(0, 60)}`); H.pasos.push({ sec: m[1], id: m[2], texto: m[3] }); }
+  }
+  return { presentacion: d.meta.objetivo?.[0] || '', lista };
 }
 const leer = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.text(); };
 /** El texto en el idioma elegido o, si aún no está traducido, en español: {t, lengua}. */
@@ -21,13 +30,13 @@ async function leerEjercicios(sec, k) {
   const O = new Map(analizarEjercicios(t.t, sec).map(e => [e.n, e])); return E.map(e => { const o = O.get(e.n); return o ? { ...e, tema: o.tema, errata: o.errata, pistas: o.pistas } : e; });
 }
 export function cargar() {
-  const k = idioma(); if (todo && lengua === k) return todo; lengua = k; const M = new Map();
-  return todo = Promise.all(SECCIONES.map(async s => {
+  const k = idioma(); if (todo && lengua === k) return todo; lengua = k; const M = new Map(); let hs;
+  return todo = Promise.all([leerTexto('hilos.md', k).then(({ t }) => { hs = analizarHilos(t); }).catch(z => console.error('No se pudieron leer los hilos', z)), ...SECCIONES.map(async s => {
     try {
       const [{ t, lengua: l }, e] = await Promise.all([leerTexto(s.id + '.md', k), s.sinEj ? [] : leerEjercicios(s.id, k).catch(() => [])]), d = analizar(t);
       d.id = s.id; d.lengua = l; d.etiquetas = numerar(s.id, d); d.ejercicios = e; M.set(s.id, d);
     } catch (z) { console.error('No se pudo leer la sección', s.id, z); M.set(s.id, { id: s.id, error: z.message, bloques: [], etiquetas: new Map(), ejercicios: [], meta: {} }); }
-  })).then(() => { if (lengua === k) docs = M; });
+  })]).then(() => { if (lengua !== k) return; docs = M; if (hs) losHilos = hs; });
 }
 export const doc = id => docs.get(id);
 
@@ -51,6 +60,9 @@ export function demostracion(sec, id) {
 /** Preguntas de fondo de una sección, en orden, y una de ellas por su id. */
 export const preguntasDe = sec => { const o = [], d = docs.get(sec); if (d) recorrer(d.bloques, b => { if (b.tipo === 'fondo') o.push(b); }); return o; };
 export const pregunta = (sec, id) => preguntasDe(sec).find(b => b.id === id);
+/** Todos los hilos, y los que pasan por una pregunta: {hilo, sigue}, con la pregunta que viene después en cada uno. */
+export const hilos = () => losHilos;
+export const hilosDe = (sec, id) => losHilos.lista.flatMap(hilo => { const i = hilo.pasos.findIndex(p => p.sec === sec && p.id === id); return i < 0 ? [] : [{ hilo, sigue: hilo.pasos[i + 1] }]; });
 /** Tarjetas de repaso que salen del propio texto: enunciados con título, ideas de demostración y preguntas. */
 export function tarjetasDe(sec) {
   const o = [], d = docs.get(sec); let ult = null; if (!d) return o;

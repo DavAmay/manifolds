@@ -286,5 +286,11 @@ export default {
   'Las curvas grabadas son curvas de nivel de la altura en la dirección de <i>ν</i>. Alrededor de los puntos rojos se cierran, y en los azules se cruzan.': 'The engraved curves are level curves of the height in the direction of <i>ν</i>. They close up around the red points, and they cross at the blue ones.',
   'Toda una curva de puntos tiene esta normal: <i>ν</i> es un valor crítico de <i>N</i>. Mueve <i>ν</i> o deforma la superficie.': 'A whole curve of points has this normal: <i>ν</i> is a critical value of <i>N</i>. Move <i>ν</i> or deform the surface.',
   'En la esfera unidad <i>N</i> es la identidad, y cada normal aparece una sola vez.': 'On the unit sphere <i>N</i> is the identity, and each normal appears just once.',
-  'En el toro de revolución, la curva <i>K</i> = 0 son dos paralelos, y <i>N</i> lleva cada uno a un solo punto de la esfera.': 'On the torus of revolution, the curve <i>K</i> = 0 consists of two parallels, and <i>N</i> takes each of them to a single point of the sphere.'
+  'En el toro de revolución, la curva <i>K</i> = 0 son dos paralelos, y <i>N</i> lleva cada uno a un solo punto de la esfera.': 'On the torus of revolution, the curve <i>K</i> = 0 consists of two parallels, and <i>N</i> takes each of them to a single point of the sphere.',
+  'Hilos': 'Threads',
+  'Sigue el hilo «{0}»': 'Follow the thread “{0}”',
+  'Aquí termina el hilo «{0}»': 'The thread “{0}” ends here',
+  'Adónde lleva': 'Where it leads',
+  'También está en «{0}»': 'Also on “{0}”',
+  'Verlas todas, ordenadas en hilos': 'See them all, arranged in threads'
 };

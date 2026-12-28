@@ -12,6 +12,7 @@ import { montarGuiado, montarPractica } from './guiado.js';
 import { Corrida, Paginas } from './lugar.js';
 import { alAjustar } from '../escena/formula.js';
 import { TEMAS } from './marcado.js';
+import { siguientes } from './hilos.js';
 
 export { Figuras };
 export const progreso = sec => almacen.leer('progreso', sec) || {};
@@ -36,8 +37,8 @@ export function montarDemo(n, sec, cambio = () => { }) {
 const NOTAS = [[2, 'La tenía'], [1, 'A medias'], [0, 'No la tenía']];
 export function montarDetente(n, sec, cambio = () => { }) {
   const id = n.dataset.detente, fondo = 'fondo' in n.dataset, pistas = [...n.querySelectorAll('.fondo-pista')], res = n.querySelector('.det-res'), g = progreso(sec).resp?.[id] || {}, pie = h('div', { class: 'det-pie' }), t = area({ valor: g.t || '', etiqueta: fondo ? 'Tu conjetura, en una o dos frases' : 'Escribe tu respuesta, aunque sea en una frase', guardar: v => { if (v !== (g.t || '')) { g.t = v; enMapa(sec, 'resp', id, { t: v }); } } }); let ver = false, np = 0;
-  (pistas[0] || res).before(t); n.append(pie);
-  const pinta = () => { const libre = ajustes.estudio === 'corrida'; t.hidden = libre; res.hidden = !ver; pistas.forEach((p, i) => p.hidden = i >= np); pie.textContent = '';
+  const hs = fondo ? siguientes(sec, id) : []; (pistas[0] || res).before(t); n.append(pie, ...hs);
+  const pinta = () => { const libre = ajustes.estudio === 'corrida'; t.hidden = libre; res.hidden = !ver; hs.forEach(x => x.hidden = !ver); pistas.forEach((p, i) => p.hidden = i >= np); pie.textContent = '';
     if (fondo) { const s = estadoDe(`preg-${sec}-${id}`); pie.append(h('a', { class: 'b' + (ver ? '' : ' lleno'), href: `#preg-${sec}-${id}` }, s === 'nuevo' ? 'Trabajarla en el taller' : 'Seguir en el taller'), ...(s === 'nuevo' ? [] : [h('span', { class: 'ej-est e-' + s }, ESTADOS[s])])); if (!ver && np < pistas.length) pie.append(h('button', { type: 'button', class: 'b', onclick: () => { np++; pinta(); cambio(); } }, np ? 'Otra pista' : 'Una pista')); }
     if (!ver) pie.append(h('button', { type: 'button', class: 'b', onclick: () => { if (!libre && !t.value.trim() && !n.dataset.avisado) { n.dataset.avisado = 1; aviso('Escribe algo primero, aunque tengas dudas: recordar es lo que fija. Si ya lo pensaste, toca otra vez.', 6000); t.focus(); return; } ver = true; pinta(); cambio(); } }, libre ? 'Ver la respuesta' : 'Comparar'));
     else pie.append(h('span', { class: 'det-nota' + (fondo ? ' sola' : '') }, g.n == null ? '¿Cómo te fue?' : 'Anotado.'), ...NOTAS.map(([v, s]) => h('button', { type: 'button', class: 'b chico', 'aria-pressed': String(g.n === v), onclick: () => { g.n = v; enMapa(sec, 'resp', id, { n: v }); calificar(`dc-${sec}-${id}`, sec, v); pinta(); } }, s)), h('button', { type: 'button', class: 'b liso chico', onclick: () => { ver = false; pinta(); cambio(); } }, 'Ocultar')); };

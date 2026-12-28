@@ -27,7 +27,7 @@ const abrirTodo = () => { for (const d of document.querySelectorAll('details')) 
 
 (async () => {
   const { SECCIONES } = await import(pathToFileURL(path.join(__dirname, '../../js/libro/indice.js')));
-  const rutas = pedidas.length ? pedidas : ['portada', ...SECCIONES.map(s => 'dc-' + s.id), 'ej-1-5-7', 'dem-1-5-dem-plana', 'ej-3-3-5', 'taller', 'cuaderno', 'cuaderno-3-2', 'repaso', 'laboratorio', 'apendice'];
+  const rutas = pedidas.length ? pedidas : ['portada', ...SECCIONES.map(s => 'dc-' + s.id), 'ej-1-5-7', 'dem-1-5-dem-plana', 'ej-3-3-5', 'taller', 'cuaderno', 'cuaderno-3-2', 'repaso', 'hilos', 'laboratorio', 'apendice'];
   const n = await abrir(), t = contar();
   await Promise.all(op('anchos', '360,390,834,1180').map(Number).map(async ancho => {
     for (const idioma of op('idiomas', 'es,en')) for (const tam of op('letra', '19,26').map(Number)) {

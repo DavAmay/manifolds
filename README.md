@@ -9,7 +9,7 @@ Por ahora están completos los capítulos 1 (curvas), 2 (superficies regulares) 
 
 - **Lector**, de corrido o por páginas, con demostraciones que se abren por partes: idea, esqueleto y prueba paso a paso.
 - **Figuras** calculadas en vivo a partir de sus fórmulas, con derivadas exactas. Las de aplicaciones muestran a la vez las dos superficies, sus cartas y sus planos tangentes. Un programa comprueba en cada una las propiedades de las que habla su texto.
-- **Preguntas de fondo** al final de cada sección, con pistas y respuesta, que relacionan lo que se acaba de leer con la topología y la teoría de grupos. Se pueden trabajar en el taller y pedir su revisión.
+- **Preguntas de fondo** al final de cada sección, con pistas y respuesta, que relacionan lo que se acaba de leer con la topología y la teoría de grupos. Se pueden trabajar en el taller y pedir su revisión. Siete **hilos** las recorren de un capítulo a otro: cada uno sigue una idea.
 - **Ejercicios guiados** de cálculo, paso a paso, que la propia página comprueba y en los que reconoce los errores más comunes; y ejercicios de práctica generados al azar.
 - **Taller** para resolver ejercicios a mano, con teclado o con fotos, con pistas que tardan en abrirse y revisión de Claude.
 - **Cuaderno**, **repaso espaciado**, **laboratorio** para curvas y superficies propias, y un **apéndice** que explica los modelos.
@@ -29,7 +29,7 @@ y abrir `http://localhost:8000`. No hay compilación ni dependencias que instala
 
 | Carpeta | Contenido |
 | --- | --- |
-| `contenido/` | Textos (`1-5.md`) y guías de los ejercicios (`1-5.ej.md`), en español; la versión en inglés está en `contenido/en/` |
+| `contenido/` | Textos (`1-5.md`) y guías de los ejercicios (`1-5.ej.md`), en español; `hilos.md` ordena las preguntas de fondo; la versión en inglés está en `contenido/en/` |
 | `js/motor/` | Matemática: expresiones, jets, curvas, superficies, curvatura, superficies regladas, SE(3), cuaterniones, grado de una aplicación |
 | `js/escena/` | Dibujo en 3D (WebGL2) y 2D, y controles de las figuras |
 | `js/figuras/` | Las figuras de cada capítulo |

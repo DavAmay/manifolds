@@ -5,7 +5,7 @@ const raiz = new URL('..', import.meta.url), lee = f => readFileSync(new URL(f, 
 const umd = { exports: {} }; new Function('module', 'exports', lee('vendor/katex/katex.min.js'))(umd, umd.exports); const katex = umd.exports; globalThis.window = { katex };
 const { analizar, numerar, recorrer, aHTML, aTexto, enLinea } = await import('../js/libro/marcado.js'), { MACROS } = await import('../js/escena/vista.js');
 const { leerRespuesta, comparar, listaVars, leerDominio } = await import('../js/motor/respuesta.js'), { GENERADORES } = await import('../js/libro/practica.js');
-const { SECCIONES } = await import('../js/libro/indice.js'), { analizarEjercicios } = await import('../js/libro/contenido.js');
+const { SECCIONES } = await import('../js/libro/indice.js'), { analizarEjercicios, analizarHilos } = await import('../js/libro/contenido.js');
 const { leerLamina } = await import('../js/libro/laminas.js'), casos = new Set([...lee('js/figuras/diagrama.js').matchAll(/^  (\w+): \{ n: '/gm)].map(m => m[1])); const figuras = new Set(readdirSync(new URL('js/figuras/', raiz)).flatMap(f => [...lee('js/figuras/' + f).matchAll(/definir\('([\w-]+)'/g)].map(m => m[1])));
 const solo = process.argv.slice(2), fallos = [], docs = new Map(); const mal = (s, m) => fallos.push(`${s}: ${m}`);
 for (const { id } of SECCIONES) {
@@ -13,6 +13,7 @@ for (const { id } of SECCIONES) {
   try { const d = analizar(lee(`contenido/${id}.md`)); d.etiquetas = numerar(id, d); d.ej = existsSync(new URL(`contenido/${id}.ej.md`, raiz)) ? analizarEjercicios(lee(`contenido/${id}.ej.md`), id) : []; docs.set(id, d); } catch (e) { mal(id, e.message); }
 }
 { const d = analizar(lee('contenido/apendice.md')); d.etiquetas = numerar('A', d); d.ej = []; docs.set('apéndice', d); }
+{ const d = analizar(lee('contenido/hilos.md')); d.etiquetas = numerar('H', d); d.ej = []; docs.set('hilos', d); }
 let nF = 0, nR = 0, nE = 0, nG = 0, nQ = 0; const usadas = new Set();
 for (const [sec, d] of docs) {
   const formulas = [], ref = id => { nR++; const [s, k] = id.includes('/') ? id.split('/') : [sec, id]; if (!docs.get(s)?.etiquetas.has(k)) mal(sec, `referencia rota [[${id}]]`); return 'REF'; }, ctx = { sec, ref, formulas };
@@ -34,6 +35,8 @@ for (const [sec, d] of docs) {
   });
   if (!solo.length || solo.includes(sec)) console.log(sec.padEnd(5), String(aTexto(d.bloques).split(/\s+/).length).padStart(6), 'palabras', String(formulas.length).padStart(4), 'fórmulas', String(d.ej.length).padStart(3), 'ejercicios');
 }
+// los hilos pasan por todas las preguntas de fondo, en el orden del curso y sin repetir ninguna en un mismo hilo
+{ const orden = SECCIONES.map(s => s.id), Q = new Set(); for (const [s, d] of docs) recorrer(d.bloques, b => { if (b.tipo === 'fondo') Q.add(`${s}/${b.id}`); }); const vistas = new Set(); try { for (const H of analizarHilos(lee('contenido/hilos.md')).lista) { const L = H.pasos.map(p => `${p.sec}/${p.id}`); if (!H.intro.length || !H.fin.length || L.length < 3) mal('hilos', `«${H.titulo}» no tiene presentación, final o tres preguntas`); if (new Set(L).size !== L.length) mal('hilos', `«${H.titulo}» repite una pregunta`); if (H.pasos.some((p, i) => i && orden.indexOf(p.sec) < orden.indexOf(H.pasos[i - 1].sec))) mal('hilos', `«${H.titulo}» no sigue el orden del curso`); L.forEach(x => { vistas.add(x); if (!Q.has(x)) mal('hilos', `«${x}» no es una pregunta de fondo`); }); } } catch (e) { mal('hilos', e.message); } for (const q of Q) if (!vistas.has(q)) mal('hilos', `la pregunta ${q} no está en ningún hilo`); }
 const V = fallos.filter(f => !solo.length || solo.some(s => f.startsWith(s + ':')));
 for (const f of figuras) if (!usadas.has(f) && !solo.length && !['portada', 'deformacion'].includes(f)) console.log(`aviso: la figura «${f}» no se usa en ningún texto`);
 console.log(`\n${nF} fórmulas, ${nR} referencias, ${nE} ejercicios, ${nG} pasos guiados, ${nQ} preguntas de fondo. ${V.length ? V.length + ' problemas:' : 'Sin problemas.'}`); V.forEach(f => console.log('  ' + f)); process.exit(V.length ? 1 : 0);

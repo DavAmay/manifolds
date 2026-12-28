@@ -1,7 +1,7 @@
 // El modo libro no se salta nada ni deja renglones sueltos, y el lugar de lectura no se pierde: al pasar páginas, al girar el iPad, al cambiar la letra, al volver a una sección.
-//   node pruebas/navegador/lectura.cjs [3-3 1-5 …]
+//   node pruebas/navegador/lectura.cjs [3-3 1-5 …] [--partes=1,4,6]
 const { abrir, contar } = require('./comun.cjs');
-const secs = process.argv.slice(2).filter(x => /^\d-\d$/.test(x)), SECS = secs.length ? secs : ['1-5', '2-3', '3-3', '3-5'], MEDIDAS = [[1180, 820], [820, 1180], [390, 844]];
+const secs = process.argv.slice(2).filter(x => /^\d-\d$/.test(x)), SECS = secs.length ? secs : ['1-5', '2-3', '3-3', '3-5'], MEDIDAS = [[1180, 820], [820, 1180], [390, 844]], PARTES = process.argv.find(x => x.startsWith('--partes='))?.slice(9).split(',').map(Number), va = n => !PARTES || PARTES.includes(n);
 (async () => {
   const w = await abrir(), { di, fin } = contar(); const nueva = (ancho, alto, pref, pos) => w.pagina({ ancho, alto, reducedMotion: 'no-preference', nombre: `${pref.modo} ${ancho}`, pref: { estudio: 'corrida', ...pref }, antes: pos && `for (const [k, v] of ${JSON.stringify(Object.entries(pos))}) localStorage.setItem(k, v)` });
   const lista = async (p, t = 1300) => { await p.waitForSelector('.sec-fin'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(t); }, TROZO = '.texto :is(p,li,h2,h3,tr,figcaption,.fig,.lamina-hueco,x-tex.katex-display)';
@@ -10,7 +10,7 @@ const secs = process.argv.slice(2).filter(x => /^\d-\d$/.test(x)), SECS = secs.l
   const aLaVista = (p, i) => p.evaluate(([q, i]) => { const libro = document.querySelector('.en-paginas'), m = libro?.getBoundingClientRect(), e = document.querySelectorAll(q)[i]; return [...e.getClientRects()].some(r => libro ? r.right > m.left + 4 && r.left < m.right - 4 : r.bottom > 60 && r.top < innerHeight); }, [TROZO, i]);
 
   // 1. al pasar las páginas de una en una se ve todo, y ninguna se salta aunque las figuras se monten por el camino
-  for (const [a, b] of MEDIDAS) for (const sec of SECS) {
+  if (va(1)) for (const [a, b] of MEDIDAS) for (const sec of SECS) {
     const p = await nueva(a, b, { modo: 'paginas' }); await p.goto(`${w.base}#dc-${sec}`); await lista(p); const vistos = new Set(); let antes = 0, saltos = [];
     for (let k = 0; k < 90; k++) {
       const e = await p.evaluate(q => { const m = document.querySelector('.en-paginas').getBoundingClientRect(), L = [...document.querySelectorAll(q)], n = document.querySelector('.pag-pie [role=status]').textContent.match(/\d+/g).map(Number); return { n, v: L.flatMap((e, i) => { const R = [...e.getClientRects()]; if (!R.length) return [i + ':*']; return R.flatMap((r, j) => r.right > m.left + 4 && r.left < m.right - 4 ? [`${i}:${j}`, ...(j === R.length - 1 ? [i + ':fin'] : [])] : []); }), total: L.length }; }, TROZO);
@@ -25,13 +25,13 @@ const secs = process.argv.slice(2).filter(x => /^\d-\d$/.test(x)), SECS = secs.l
     di(!sueltos.length, `${sec} a ${a}×${b}: ${sueltos.slice(0, 4).join(' | ') || 'ningún renglón suelto'}`); await p.context().close();
   }
   // cada página se reconoce por lo primero que hay en ella
-  for (const [a, b] of MEDIDAS) for (const sec of SECS) {
+  if (va(1)) for (const [a, b] of MEDIDAS) for (const sec of SECS) {
     const p = await nueva(a, b, { modo: 'paginas' }); await p.goto(`${w.base}#dc-${sec}`); await lista(p); const mal = await p.evaluate(async () => { const { Paginas } = await import('/js/libro/lugar.js'), f = Paginas.prototype.saltar; let yo; Paginas.prototype.saltar = function (...a) { yo = this; return f.apply(this, a); }; document.querySelector('.pag-pie button:last-child').click(); Paginas.prototype.saltar = f; await new Promise(r => setTimeout(r, 900)); const L = []; for (let p = 0; p < yo.total; p++) { yo.ir(p); const e = yo.lugar; yo.volver(); if (yo.actual !== p) L.push(`${p}->${yo.actual} ${e?.e?.tagName} ${e?.r?.startContainer.textContent.slice(0, 20)}`); } return L; });
     di(!mal.length, `${sec} a ${a}×${b}: ${mal.slice(0, 5).join(' | ') || 'cada página se reconoce'}`); await p.context().close();
   }
   // 2. dos toques seguidos avanzan dos páginas
-  { const p = await nueva(1180, 820, { modo: 'paginas' }); await p.goto(`${w.base}#dc-3-3`); await lista(p); const b = p.getByRole('button', { name: 'Página siguiente' }); await b.click(); await b.click(); await p.waitForTimeout(1300); const e = await arriba(p); di(e.pag === 3, `dos toques seguidos llevan a la página 3 (${e.pag})`); await p.context().close(); }
-  for (const modo of ['paginas', 'corrido']) {
+  if (va(2)) { const p = await nueva(1180, 820, { modo: 'paginas' }); await p.goto(`${w.base}#dc-3-3`); await lista(p); const b = p.getByRole('button', { name: 'Página siguiente' }); await b.click(); await b.click(); await p.waitForTimeout(1300); const e = await arriba(p); di(e.pag === 3, `dos toques seguidos llevan a la página 3 (${e.pag})`); await p.context().close(); }
+  if (va(3)) for (const modo of ['paginas', 'corrido']) {
     // 3. volver a la sección, seguir un enlace, girar, cambiar la letra y cambiar de modo
     for (const [a, b] of MEDIDAS.slice(0, 2)) {
       let p = await nueva(a, b, { modo }, { 'v-pos-3-3': 40 }); await p.goto(`${w.base}#dc-3-3`); await lista(p, 2500);
@@ -45,14 +45,19 @@ const secs = process.argv.slice(2).filter(x => /^\d-\d$/.test(x)), SECS = secs.l
     }
   }
   // 4. en el texto corrido, montar figuras por encima no mueve lo que se lee
-  { const p = await nueva(820, 1180, { modo: 'corrido' }, { 'v-pos-3-5': 70 }); await p.goto(`${w.base}#dc-3-5`); await lista(p, 2500); let peor = 0; for (let k = 0; k < 14; k++) { const x = await arriba(p), y0 = await p.evaluate(() => scrollY); await p.mouse.move(400, 600); await p.mouse.wheel(0, -500); await p.waitForTimeout(500); const [y, s] = await p.evaluate(([q, i]) => [document.querySelectorAll(q)[i].getClientRects()[0]?.top, scrollY], [TROZO, x.i]); if (s > 0) peor = Math.max(peor, y - x.y - 500, x.y - y); } di(peor < 4, `al subir por el texto, las figuras que se montan no lo mueven (${peor.toFixed(1)} px)`); await p.context().close(); }
+  if (va(4)) { const p = await nueva(820, 1180, { modo: 'corrido' }, { 'v-pos-3-5': 70 }); await p.goto(`${w.base}#dc-3-5`); await lista(p, 2500); let peor = 0, vistos = 0; for (let k = 0; k < 14; k++) { const x = await arriba(p); await p.evaluate(([q, i]) => { window.guia = document.querySelectorAll(q)[i]; }, [TROZO, x.i]); await p.mouse.move(400, 600); await p.mouse.wheel(0, -500); await p.waitForTimeout(500); const [y, s] = await p.evaluate(() => [window.guia.getClientRects()[0]?.top, scrollY]); if (s > 0 && y != null) { vistos++; peor = Math.max(peor, y - x.y - 500, x.y - y); } } di(peor < 4 && vistos > 8, `al subir por el texto, las figuras que se montan no lo mueven (${peor.toFixed(1)} px, ${vistos} pasos)`); await p.context().close(); }
   // 5. al abrir una respuesta en el modo libro, la pregunta se queda donde estaba
-  for (const [a, b] of MEDIDAS.slice(0, 2)) {
+  if (va(5)) for (const [a, b] of MEDIDAS.slice(0, 2)) {
     const p = await nueva(a, b, { modo: 'paginas' }); await p.goto(`${w.base}#dc-3-4`); await lista(p); const n = await p.locator('.detente').count(); let mal = [];
     for (let i = 0; i < n; i++) {
       const d = p.locator('.detente').nth(i), id = await d.getAttribute('id'); if (!id || !await d.locator('.b').first().isVisible().catch(() => false)) continue; await p.evaluate(x => { location.hash = x; }, id); await p.waitForTimeout(1500);
       const sitio = () => d.evaluate(e => { const r = e.getClientRects(), m = document.querySelector('.en-paginas').getBoundingClientRect(); return [Math.round(r[0].left), Math.round(r[0].top), r[0].left >= m.left && r[0].left < m.right, r.length]; }), x = await sitio(); if (!x[2] || x[3] > 1) mal.push(`${id} cerrada ${x}`); await d.locator('.b').last().click(); await p.waitForTimeout(700); const y = await sitio(); if (Math.abs(x[0] - y[0]) > 2 || Math.abs(x[1] - y[1]) > 2) mal.push(`${id} ${x} -> ${y}`);
     } di(!mal.length, `${a}×${b}: las preguntas de la §3-4 no se parten cerradas ni se mueven al abrirse; ${mal.slice(0, 4).join(' | ')}`); await p.context().close();
   }
+  // 6. cada hilo lleva de una pregunta a la siguiente
+  if (va(6)) { const p = await nueva(820, 1180, { modo: 'corrido' }); await p.goto(`${w.base}#hilos`); await p.waitForSelector('.hilo'); const H = await p.evaluate(() => [...document.querySelectorAll('.hilo')].map(o => [...o.querySelectorAll('.hilo-ir')].map(a => a.hash))), mal = [], todas = new Set(H.flat()); di(H.length === 7 && todas.size === 51, `los hilos son ${H.length} y pasan por ${todas.size} preguntas`);
+    for (const r of todas) { const quiere = H.flatMap((L, i) => L.includes(r) ? [L[L.indexOf(r) + 1] || 'fin'] : []); await p.evaluate(x => { location.hash = x; }, r); const d = p.locator(r); await d.waitFor({ timeout: 9000 }).catch(() => mal.push(`${r}: no aparece`)); if (!await d.count()) continue; await d.locator('.b').last().click(); const da = await d.locator('.hilo-sig').evaluateAll(L => L.filter(a => a.offsetHeight > 43).map(a => a.hash)); if (da.map(x => x.startsWith('#hilos-') ? 'fin' : x).join() !== quiere.join()) mal.push(`${r}: ${da} en lugar de ${quiere}`); }
+    di(!mal.length, `al abrir cada respuesta se ofrece la pregunta siguiente de sus hilos; ${mal.slice(0, 4).join(' | ')}`);
+    await p.evaluate(x => { location.hash = x; }, H[0][0]); await p.waitForTimeout(1200); await p.locator(H[0][0]).locator('.b').last().click(); await p.locator(H[0][0]).locator('.hilo-sig').first().click(); await p.waitForTimeout(2000); const y = await p.evaluate(x => document.querySelector(x)?.getBoundingClientRect().top, H[0][1]); di(y > 0 && y < 400, `el enlace del hilo abre la pregunta siguiente (a ${Math.round(y)} px)`); await p.context().close(); }
   await w.cerrar(); fin(w.errores);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -19,7 +19,7 @@ function prueba(tex, bloque, donde) {
     if (bloque) t.split('\\allowbreak ').forEach((x, i, a) => { const c = i < a.length - 1 && k[i]; const antes = a.slice(0, i + 1).join(''), q = abiertos(antes); if (c && (c === 'c' ? q !== 1 : q !== 0)) mal(donde, `corte «${c}» con ${q} paréntesis abiertos ⟶ ${t.slice(0, 110)}`); if (c && c !== 'c' && /\\i*int(?![A-Za-z])/.test(x) && !/d(?:[A-Za-z]|\\[A-Za-z]+)/.test(x.slice(x.search(/\\i*int/)))) mal(donde, `corte dentro de una integral ⟶ ${t.slice(0, 110)}`); });
   }
 }
-for (const dir of ['contenido/', 'contenido/en/']) for (const s of [...SECCIONES.flatMap(({ id }) => [id, id + '.ej']), 'apendice']) {
+for (const dir of ['contenido/', 'contenido/en/']) for (const s of [...SECCIONES.flatMap(({ id }) => [id, id + '.ej']), 'apendice', 'hilos']) {
   const f = `${dir}${s}.md`; if (!existsSync(new URL(f, raiz))) continue; const t = lee(f).replace(/^criterio:.*$/gm, ''), B = [...t.matchAll(/\$\$([\s\S]+?)\$\$/g)].map(m => m[1]), L = [...t.replace(/\$\$[\s\S]+?\$\$/g, '').matchAll(/\$([^$]+)\$/g)].map(m => m[1]); B.forEach(x => prueba(x.trim(), true, f)); L.forEach(x => prueba(x.replace(/\n/g, ' '), false, f));
 }
 { const real = katex.renderToString; for (const g in GENERADORES) for (let i = 0; i < 40; i++) { const vistas = []; globalThis.window = { katex: { renderToString: (t, o) => { vistas.push([t, o.displayMode]); return real(t, o); } } }; GENERADORES[g](Math.random); globalThis.window = { katex }; for (const [t, b] of new Map(vistas.map(v => [v[0], v]))?.values() || []) prueba(t.replace(/\\(?:nobreak|allowbreak) /g, ''), !!b, 'práctica ' + g); } }
