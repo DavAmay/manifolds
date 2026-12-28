@@ -27,12 +27,14 @@ export class Figura {
     nodo.classList.add('fig');
     nodo.innerHTML = '<div class="fig-cuerpo"><div class="fig-vistas"></div><div class="fig-panel"><div class="fig-formula"></div><div class="fig-lecturas"></div><div class="fig-controles"></div></div></div><div class="fig-acciones"></div>';
     const q = s => nodo.querySelector(s); this.dVistas = q('.fig-vistas'); this.dPanel = q('.fig-panel'); this.dFormula = q('.fig-formula'); this.dLect = q('.fig-lecturas'); this.dCtrl = q('.fig-controles');
-    if (!op.sinAcciones) { const b = this.bAmpliar = this.icono('ampliar', 'Ampliar la figura', () => this.ampliar()); q('.fig-acciones').append(b); }
+    if (!op.sinAcciones) { this.bAmpliar = this.icono('ampliar', 'Ampliar la figura', () => this.ampliar()); this.bAmpliar.classList.add('fig-ampliar'); this.rotular(false); q('.fig-acciones').append(this.bAmpliar); }
     this.quitar = [alCambiarPaleta(() => { this.vistas.forEach(v => v.sucia = true); this.pedir(); })];
     const r = () => { this.vistas.forEach(v => v.sucia = true); this.pedir(); }; document.addEventListener('gl-restaurado', r); this.quitar.push(() => document.removeEventListener('gl-restaurado', r));
     this.io = new IntersectionObserver(es => { for (const e of es) { this.visible = e.isIntersecting; if (this.visible) this.pedir(); } }, { rootMargin: '120px' }); this.io.observe(nodo);
   }
   icono(n, titulo, f) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fig-icono'; b.innerHTML = ICONO[n]; b.title = T(titulo); b.setAttribute('aria-label', b.title); b.addEventListener('click', f); return b; }
+  /** El botón de ampliar lleva texto cuando la figura no cabe entera en la página del libro. */
+  rotular(abierta) { const b = this.bAmpliar; if (!b) return; b.innerHTML = `<span></span>${ICONO[abierta ? 'cerrar' : 'ampliar']}`; b.firstChild.textContent = T('Ver la figura entera'); b.title = T(abierta ? 'Cerrar' : 'Ampliar la figura'); b.setAttribute('aria-label', b.title); }
   romper(e) { console.error('Figura', this.op.id, e); this.rota = true; this.io.disconnect(); if (!this.nodo.querySelector('.fig-error')) { const p = document.createElement('p'); p.className = 'fig-error'; p.textContent = T`Esta figura no se pudo dibujar: ${e.message}`; this.nodo.append(p); } }
 
   espacio(op = {}) { const v = new Espacio(this, op); this.vistas.push(v); this.dVistas.append(v.nodo); if (!op.fijo && !this.bVolver && !this.op.sinAcciones) { this.bVolver = this.icono('volver', 'Volver a la vista inicial', () => this.vistas.forEach(w => w.reiniciar?.())); this.bAmpliar.before(this.bVolver); } return v; }
@@ -108,8 +110,8 @@ export class Figura {
   ampliar() {
     if (this.dialogo) { this.dialogo.close(); return; }
     const d = this.dialogo = document.createElement('dialog'); d.className = 'fig-dialogo'; const hueco = document.createElement('div'); hueco.className = 'fig-hueco'; hueco.style.height = this.nodo.offsetHeight + 'px';
-    const padre = this.nodo.parentNode; padre.insertBefore(hueco, this.nodo); d.append(this.nodo); document.body.append(d); this.nodo.classList.add('ampliada'); this.bAmpliar.innerHTML = ICONO.cerrar; this.bAmpliar.title = T('Cerrar'); this.bAmpliar.setAttribute('aria-label', this.bAmpliar.title); this.vistas.forEach(v => v.activar?.(true));
-    d.addEventListener('close', () => { hueco.replaceWith(this.nodo); d.remove(); this.dialogo = null; this.nodo.classList.remove('ampliada'); this.bAmpliar.innerHTML = ICONO.ampliar; this.bAmpliar.title = T('Ampliar la figura'); this.bAmpliar.setAttribute('aria-label', this.bAmpliar.title); this.vistas.forEach(v => v.activar?.(false)); this.cambiar(); this.bAmpliar.focus({ preventScroll: true }); }, { once: true });
+    const padre = this.nodo.parentNode; padre.insertBefore(hueco, this.nodo); d.append(this.nodo); document.body.append(d); this.nodo.classList.add('ampliada'); this.rotular(true); this.vistas.forEach(v => v.activar?.(true));
+    d.addEventListener('close', () => { hueco.replaceWith(this.nodo); d.remove(); this.dialogo = null; this.nodo.classList.remove('ampliada'); this.rotular(false); this.vistas.forEach(v => v.activar?.(false)); this.cambiar(); this.bAmpliar.focus({ preventScroll: true }); }, { once: true });
     d.addEventListener('click', e => { if (e.target === d) d.close(); }); d.showModal(); this.cambiar();
   }
   soltar() { this.muerta = true; this.dialogo?.close(); this.io.disconnect(); this.quitar.forEach(f => f()); this.vistas.forEach(v => v.soltar()); }

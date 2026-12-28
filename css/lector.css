@@ -158,6 +158,7 @@ a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .demo-intro{margin-bottom:.6em}
 .demo-et{margin:0 0 .15em!important;font:600 .78em/1.4 var(--ui);color:var(--tinta-2)}
 .demo-idea,.demo-esq{margin:.7em 0;padding:.7em 0 .8em;border-top:1px dashed var(--hilo-2)}
+.demo-idea{break-inside:avoid}.demo-et{break-after:avoid}
 .demo-idea+.demo-esq{margin-top:0}
 .paso+.paso{margin-top:.55em}
 .qed{float:right;width:.6em;height:.6em;margin:.55em 0 0 .6em;border:1.5px solid var(--tinta)}
@@ -262,6 +263,8 @@ textarea:focus{outline:2px solid var(--azul);outline-offset:0;border-color:trans
 .col-minima .fig-controles{font-size:14px}
 .en-paginas .fig-vistas[data-reparto=columna] .vista:not(:only-child){max-height:calc(var(--alto,700px)*.25)}
 .en-paginas .lamina{break-inside:auto}.en-paginas .lamina figcaption{break-inside:avoid}
+.en-paginas :is(.detente,.recuerdo):not(:has(.det-res:not([hidden]))),.en-paginas :is(.antes,.errata,.nota,tr){break-inside:avoid}
+.en-paginas .sujeta{break-before:column;margin-top:0}
 .en-paginas .lamina-hueco{min-height:calc(var(--alto,700px)*.62)}
 .pag-marcas{position:absolute;inset:0 auto 0 0;height:1px;pointer-events:none}
 .pag-marcas i{position:absolute;top:0;height:1px;scroll-snap-align:start;scroll-snap-stop:always}
