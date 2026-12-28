@@ -1,7 +1,7 @@
 // Fórmulas. KaTeX las compone; aquí se decide si una que no cabe se puede partir, y por dónde.
 // La regla es la de un libro: nunca dentro de un paréntesis, de una integral o de una fracción. Una fórmula de bloque que
 // no cabe se corta delante de una relación (=, ≤, →…), y las líneas siguientes se alinean con la primera; a veces basta con
-// reducirla un poco. Delante de un + que no esté encerrado, o entre las componentes de un vector, solo se corta si sale
+// reducirla un poco. Delante de un + o de una ∪ que no estén encerrados, o entre las componentes de un vector, solo se corta si sale
 // mejor que reducirla más. Una fórmula en línea baja entera a la línea siguiente, y solo se corta, detrás de una relación,
 // si es más ancha que la columna. El navegador no parte ninguna por su cuenta.
 import { T, idioma } from '../idioma/idioma.js';
@@ -21,7 +21,7 @@ const traducirTeX = tex => idioma() === 'es' ? tex : tex.replace(/\\text\{(\s*)(
 const cj = s => new Set(s.split(' '));
 const RELACION = cj('= < > \\le \\leq \\ge \\geq \\ne \\neq \\equiv \\approx \\sim \\simeq \\cong \\to \\rightarrow \\longrightarrow \\mapsto \\longmapsto \\Rightarrow \\Longrightarrow \\implies \\iff \\Leftrightarrow \\Longleftrightarrow \\lt \\gt \\ll \\gg \\propto');
 const ATADA = cj(': \\in \\notin \\ni \\subset \\subseteq \\supset \\supseteq \\perp \\parallel \\mid \\hookrightarrow \\leftarrow \\gets \\longleftarrow \\Leftarrow \\leftrightarrow \\twoheadrightarrow \\prec \\succ \\asymp \\doteq \\vdash \\dashv \\models \\triangleq \\coloneqq \\smile \\frown \\bowtie \\preceq \\succeq \\sqsubset \\sqsubseteq \\nmid \\nparallel \\rightharpoonup');
-const OPERACION = cj('+ - − * \\pm \\mp \\cdot \\times \\wedge \\vee \\circ \\bullet \\ast \\star \\div \\otimes \\oplus \\odot \\cup \\cap \\setminus \\sqcup \\uplus \\amalg \\rtimes \\ltimes \\bmod \\land \\lor'), SUMA = cj('+ - − \\pm \\mp');
+const OPERACION = cj('+ - − * \\pm \\mp \\cdot \\times \\wedge \\vee \\circ \\bullet \\ast \\star \\div \\otimes \\oplus \\odot \\cup \\cap \\setminus \\sqcup \\uplus \\amalg \\rtimes \\ltimes \\bmod \\land \\lor'), SUMA = cj('+ - − \\pm \\mp \\cup \\sqcup');
 const ESPACIO = cj('\\, \\; \\! \\: \\> \\  \\quad \\qquad ~ \\thinspace \\enspace \\nobreak \\allowbreak'), INTEGRAL = cj('\\int \\iint \\iiint \\oint'), ALCANCE = cj('\\sum \\prod \\lim \\sup \\inf \\min \\max \\bigcup \\bigcap \\bigoplus');
 /** Tras el nombre de una función, un signo no es una operación: KaTeX no corta ahí. */
 const FUNCION = cj('\\sin \\cos \\tan \\cot \\sec \\csc \\sinh \\cosh \\tanh \\arcsin \\arccos \\arctan \\log \\ln \\exp \\det \\dim \\ker \\arg \\deg \\hom \\gcd \\Pr \\tr \\sgn \\operatorname \\operatorname* \\mathop');
