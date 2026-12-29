@@ -5,14 +5,15 @@ import { Curva, osculatriz } from '../js/motor/curvas.js';
 import { Superficie, elipseMetrica, indices } from '../js/motor/superficies.js';
 import { Implicita } from '../js/motor/implicitas.js';
 import { integrarFrenet, defectoOrtonormal, expSE3 } from '../js/motor/lie.js';
-import { integrar, ceros, raiz, rk4 } from '../js/motor/numerico.js';
-import { norma, resta, punto, dist, cruz, unit, mas } from '../js/motor/vec.js';
+import { integrar, ceros, raiz, rk4, azar } from '../js/motor/numerico.js';
+import { norma, resta, punto, dist, cruz, unit, mas, por, TAU } from '../js/motor/vec.js';
 import { forma, tipo, anguloAsintotico, seguir, subir, CAMPOS, coordenadas, tangente, curvaturas } from '../js/motor/curvatura.js';
 import { Reglada, Revolucion } from '../js/motor/regladas.js';
 import { mul, gira, unit4, esc4, deBases, aBola, deBola, levantar, enBola, contraer } from '../js/motor/cuaterniones.js';
 import { Cerrada, esferaF, toroF, bulto, silla } from '../js/motor/grado.js';
 import { Nivel, Metrica, triangulo, christoffel, transportar, moverTerna, enCurva } from '../js/motor/geodesicas.js';
 import { reducir, celda, teselado } from '../js/motor/modular.js';
+import { cx, aEsfera, deEsfera, actua, prod, determinante, traza, dosFijos, unFijo, factor, mayorFactor } from '../js/motor/moebius.js';
 let mal = 0, bien = 0;
 const cerca = (n, a, b, e = 1e-9) => { if (Math.abs(a - b) <= e * (1 + Math.abs(b))) bien++; else { mal++; console.log('✗', n, 'obtenido', a, 'esperado', b); } };
 const igual = (n, a, b) => { if (a === b) bien++; else { mal++; console.log('✗', n, '\n   obtenido ', a, '\n   esperado ', b); } };
@@ -169,6 +170,18 @@ cerca('integral', integrar(z => Math.exp(z), 0, 1, 2), Math.E - 1, 1e-12); cerca
   }
   for (const T of [[.3, 1.2], [.5, Math.sqrt(3) / 2], [0, 1]]) cerca('área de la celda', A(celda(T)), T[1], 1e-9);
   const L = teselado(1.4).filter(Boolean); cerca('los puntos de los bordes se reducen al borde', Math.max(...L.filter((_, i) => i % 97 === 0).map(p => { const { t } = reducir(p); return Math.min(Math.abs(Math.abs(t[0]) - .5), Math.abs(Math.hypot(...t) - 1)); })), 0, 1e-6);
+}
+
+{ // transformaciones de Möbius de la esfera
+  const r = azar(77), al = () => unit([r() - .5, r() - .5, r() - .5]), P = Array.from({ length: 40 }, al).concat([[0, 0, 1], [0, 0, -1]]);
+  cerca('esfera ↔ rectas de C²', Math.max(...P.map(x => norma(resta(aEsfera(deEsfera(x)), x)))), 0, 1e-12);
+  cerca('z/w es la proyección estereográfica', Math.max(...P.slice(0, 40).map(x => { const [z, w] = deEsfera(x), q = cx.por(z, cx.inv(w)); return Math.hypot(q[0] - x[0] / (1 - x[2]), q[1] - x[1] / (1 - x[2])) * (1 - x[2]); })), 0, 1e-12);
+  const p = al(), q = al(), M = dosFijos(p, q, [.7, 1.1]), N = unFijo(p, [.4, -.3]), va = (M, x) => aEsfera(actua(M, deEsfera(x)));
+  cerca('dosFijos: fija p y q', norma(resta(va(M, p), p)) + norma(resta(va(M, q), q)), 0, 1e-12); cerca('dosFijos: determinante 1', Math.hypot(...cx.resta(determinante(M), [1, 0])), 0, 1e-12);
+  cerca('dosFijos: la traza es 2 cosh(s/2)', Math.hypot(...cx.resta(traza(M), cx.suma(cx.exp([.35, .55]), cx.exp([-.35, -.55])))), 0, 1e-12); cerca('unFijo: fija p y su traza es 2', norma(resta(va(N, p), p)) + Math.hypot(...cx.resta(traza(N), [2, 0])), 0, 1e-12);
+  cerca('el factor de una composición es el producto', Math.max(...P.map(x => Math.abs(factor(prod(N, M), x) / (factor(N, va(M, x)) * factor(M, x)) - 1))), 0, 1e-11); cerca('p y −p: es un giro si s es imaginario', Math.max(...P.map(x => Math.abs(factor(dosFijos(p, por(-1, p), [0, 1.3]), x) - 1))), 0, 1e-12);
+  let A = 0, mx = 0; const n = 400; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const h = -1 + 2 * (i + .5) / n, t = TAU * (j + .5) / n, c = Math.sqrt(1 - h * h), f = factor(M, [c * Math.cos(t), c * Math.sin(t), h]); A += f * f * 2 / n * TAU / n; mx = Math.max(mx, f); }
+  cerca('el área total de la esfera no cambia', A, 2 * TAU, 2e-3); cerca('mayor factor', mx / mayorFactor(M), 1, 1e-3);
 }
 
 console.log(`${bien} pruebas correctas, ${mal} fallidas`); process.exit(mal ? 1 : 0);

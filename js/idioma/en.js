@@ -364,5 +364,18 @@ export default {
   '(x + y²/2, y)': '(x + y²/2, y)',
   'distancia en la esfera': 'distance on the sphere',
   'distancia en el mapa': 'distance on the map',
-  'giros que conservan': 'rotations preserving'
+  'giros que conservan': 'rotations preserving',
+  // Transformaciones de Möbius (§4-2)
+  'mayor factor': 'largest factor',
+  'menor factor': 'smallest factor',
+  'Elíptica': 'Elliptic',
+  'Hiperbólica': 'Hyperbolic',
+  'Loxodrómica': 'Loxodromic',
+  'Parabólica': 'Parabolic',
+  'Punto fijo p': 'Fixed point p',
+  'Punto fijo q': 'Fixed point q',
+  'Las trayectorias son circunferencias. Es un giro de la esfera solo si los dos puntos fijos son antípodas; entonces <i>λ</i> = 1 en todas partes.': 'The trajectories are circles. It is a rotation of the sphere only if the two fixed points are antipodal; then <i>λ</i> = 1 everywhere.',
+  'Todo punto distinto de <i>q</i> avanza hacia <i>p</i> por un arco de circunferencia que va de <i>q</i> a <i>p</i>.': 'Every point other than <i>q</i> moves toward <i>p</i> along an arc of a circle that goes from <i>q</i> to <i>p</i>.',
+  'Avanza y gira a la vez. Si <i>p</i> y <i>q</i> son antípodas, las trayectorias son loxodromas.': 'It moves forward and turns at the same time. If <i>p</i> and <i>q</i> are antipodal, the trajectories are loxodromes.',
+  'Un solo punto fijo. Las trayectorias son circunferencias tangentes en él.': 'Only one fixed point. The trajectories are circles tangent to each other at it.'
 };
