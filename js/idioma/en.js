@@ -377,5 +377,18 @@ export default {
   'Las trayectorias son circunferencias. Es un giro de la esfera solo si los dos puntos fijos son antípodas; entonces <i>λ</i> = 1 en todas partes.': 'The trajectories are circles. It is a rotation of the sphere only if the two fixed points are antipodal; then <i>λ</i> = 1 everywhere.',
   'Todo punto distinto de <i>q</i> avanza hacia <i>p</i> por un arco de circunferencia que va de <i>q</i> a <i>p</i>.': 'Every point other than <i>q</i> moves toward <i>p</i> along an arc of a circle that goes from <i>q</i> to <i>p</i>.',
   'Avanza y gira a la vez. Si <i>p</i> y <i>q</i> son antípodas, las trayectorias son loxodromas.': 'It moves forward and turns at the same time. If <i>p</i> and <i>q</i> are antipodal, the trajectories are loxodromes.',
-  'Un solo punto fijo. Las trayectorias son circunferencias tangentes en él.': 'Only one fixed point. The trajectories are circles tangent to each other at it.'
+  'Un solo punto fijo. Las trayectorias son circunferencias tangentes en él.': 'Only one fixed point. The trajectories are circles tangent to each other at it.',
+  // Símbolos de Christoffel y compatibilidad (§4-3)
+  'separación de los extremos': 'gap between the ends',
+  'ángulo entre las ternas': 'angle between the frames',
+  'Hoja enrollada': 'Rolled-up sheet',
+  'e = c v': 'e = c v',
+  'Esquina opuesta': 'Opposite corner',
+  'La métrica es la de la esfera, y la segunda forma es <i>c</i> veces la suya. Las ecuaciones de Mainardi–Codazzi se cumplen siempre. La de Gauss, solo si <i>c</i> = 1. Con <i>c</i> = 0 los dos caminos están en un plano.': 'The metric is that of the sphere, and the second form is <i>c</i> times its own. The Mainardi–Codazzi equations always hold. The Gauss equation, only if <i>c</i> = 1. With <i>c</i> = 0 the two paths lie in a plane.',
+  'Una hoja plana, con <i>e</i> = <i>c</i>(1 + 0,6<i>u</i>) y <i>f</i> = <i>g</i> = 0. Las ecuaciones se cumplen para todo <i>c</i>. Son maneras de enrollar la hoja.': 'A flat sheet, with <i>e</i> = <i>c</i>(1 + 0.6<i>u</i>) and <i>f</i> = <i>g</i> = 0. The equations hold for every <i>c</i>. They are ways of rolling up the sheet.',
+  'Una hoja plana, con <i>e</i> = <i>cv</i> y <i>f</i> = <i>g</i> = 0. La ecuación de Gauss se cumple. La primera de Mainardi–Codazzi, solo si <i>c</i> = 0.': 'A flat sheet, with <i>e</i> = <i>cv</i> and <i>f</i> = <i>g</i> = 0. The Gauss equation holds. The first Mainardi–Codazzi equation, only if <i>c</i> = 0.',
+  'La métrica del catenoide, con <i>e</i> = −cos <i>c</i>, <i>f</i> = sen <i>c</i> y <i>g</i> = cos <i>c</i>. Las ecuaciones se cumplen para todo <i>c</i>. Es la familia del catenoide y el helicoide.': 'The metric of the catenoid, with <i>e</i> = −cos <i>c</i>, <i>f</i> = sin <i>c</i> and <i>g</i> = cos <i>c</i>. The equations hold for every <i>c</i>. It is the family of the catenoid and the helicoid.',
+  'Plano → cono': 'Plane → cone',
+  'Catenoide → helicoide': 'Catenoid → helicoid',
+  'Al doblar cambia la parte normal de la derivada. Los dos coeficientes de la parte tangente no cambian.': 'Bending changes the normal part of the derivative. The two coefficients of the tangential part do not change.'
 };
