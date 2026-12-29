@@ -12,6 +12,7 @@ import { Reglada, Revolucion } from '../js/motor/regladas.js';
 import { mul, gira, unit4, esc4, deBases, aBola, deBola, levantar, enBola, contraer } from '../js/motor/cuaterniones.js';
 import { Cerrada, esferaF, toroF, bulto, silla } from '../js/motor/grado.js';
 import { Nivel, Metrica, triangulo, christoffel, transportar, moverTerna, enCurva } from '../js/motor/geodesicas.js';
+import { reducir, celda, teselado } from '../js/motor/modular.js';
 let mal = 0, bien = 0;
 const cerca = (n, a, b, e = 1e-9) => { if (Math.abs(a - b) <= e * (1 + Math.abs(b))) bien++; else { mal++; console.log('✗', n, 'obtenido', a, 'esperado', b); } };
 const igual = (n, a, b) => { if (a === b) bien++; else { mal++; console.log('✗', n, '\n   obtenido ', a, '\n   esperado ', b); } };
@@ -157,6 +158,17 @@ cerca('integral', integrar(z => Math.exp(z), 0, 1, 2), Math.E - 1, 1e-12); cerca
   // la terna integrada con las ecuaciones reproduce la superficie
   const dat = (u, v) => { const q = cg.en(u, v), c = christoffel(q); return { ...q, ...c }; }, a = cg.en(-.2, .1), b = cg.en(.5, .6), m = moverTerna(dat, [-.2, .1], [.5, .6], { x: a.x, a: a.xu, b: a.xv, n: a.N }, 60); cerca('terna: punto', norma(resta(m.x, b.x)), 0, 1e-7); cerca('terna: x_u', norma(resta(m.a, b.xu)), 0, 1e-7); cerca('terna: N', norma(resta(m.n, b.N)), 0, 1e-7);
   const y = enCurva(E, t => [t, 2 * t, 1, 2, 0, 0], .8); cerca('k² = k_g² + k_n²', y.kg ** 2 + y.kn ** 2, (() => { const c = cruz(y.d, y.dd); return punto(c, c) / y.r ** 6; })());
+}
+
+// --- retículos y SL(2, Z)
+{
+  const A = P => { let s = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; s += (p[0] * q[1] - p[1] * q[0]) / 2; }); return s; };
+  for (const T of [[.37, .21], [-2.6, .4], [1, 1], [.5, .05], [7.3, 2]]) {
+    const { t, M: [[a, b], [c, d]] } = reducir(T), m = (c * T[0] + d) ** 2 + (c * T[1]) ** 2; igual('τ′ reducido ' + T, Math.abs(t[0]) <= .5 + 1e-9 && Math.hypot(...t) >= 1 - 1e-9, true); cerca('determinante', a * d - b * c, 1); igual('matriz entera', [a, b, c, d].every(Number.isInteger), true);
+    cerca('τ′ = (aτ + b)/(cτ + d), parte real', ((a * T[0] + b) * (c * T[0] + d) + a * c * T[1] ** 2) / m, t[0], 1e-8); cerca('parte imaginaria', T[1] / m, t[1], 1e-8);
+  }
+  for (const T of [[.3, 1.2], [.5, Math.sqrt(3) / 2], [0, 1]]) cerca('área de la celda', A(celda(T)), T[1], 1e-9);
+  const L = teselado(1.4).filter(Boolean); cerca('los puntos de los bordes se reducen al borde', Math.max(...L.filter((_, i) => i % 97 === 0).map(p => { const { t } = reducir(p); return Math.min(Math.abs(Math.abs(t[0]) - .5), Math.abs(Math.hypot(...t) - 1)); })), 0, 1e-6);
 }
 
 console.log(`${bien} pruebas correctas, ${mal} fallidas`); process.exit(mal ? 1 : 0);

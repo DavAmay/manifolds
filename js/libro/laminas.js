@@ -1,7 +1,7 @@
 // Láminas: las figuras se montan al acercarse a ellas y se sueltan al cambiar de página.
 import { montarFigura, figurasDefinidas } from '../escena/figura.js';
 
-const MODULOS = { cap1: () => import('../figuras/cap1.js'), cap2: () => import('../figuras/cap2.js'), cap3: () => import('../figuras/cap3.js'), diagrama: () => import('../figuras/diagrama.js'), portada: () => import('../figuras/portada.js'), apendice: () => import('../figuras/apendice.js'), laboratorio: () => import('../figuras/laboratorio.js') };
+const MODULOS = { cap1: () => import('../figuras/cap1.js'), cap2: () => import('../figuras/cap2.js'), cap3: () => import('../figuras/cap3.js'), cap4: () => import('../figuras/cap4.js'), diagrama: () => import('../figuras/diagrama.js'), portada: () => import('../figuras/portada.js'), apendice: () => import('../figuras/apendice.js'), laboratorio: () => import('../figuras/laboratorio.js') };
 
 /** «evoluta cual=parabola» o «diagrama antipodal cartas» → {fig, caso, modo, pon:{control: valor}} */
 export function leerLamina(texto) {
