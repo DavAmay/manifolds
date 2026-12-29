@@ -447,5 +447,19 @@ export default {
   '¿Hay alguna dirección en la que la recta del dominio y la geodésica coincidan?': 'Is there a direction in which the line of the domain and the geodesic coincide?',
   'ángulo con el paralelo': 'angle with the parallel',
   'ángulo del lazo en': 'angle of the loop at',
-  'ángulo inicial': 'initial angle'
+  'ángulo inicial': 'initial angle',
+  // práctica: transporte paralelo (§4-4)
+  'En una carta compatible con la orientación de una superficie, los coeficientes de la primera forma son': 'In a chart compatible with the orientation of a surface, the coefficients of the first form are',
+  'Calcula la curvatura geodésica {0} de las curvas {1}.': 'Compute the geodesic curvature {0} of the curves {1}.',
+  'Esa es la derivada respecto a {0}. Falta dividir por la rapidez {1}.': 'That is the derivative with respect to {0}. It still has to be divided by the speed {1}.',
+  'Un vector unitario se transporta en paralelo a lo largo de una curva {0}. Sea {1} el ángulo que forma con {2}. Calcula {3}.': 'A unit vector is parallel transported along a curve {0}. Let {1} be the angle that it makes with {2}. Compute {3}.',
+  'En la fórmula de {0} para una carta ortogonal, el primer miembro es cero. Toma {1}.': 'In the formula for {0} in an orthogonal chart, the left-hand side is zero. Take {1}.',
+  'Queda {0}.': 'This gives {0}.',
+  'Eso es lo que gira {0} respecto del vector transportado.': 'That is how much {0} turns with respect to the transported vector.',
+  'Ahora se transporta a lo largo de una curva {0}. Calcula {1}.': 'Now it is transported along a curve {0}. Compute {1}.',
+  'Con {0} queda {1}.': 'With {0} this gives {1}.',
+  'Una de las dos familias de curvas coordenadas está formada por geodésicas. Al recorrerlas, el ángulo no cambia.': 'One of the two families of coordinate curves consists of geodesics. The angle does not change along them.',
+  'Estas derivadas no dependen del vector. Al recorrer la misma curva, todos giran lo mismo respecto de la carta.': 'These derivatives do not depend on the vector. Along the same curve, all vectors turn by the same amount with respect to the chart.',
+  'Revisa el signo.': 'Check the sign.',
+  'cte': 'const.'
 };
