@@ -11,6 +11,7 @@ import { forma, tipo, anguloAsintotico, seguir, subir, CAMPOS, coordenadas, tang
 import { Reglada, Revolucion } from '../js/motor/regladas.js';
 import { mul, gira, unit4, esc4, deBases, aBola, deBola, levantar, enBola, contraer } from '../js/motor/cuaterniones.js';
 import { Cerrada, esferaF, toroF, bulto, silla } from '../js/motor/grado.js';
+import { Nivel, Metrica, triangulo, christoffel, transportar, moverTerna, enCurva } from '../js/motor/geodesicas.js';
 let mal = 0, bien = 0;
 const cerca = (n, a, b, e = 1e-9) => { if (Math.abs(a - b) <= e * (1 + Math.abs(b))) bien++; else { mal++; console.log('✗', n, 'obtenido', a, 'esperado', b); } };
 const igual = (n, a, b) => { if (a === b) bien++; else { mal++; console.log('✗', n, '\n   obtenido ', a, '\n   esperado ', b); } };
@@ -136,4 +137,26 @@ for (const m of ['cos(', '2+*3', '(1,2', 'x$', 'si(t>0,1)']) { let e = null; try
 }
 cerca('integral', integrar(z => Math.exp(z), 0, 1, 2), Math.E - 1, 1e-12); cerca('raíz', raiz(z => z ** 3 - 2, 0, 2), Math.cbrt(2), 1e-12);
 { const s = new Superficie('(cosh(v) cos(u), cosh(v) sin(u), v)', { u: [0, 6.28], v: [-1, 1] }); const t0 = performance.now(); for (let i = 0; i < 20; i++) s.malla(96, 64); console.log('malla 96x64 con normales:', ((performance.now() - t0) / 20).toFixed(2), 'ms'); }
+// --- geometría intrínseca
+{
+  const PI = Math.PI, esf = new Nivel('x^2+y^2+z^2-1'), sil = new Nivel('z-(x^2-y^2)/2'), toro = new Nivel('(sqrt(x^2+y^2)-1.2)^2+z^2-.25'), T = new Superficie('((6/5 + cos(u)/2) cos(v), (6/5 + cos(u)/2) sin(v), sin(u)/2)', { u: [0, 2 * PI], v: [0, 2 * PI] });
+  // geodésicas de la esfera: circunferencias máximas, √G = sen ρ
+  const g = esf.geodesica([1, 0, 0], [0, .6, .8], 2.5, 120); cerca('geodésica de la esfera', norma(resta(g.at(-1), [Math.cos(2.5), .6 * Math.sin(2.5), .8 * Math.sin(2.5)])), 0, 1e-8); cerca('√G = sen ρ', g.y, Math.sin(2.5), 1e-7); cerca("(√G)' = cos ρ", g.dy, Math.cos(2.5), 1e-7);
+  // relación de Clairaut en el toro
+  { const s = T.en(.7, 1.1), [e1, e2] = toro.marco(s.x), w = [0, 1, 2].map(i => .8 * e1[i] + .6 * e2[i]), G = toro.lanzar([s.x], [w], 9, 400), c = j => { const x = G.x(0, j), v = G.w(0, j); return x[0] * v[1] - x[1] * v[0]; }; cerca('Clairaut', c(400), c(0), 1e-7); const f = toro.en(G.x(0, 400)); cerca('sigue en el toro', f.f, 0, 1e-10); cerca('K del toro como nivel', toro.en(s.x).K, s.K); }
+  // Gauss-Bonnet en triángulos geodésicos: los dos miembros se calculan por separado
+  const oct = triangulo(esf, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]); cerca('octante: ángulos', oct.ang.reduce((a, b) => a + b), 1.5 * PI, 1e-9); cerca('octante: ∬K', oct.K, PI / 2, 1e-5); cerca('octante: área', oct.area, PI / 2, 1e-5);
+  const P = (x, y) => [x, y, (x * x - y * y) / 2], R = triangulo(sil, [P(.8, -.6), P(.3, .9), P(-1, -.2)]); cerca('silla: exceso = ∬K', R.ang.reduce((a, b) => a + b) - PI, R.K, 1e-5); cerca('silla: los lados llegan', R.error, 0, 1e-9);
+  // métricas sin superficie
+  const M = new Metrica('(1, 0, sin(u)^2)').en(.8, .3); cerca('Brioschi, esfera', M.K, 1); cerca('Γ¹₂₂', M.g1[2], -Math.sin(.8) * Math.cos(.8)); cerca('Γ²₁₂', M.g2[1], 1 / Math.tan(.8)); const H = new Metrica('(1/v^2, 0, 1/v^2)').en(.8, .3); cerca('semiplano', H.K, -1); cerca('Γ¹₁₂', H.g1[1], -1 / .3);
+  const cg = new Superficie('(u + v^2/3, v - u^2/5, u v + sin(u)/2)', { u: [-1, 1], v: [-1, 1] }), s = cg.en(.4, .3), h = 1e-4, mt = (u, v) => { const q = cg.en(u, v); return [q.E, q.F, q.G]; }; // F ≠ 0
+  { const C = christoffel(s), d = (k, a, b) => (mt(.4 + a * h, .3 + b * h)[k] - mt(.4 - a * h, .3 - b * h)[k]) / (2 * h); cerca('sistema (2), primera ecuación', C.g1[0] * s.E + C.g2[0] * s.F, d(0, 1, 0) / 2, 1e-6); cerca('sistema (2), última', C.g1[2] * s.F + C.g2[2] * s.G, d(2, 0, 1) / 2, 1e-6); }
+  // transporte paralelo en un paralelo de la esfera
+  const E = new Superficie('(sin(u) cos(v), sin(u) sin(v), cos(u))', { u: [0, PI], v: [0, 2 * PI] }), L = transportar(E, t => [.9, t, 0, 1, 0, 0], 0, 2 * PI, 100), z = L.at(-1); cerca('giro total en el paralelo', z.giro, 2 * PI * Math.cos(.9), 1e-9);
+  { const c = t => [.9 + .3 * Math.sin(2 * t), t, .6 * Math.cos(2 * t), 1, -1.2 * Math.sin(2 * t), 0], Q = transportar(E, c, 0, 5, 1000), i = 500, dw = [0, 1, 2].map(k => (Q[i + 1].w(.4)[k] - Q[i - 1].w(.4)[k]) / .01), y = Q[i]; cerca('Dw/dt = 0', norma(cruz(dw, y.N)), 0, 1e-4); }
+  // la terna integrada con las ecuaciones reproduce la superficie
+  const dat = (u, v) => { const q = cg.en(u, v), c = christoffel(q); return { ...q, ...c }; }, a = cg.en(-.2, .1), b = cg.en(.5, .6), m = moverTerna(dat, [-.2, .1], [.5, .6], { x: a.x, a: a.xu, b: a.xv, n: a.N }, 60); cerca('terna: punto', norma(resta(m.x, b.x)), 0, 1e-7); cerca('terna: x_u', norma(resta(m.a, b.xu)), 0, 1e-7); cerca('terna: N', norma(resta(m.n, b.N)), 0, 1e-7);
+  const y = enCurva(E, t => [t, 2 * t, 1, 2, 0, 0], .8); cerca('k² = k_g² + k_n²', y.kg ** 2 + y.kn ** 2, (() => { const c = cruz(y.d, y.dd); return punto(c, c) / y.r ** 6; })());
+}
+
 console.log(`${bien} pruebas correctas, ${mal} fallidas`); process.exit(mal ? 1 : 0);
