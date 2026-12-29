@@ -14,6 +14,10 @@ import { Cerrada, esferaF, toroF, bulto, silla } from '../js/motor/grado.js';
 import { Nivel, Metrica, triangulo, christoffel, transportar, moverTerna, enCurva } from '../js/motor/geodesicas.js';
 import { reducir, celda, teselado } from '../js/motor/modular.js';
 import { cx, aEsfera, deEsfera, actua, prod, determinante, traza, dosFijos, unFijo, factor, mayorFactor } from '../js/motor/moebius.js';
+import { arco, areaPlana, esSimple, mallar, integrarRegion, areaTriangulo, areaImagen } from '../js/motor/regiones.js';
+import { POLIEDROS, aristas, euler, defecto, estrella } from '../js/motor/poliedros.js';
+import * as TRI from '../js/motor/triangulares.js';
+import { CERRADAS, cuenta } from '../js/figuras/cerradas.js';
 let mal = 0, bien = 0;
 const cerca = (n, a, b, e = 1e-9) => { if (Math.abs(a - b) <= e * (1 + Math.abs(b))) bien++; else { mal++; console.log('✗', n, 'obtenido', a, 'esperado', b); } };
 const igual = (n, a, b) => { if (a === b) bien++; else { mal++; console.log('✗', n, '\n   obtenido ', a, '\n   esperado ', b); } };
@@ -182,6 +186,25 @@ cerca('integral', integrar(z => Math.exp(z), 0, 1, 2), Math.E - 1, 1e-12); cerca
   cerca('el factor de una composición es el producto', Math.max(...P.map(x => Math.abs(factor(prod(N, M), x) / (factor(N, va(M, x)) * factor(M, x)) - 1))), 0, 1e-11); cerca('p y −p: es un giro si s es imaginario', Math.max(...P.map(x => Math.abs(factor(dosFijos(p, por(-1, p), [0, 1.3]), x) - 1))), 0, 1e-12);
   let A = 0, mx = 0; const n = 400; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const h = -1 + 2 * (i + .5) / n, t = TAU * (j + .5) / n, c = Math.sqrt(1 - h * h), f = factor(M, [c * Math.cos(t), c * Math.sin(t), h]); A += f * f * 2 / n * TAU / n; mx = Math.max(mx, f); }
   cerca('el área total de la esfera no cambia', A, 2 * TAU, 2e-3); cerca('mayor factor', mx / mayorFactor(M), 1, 1e-3);
+}
+
+// --- Gauss-Bonnet: regiones, triangulaciones, poliedros y grupos triangulares
+{
+  const PI = Math.PI, To = new Superficie('((6/5 + cos(v)/2) cos(u), (6/5 + cos(v)/2) sin(u), sin(v)/2)', { u: [-3, 3], v: [-3, 3] }), V = [[-.8, -.5], [.75, -.35], [.1, 1.6]], M = [[0, -.32], [.48, .4], [-.56, .32]];
+  const L = V.map((p, i) => { const q = V[(i + 1) % 3]; return arco(p, [(p[0] + q[0]) / 2 + M[i][0], (p[1] + q[1]) / 2 + M[i][1]], q); }); let kg = 0, ext = 0;
+  L.forEach((c, i) => { kg += integrar(t => { const e = enCurva(To, c, t); return e.kg * e.r; }, 0, 1, 6); const a = enCurva(To, L[(i + 2) % 3], 1), b = enCurva(To, c, 0); ext += Math.atan2(punto(cruz(a.T, b.T), b.N), punto(a.T, b.T)); });
+  const I = integrarRegion(To, L, [0, .3]); cerca('teorema local de Gauss-Bonnet en el toro', kg + ext + I.K, 2 * PI, 1e-7);
+  const P = L.flatMap(c => Array.from({ length: 48 }, (_, i) => c(i / 48).slice(0, 2))), m = mallar(P, .08, .08); let A = 0; for (let k = 0; k < m.idx.length; k += 3) { const [a, b, c] = [0, 1, 2].map(j => [m.uv[2 * m.idx[k + j]], m.uv[2 * m.idx[k + j] + 1]]); A += ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2; }
+  igual('el borde es simple', esSimple(P), true); igual('un ocho no lo es', esSimple([[0, 0], [1, 1], [1, 0], [0, 1]]), false); cerca('la malla llena el polígono', A, areaPlana(P), 1e-6);
+  cerca('octante: área con signo', areaTriangulo([1, 0, 0], [0, 1, 0], [0, 0, 1]), PI / 2); cerca('al revés cambia de signo', areaTriangulo([0, 1, 0], [1, 0, 0], [0, 0, 1]), -PI / 2);
+  { const B = new Superficie('(sin(u) cos(v), sin(u) sin(v), cos(u))', { u: [0, PI], v: [0, 2 * PI] }).malla(24, 36); cerca('la esfera completa', areaImagen(B.nor, indices(24, 36)).total, 4 * PI, 1e-5); }
+  for (const [k, o] of Object.entries(CERRADAS)) for (const n of [1, 2, 3]) { const R = cuenta(o.red(n)); igual(`${k} ${n}: V − E + F`, R.V.length - R.A.length + R.F.length, 2 - 2 * o.g); igual(`${k} ${n}: 3F = 2E`, 3 * R.F.length, 2 * R.A.length); cerca(`${k} ${n}: vértices en la superficie`, Math.max(...R.V.map(p => Math.abs(o.F(p).f))), 0, 1e-6); }
+  // teorema de Descartes, y estrellas extendidas sin cambiar las distancias
+  for (const [k, f] of Object.entries(POLIEDROS)) { const Q = f(); cerca(`${k}: suma de los defectos`, Q.V.reduce((t, _, i) => t + defecto(Q, i), 0), 2 * PI * euler(Q), 1e-10); const [c] = estrella(Q, 0); cerca(`${k}: caras extendidas`, Math.max(...c.c.map((i, a) => Math.max(...c.c.map((j, b) => Math.abs(norma(resta(Q.V[i], Q.V[j])) - Math.hypot(c.Q[a][0] - c.Q[b][0], c.Q[a][1] - c.Q[b][1])))))), 0, 1e-12); }
+  igual('icosaedro', [POLIEDROS.icosaedro()].map(Q => [Q.V.length, aristas(Q).length, Q.C.length].join())[0], '12,30,20');
+  // los grupos triangulares finitos tienen 4π/área elementos; en los infinitos los tres giros cumplen abc = 1
+  for (const [q, n] of [[[2, 3, 3], 24], [[2, 3, 4], 48], [[2, 3, 5], 120], [[2, 2, 6], 24]]) { const Z = TRI.triangulo(...q); igual('orden del grupo ' + q, TRI.grupo(Z).length, n); cerca('4π / área', 4 * PI / Z.area, n, 1e-9); }
+  for (const q of [[2, 3, 5], [2, 3, 6], [3, 3, 3], [2, 3, 7], [3, 4, 5]]) { const Z = TRI.triangulo(...q), G = q.map((n, i) => TRI.giro(Z, i, 2 * PI / n)), abc = TRI.producto(G[0], TRI.producto(G[1], G[2])); cerca(`abc = 1 en ${q}`, Math.max(...abc.flatMap((f, i) => f.map((x, j) => Math.abs(x - (i === j ? 1 : 0))))), 0, 1e-10); let X = G[2]; for (let i = 1; i < q[2]; i++) X = TRI.producto(G[2], X); cerca(`c^r = 1 en ${q}`, Math.max(...X.flatMap((f, i) => f.map((x, j) => Math.abs(x - (i === j ? 1 : 0))))), 0, 1e-9); }
 }
 
 console.log(`${bien} pruebas correctas, ${mal} fallidas`); process.exit(mal ? 1 : 0);
