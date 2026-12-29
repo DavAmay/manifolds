@@ -219,9 +219,10 @@ a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .det-nota.sola{flex:1 1 100%}
 .det-res{margin-top:.8em;padding-top:.8em;border-top:1px solid color-mix(in srgb,var(--azul) 35%,transparent)}
 /* enunciados precisos: la frase lleva un subrayado de puntos y una flecha; debajo se abre lo mismo en notación matemática */
-a.pre{color:inherit;padding-right:.62em;text-decoration:underline dotted color-mix(in srgb,var(--azul) 75%,transparent);text-decoration-thickness:1.5px;text-underline-offset:.2em;cursor:pointer}
-a.pre::after{content:"";position:relative;left:.36em;display:inline-block;width:.4em;height:.4em;margin:0 0 .16em -.4em;border:solid var(--azul);border-width:0 1.7px 1.7px 0;transform:rotate(45deg)}
-a.pre[aria-expanded=true]::after{margin-bottom:-.06em;transform:rotate(-135deg)}
+a.pre{color:inherit;text-decoration:underline dotted color-mix(in srgb,var(--azul) 75%,transparent);text-decoration-thickness:1.5px;text-underline-offset:.2em;cursor:pointer}
+/* El signo va en un cuadro de línea con un carácter que impide el corte: así no se separa nunca de la última palabra. */
+a.pre::after{--i:45deg;--d:135deg;--l:transparent calc(50% - 1.15px),var(--azul) calc(50% - .7px) calc(50% + .7px),transparent calc(50% + 1.15px);content:"\2060";padding-left:.76em;background:linear-gradient(var(--i),var(--l)) right .3em top 62%/.32em .46em no-repeat,linear-gradient(var(--d),var(--l)) right 0 top 62%/.32em .46em no-repeat}
+a.pre[aria-expanded=true]::after{--i:135deg;--d:45deg}
 a.pre:hover,a.pre[aria-expanded=true]{color:var(--azul)}
 .preciso{margin:.85em 0 1.5em;padding:.85em 1.1em .95em;border-block:1px solid color-mix(in srgb,var(--azul) 38%,transparent);background:color-mix(in srgb,var(--azul-suave) 68%,var(--papel))}
 .preciso[hidden],.pre-por[hidden]{display:none}
