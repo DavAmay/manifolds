@@ -153,6 +153,9 @@ a.ref:hover{color:var(--azul);text-decoration-color:currentColor}
 .e-cab .e-tit::before{content:"("}.e-cab .e-tit::after{content:")"}
 .demo-cab b{font-style:italic;font-weight:400}
 .margen{float:right;margin:.22em 0 0 1em;font-size:.76em;line-height:1.35;font-style:normal;color:var(--tinta-3)}
+/* En columnas estrechas la referencia que no cabe en la línea del título ocupa la suya, y el texto empieza debajo. */
+@container marco (max-width:560px){:is(.e-cab,.demo-cab,.det-cab,.pu-cab,.pre-cab)+*{clear:right}.texto .margen{margin-bottom:.35em}}
+.en-paginas :is(.e-cab,.demo-cab,.det-cab,.pu-cab,.pre-cab)+*{clear:right}
 @container marco (min-width:1010px) and (min-width:calc(32.7em + 372px)){.texto .margen{position:absolute;float:none;left:calc(100% + 30px);width:150px;margin:.25em 0 0}.enunciado.formal .margen{left:calc(100% + 30px)}}
 @container marco (min-width:700px) and (min-width:calc(34.9em + 8px)){.enunciado.formal,.detente,.recuerdo,.puente,.errata,.texto>.preciso{margin-inline:-1.1em}.guiado{margin-inline:0}}
 @container marco (min-width:860px) and (min-width:calc(32.7em + 116px)){.lamina{margin-inline:-54px!important}}
