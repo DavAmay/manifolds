@@ -127,7 +127,7 @@ main{display:block}
 .sec-obj ul{margin:0;padding-left:1.15em}.sec-obj li{padding:.12em 0}.sec-obj li::marker{color:var(--rojo)}
 .texto{position:relative}
 .texto p{margin:0;hyphens:auto;-webkit-hyphens:auto;text-wrap:pretty}.texto :is(li,figcaption){text-wrap:pretty}
-.texto p+p,.texto p+:where(.preciso[hidden])+p,.texto p+:where(.preciso[hidden]+.preciso[hidden])+p,.texto p+:where(.preciso[hidden]+.preciso[hidden]+.preciso[hidden])+p{text-indent:1.45em}
+.texto p+p,.texto p+:where(.preciso[hidden])+p,.texto p+:where(.preciso[hidden])+:where(.preciso[hidden])+p,.texto p+:where(.preciso[hidden])+:where(.preciso[hidden])+:where(.preciso[hidden])+p,.texto p+:where(.preciso[hidden])+:where(.preciso[hidden])+:where(.preciso[hidden])+:where(.preciso[hidden])+p,.texto p+:where(.preciso[hidden])+:where(.preciso[hidden])+:where(.preciso[hidden])+:where(.preciso[hidden])+:where(.preciso[hidden])+p{text-indent:1.45em}
 .texto .e-cab+p,.texto .det-cab+p,.texto .demo-cab+p,.texto .pu-cab+p,.texto .demo-et+p,.texto .demo-pie p,.texto .det-ayuda,.texto .g-paso p,.texto .g-dato p,.texto textarea+p,.texto .fondo>p,.texto .fondo .demo-et+p{text-indent:0}
 .texto h2{margin:2em 0 .6em;font-size:1.52em;break-after:avoid}
 .texto h3{margin:1.6em 0 .45em;font-size:1.16em;font-style:italic;font-weight:400;break-after:avoid}
@@ -227,7 +227,7 @@ a.pre:hover,a.pre[aria-expanded=true]{color:var(--azul)}
 .preciso[hidden],.pre-por[hidden]{display:none}
 .preciso:not([hidden])+.preciso{margin-top:-.6em}
 .pre-cab{margin:0 0 .35em!important;break-after:avoid;hyphens:none;-webkit-hyphens:none}.pre-cab b{color:var(--azul)}
-.texto .pre-cab+p,.texto .preciso+p,.texto .preciso .demo-et+p{text-indent:0}
+.texto .pre-cab+p,.texto .preciso .demo-et+p{text-indent:0}
 .pre-por{margin-top:.8em;padding-top:.7em;border-top:1px dashed color-mix(in srgb,var(--azul) 45%,transparent)}
 .preciso .det-pie{margin-top:.8em}
 /* hilos: una línea a lápiz con un nudo en cada pregunta; donde se tocan dos ideas, el nudo es rojo */

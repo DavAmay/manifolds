@@ -390,5 +390,16 @@ export default {
   'La métrica del catenoide, con <i>e</i> = −cos <i>c</i>, <i>f</i> = sen <i>c</i> y <i>g</i> = cos <i>c</i>. Las ecuaciones se cumplen para todo <i>c</i>. Es la familia del catenoide y el helicoide.': 'The metric of the catenoid, with <i>e</i> = −cos <i>c</i>, <i>f</i> = sin <i>c</i> and <i>g</i> = cos <i>c</i>. The equations hold for every <i>c</i>. It is the family of the catenoid and the helicoid.',
   'Plano → cono': 'Plane → cone',
   'Catenoide → helicoide': 'Catenoid → helicoid',
-  'Al doblar cambia la parte normal de la derivada. Los dos coeficientes de la parte tangente no cambian.': 'Bending changes the normal part of the derivative. The two coefficients of the tangential part do not change.'
+  'Al doblar cambia la parte normal de la derivada. Los dos coeficientes de la parte tangente no cambian.': 'Bending changes the normal part of the derivative. The two coefficients of the tangential part do not change.',
+  // práctica: símbolos de Christoffel
+  'En una carta de una superficie, los coeficientes de la primera forma son': 'In a chart of a surface, the coefficients of the first form are',
+  'Con {0} queda {1} y {2}.': 'With {0} we have {1} and {2}.',
+  'Has cambiado el orden de las dos componentes.': 'You have swapped the two components.',
+  'Revisa el signo de {0}.': 'Check the sign of {0}.',
+  'Calcula {0} con la fórmula de Gauss.': 'Compute {0} with the Gauss formula.',
+  'El primer miembro de la fórmula es {0} más cuatro productos de símbolos. El segundo es {1}.': 'The left-hand side of the formula is {0} plus four products of symbols. The right-hand side is {1}.',
+  'Falta un signo: el segundo miembro de la fórmula es {0}.': 'A sign is missing: the right-hand side of the formula is {0}.',
+  'La curvatura sale de {0}, {1} y {2}, sin saber cuál es la superficie.': 'The curvature comes from {0}, {1} and {2}, without knowing which surface it is.',
+  'Ese es el primer miembro de la fórmula. Falta dividir por {0}.': 'That is the left-hand side of the formula. You still have to divide by {0}.',
+  'La curvatura es constante.': 'The curvature is constant.'
 };

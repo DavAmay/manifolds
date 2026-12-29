@@ -15,7 +15,7 @@ export const CAPITULOS = [
   { n: 3, libro: 'dc', titulo: 'La geometría de la aplicación de Gauss', listo: true, figuras: 'cap3', secciones: [
     s('3-1', 'Medir cuánto se curva una superficie', '134', { sinEj: true }), s('3-2', 'La aplicación de Gauss', '135–153'), s('3-3', 'La aplicación de Gauss en coordenadas', '153–175'), s('3-4', 'Campos de vectores', '175–187'), s('3-5', 'Superficies regladas y superficies mínimas', '188–213')] },
   { n: 4, libro: 'dc', titulo: 'Geometría intrínseca de las superficies', listo: true, figuras: 'cap4', secciones: [
-    s('4-1', 'La geometría que se mide desde dentro', '217–218', { sinEj: true }), s('4-2', 'Isometrías y aplicaciones conformes', '218–231'), s('4-3', 'El teorema egregio y las ecuaciones de compatibilidad', '231–237', { falta: true }), s('4-4', 'Transporte paralelo y geodésicas', '238–264', { falta: true }),
+    s('4-1', 'La geometría que se mide desde dentro', '217–218', { sinEj: true }), s('4-2', 'Isometrías y aplicaciones conformes', '218–231'), s('4-3', 'El teorema egregio y las ecuaciones de compatibilidad', '231–237'), s('4-4', 'Transporte paralelo y geodésicas', '238–264', { falta: true }),
     s('4-5', 'El teorema de Gauss–Bonnet', '264–283', { falta: true }), s('4-6', 'La aplicación exponencial y las coordenadas polares', '283–298', { falta: true }), s('4-7', 'Entornos convexos', '298–308', { falta: true })] },
   { n: 5, libro: 'dc', titulo: 'Geometría diferencial global', pp: '315–470' }
 ];
