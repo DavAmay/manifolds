@@ -46,6 +46,8 @@ function soltarVectores(S, bloque) {
  *  k es la clase de cada corte: r relación, l coma entre fórmulas, s suma, c componente. */
 export function preparar(tex, bloque = false) {
   if (tex.length > 1500) return [{ tex, k: '' }]; const S = soltarVectores(tex.match(PIEZA) || [], bloque), filas = [], queda = i => { for (i++; i < S.length; i++) if (!vacia(S[i])) return true; return false; }, sig = i => { for (i++; i < S.length; i++) if (!vacia(S[i])) return S[i]; return ''; };
+  // KaTeX centra los puntos de «a + … + b» si ve el signo que los sigue; con un corte en medio no lo ve, y se le pide.
+  const antes = s => s.replace(/\\dots\s*$/, '\\cdots ');
   let out = '', k = '', g = 0, pila = [], prev = '', ambito = 0, guion = false, nombre = false; const fila = () => { out = out.trim().replace(/\\nobreak$/, ''); if (out) filas.push({ tex: out, k }); out = k = prev = ''; pila = []; ambito = 0; };
   const separa = t => bloque && (t === '\\quad' || t === '\\qquad'), tras = i => { while (i + 1 < S.length && vacia(S[i + 1]) && !separa(S[i + 1])) out += S[++i]; return i; };
   for (let i = 0; i < S.length; i++) {
@@ -55,9 +57,9 @@ export function preparar(tex, bloque = false) {
     const p = pila.length, libre = !p && !guion;
     if (ESPACIO.has(t)) { if (libre && separa(t)) fila(); else out += t; continue; }
     if (RELACION.has(t) || ATADA.has(t) || /^\\(?:not(?![A-Za-z])|[bB]igg?m)/.test(t)) {
-      const c = libre && RELACION.has(t) && prev && prev !== 'r' && queda(i); if (c) k += 'r'; out += !c ? `${t}\\nobreak ` : bloque ? `\\allowbreak ${t}\\nobreak ` : t; prev = 'r'; if (!p) ambito = 0; continue;
+      const c = libre && RELACION.has(t) && prev && prev !== 'r' && queda(i); if (c) { k += 'r'; out = antes(out); } out += !c ? `${t}\\nobreak ` : bloque ? `\\allowbreak ${t}\\nobreak ` : t; prev = 'r'; if (!p) ambito = 0; continue;
     }
-    if (OPERACION.has(t)) { const c = libre && !ambito && SUMA.has(t) && prev === 'x' && queda(i); if (c) k += 's'; out += !c ? `${t}\\nobreak ` : bloque ? `\\allowbreak ${t}\\nobreak ` : t; prev = 'b'; continue; }
+    if (OPERACION.has(t)) { const c = libre && !ambito && SUMA.has(t) && prev === 'x' && queda(i); if (c) { k += 's'; out = antes(out); } out += !c ? `${t}\\nobreak ` : bloque ? `\\allowbreak ${t}\\nobreak ` : t; prev = 'b'; continue; }
     if (t === ',' || t === ';') { const c = libre && !ambito ? (/^\\(?: |;|q?quad)$/.test(S[i + 1]) ? 'l' : '') : p === 1 && pila[0] === 'v' ? 'c' : ''; out += t; prev = ','; if (c && queda(i)) { i = tras(i); if (!separa(S[i + 1])) { out += '\\allowbreak '; k += c; } } continue; }
     const m = /^\\[bB]igg?([lrm]?)\s*(.*)$/s.exec(t), d = m ? m[2] : t;
     if (BARRA.test(d) && !(m && m[1])) { if (pila.at(-1) === '|') { pila.pop(); prev = 'x'; } else if (sig(i) !== '_') { pila.push('|'); prev = '('; } else prev = 'x'; out += t; continue; }
