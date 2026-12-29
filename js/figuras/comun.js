@@ -1,8 +1,10 @@
-// Piezas que comparten las figuras de los capítulos 2 y 3.
+// Piezas que comparten las figuras de los capítulos 2, 3 y 4.
 import { numero, colorCSS } from '../escena/vista.js';
 import { suma, resta, mas, cruz, unit, punto as esc, norma, acotar, TAU } from '../motor/vec.js';
 
 export const PI = Math.PI, grados = x => numero(x * 180 / PI, 1) + '°';
+/** Pone la cámara de E como pide el caso o: r es el radio de lo que se ve. */
+export const camara = (E, o) => { Object.assign(E.cam, { radio: o.r, el: o.el ?? .4, az: o.az ?? -.9, zoom: 1 }); Object.assign(E.inicial, E.cam); };
 /** Imagen por S de la curva t ↦ f(t) = (u, v) del dominio. */
 export function sobre(S, f, a, b, n = 160) { const us = new Float64Array(n + 1), vs = new Float64Array(n + 1); for (let i = 0; i <= n; i++) [us[i], vs[i]] = f(a + (b - a) * i / n); const r = S.c1.evaluar(n + 1, [us, vs], S.params); return Array.from(us, (_, i) => [r[0][i], r[1][i], r[2][i]]); }
 export const circulo = (c, a, b, n = 72) => Array.from({ length: n + 1 }, (_, i) => mas(mas(c, Math.cos(TAU * i / n), a), Math.sin(TAU * i / n), b));

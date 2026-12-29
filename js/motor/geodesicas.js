@@ -121,10 +121,10 @@ export function triangulo(S, [A, B, C], antes, n = 40, m = 20) {
   const c = une(A, B, antes?.c), a = une(B, C, antes?.a), b = une(A, C, antes?.b), NA = S.en(A).N, NB = S.en(B).N, NC = S.en(C).N, al = angulo(c.w, b.w, NA), be = angulo(a.w, por(-1, c.fin), NB), ga = angulo(por(-1, b.fin), por(-1, a.fin), NC);
   // abanico de geodésicas de A a los puntos de BC
   const k = n / m, Q = Array.from({ length: m + 1 }, (_, i) => a.P[i * k]), V = cruz(NA, c.w), W0 = Q.map((_, i) => { const t = al * i / m; return [0, 1, 2].map(j => Math.cos(t) * c.w[j] + Math.sin(t) * V[j]); }), L0 = Q.map((_, i) => (1 - i / m) * c.l + i / m * b.l);
-  const F = S.unir(A, Q, antes?.F?.W || W0, antes?.F?.L || L0, n), th = F.W.map(w => angulo(c.w, w, NA)), dy = F.W.map((_, i) => F.G.dy(i, n)), y = F.W.map((_, i) => F.G.y(i, n)), ds = a.l / m; let I = 0, area = 0;
+  const F = S.unir(A, Q, antes?.F?.W || W0, antes?.F?.L || L0, n), th = F.W.map(w => angulo(c.w, w, NA)), dy = F.W.map((_, i) => F.G.dy(i, n)), y = F.W.map((_, i) => F.G.y(i, n)), ds = a.l / m; let I = 0, area = 0; // sector: ∫ √G dρ a lo largo de cada rayo
+  const sector = F.W.map((_, i) => { let s = 0; for (let j = 0; j <= n; j++) s += (j % n ? (j % 2 ? 4 : 2) : 1) * F.G.y(i, j); return s * F.L[i] / (3 * n); });
   // θ'(s) = ⟨x'(s), N∧T⟩/√G; la integral en s se hace con la regla de Simpson
-  const g = Q.map((q, i) => { const t = F.G.w(i, n), v = cruz(S.en(q).N, t), xs = a.G.w(0, i * k); return (1 - dy[i]) * punto(xs, v) / y[i]; });
-  for (let i = 0; i + 2 <= m; i += 2) I += ds / 3 * (g[i] + 4 * g[i + 1] + g[i + 2]);
-  for (let i = 0; i < m; i++) { const dt = th[i + 1] - th[i]; let s = 0; for (let j = 0; j <= n; j++) s += (j % n ? (j % 2 ? 4 : 2) : 1) * (F.G.y(i, j) * F.L[i] + F.G.y(i + 1, j) * F.L[i + 1]) / 2; area += dt * s / (3 * n); }
+  const g = Q.map((q, i) => { const t = F.G.w(i, n), v = cruz(S.en(q).N, t), xs = a.G.w(0, i * k); return punto(xs, v) / y[i]; });
+  for (let i = 0; i <= m; i++) { const p = ds / 3 * (i % m ? (i % 2 ? 4 : 2) : 1) * g[i]; I += p * (1 - dy[i]); area += p * sector[i]; }
   return { A, B, C, a, b, c, ang: [al, be, ga], K: I, area, F, th, error: Math.max(a.error, b.error, c.error, F.error) };
 }

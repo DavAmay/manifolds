@@ -4,11 +4,10 @@ import { numero } from '../escena/vista.js';
 import { Superficie } from '../motor/superficies.js';
 import { Nivel, christoffel, enCurva, transportar } from '../motor/geodesicas.js';
 import { suma, resta, mas, por, cruz, punto as esc, norma, unit, acotar, TAU } from '../motor/vec.js';
-import { PI, grados, dominio, movil, marco, flechasPlano, flechasSup } from './comun.js';
+import { PI, grados, camara, dominio, movil, marco, flechasPlano, flechasSup } from './comun.js';
 import { ceros } from '../motor/numerico.js';
 
 const n2 = v => Math.hypot(v[0], v[1]), dir = a => [Math.cos(a), Math.sin(a)], lim = x => Math.atan2(Math.sin(x), Math.cos(x));
-const camara = (E, o) => { Object.assign(E.cam, { radio: o.r, el: o.el ?? .4, az: o.az ?? -.9, zoom: 1 }); Object.assign(E.inicial, E.cam); };
 
 // ---------- curvas en superficies ----------
 /** c(b)(t) = [u, v, u', v', u'', v''] con t entre 0 y 2π, cerrada. b: el parámetro de la curva. h: mitad del ancho de la tira. */

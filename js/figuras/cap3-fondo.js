@@ -1,21 +1,12 @@
 // Figura de las preguntas de fondo del capítulo 3: los puntos de una superficie cerrada con una normal dada, contados con el signo de K.
 import { definir } from '../escena/figura.js';
 import { Superficie } from '../motor/superficies.js';
-import { Implicita } from '../motor/implicitas.js';
-import { indices } from '../motor/superficies.js';
-import { Cerrada, esferaF, toroF, dobleF, bulto, silla } from '../motor/grado.js';
 import { por, resta, mas, cruz, unit, punto as esc, norma, ortogonal, acotar, TAU } from '../motor/vec.js';
 import { T as tr } from '../idioma/idioma.js';
 import { PI } from './comun.js';
+import { CERRADAS, cerrada, mallaCerrada } from './cerradas.js';
 
 // ---------- 3-3: el grado de la aplicación de Gauss ----------
-const malla = (f, D, nu, nv) => ({ pos: new Superficie(f, { u: D[0], v: D[1] }).malla(nu, nv).pos, idx: indices(nu, nv) }), DV = [.62, .028], CEN = unit([1, -.55, .3]);
-/** g: género; base: malla de la superficie sin deformar; nu: dirección con la que se abre. */
-const CERRADAS = {
-  esfera: { n: 'Esfera', g: 0, F: esferaF, W: bulto(-.72, CEN, [1.9, 1.9, 4.2]), e: CEN, base: () => malla('(sin(u) cos(v), sin(u) sin(v), cos(u))', [[0, PI], [0, TAU]], 72, 108), r: 1.35, nu: unit([1, -.42, .42]) },
-  toro: { n: 'Toro', g: 1, F: toroF(1.25, .55), W: silla(.17), e: [0, 0, 1], base: () => malla('((5/4 + 11/20 cos(u)) cos(v), (5/4 + 11/20 cos(u)) sin(v), 11/20 sin(u))', [[0, TAU], [0, TAU]], 60, 120), r: 2, el: .55, nu: unit([.12, -.3, 1]) },
-  doble: { n: 'Género dos', g: 2, F: dobleF(...DV), W: silla(.36), e: [0, 0, 1], base: () => new Implicita(`(x^2 - x^4 - y^2)^2 + ${DV[0]} z^2 - ${DV[1]}`, { caja: [[-1.12, 1.12], [-.7, .7], [-.25, .25]] }).malla(0, 40), r: 1.2, h0: .45, k: .12, az: -1.15, el: .85, nu: unit([.2, -.45, .85]) }
-};
 definir('grado', fig => {
   let E, F; const gira = o => c => { o().cam.az = c.az; o().cam.el = c.el; o().marcar(); }; E = fig.espacio({ radio: 1.4, razon: '1 / 1', ancho: '56%', titulo: 'S', tituloTeX: true, alGirar: gira(() => F) }); F = fig.espacio({ radio: 1.4, razon: '1 / 1', ancho: '42%', titulo: 'S^2', tituloTeX: true, alGirar: gira(() => E) });
   const s = E.superficie({ escalar: true, borde: 0, fuerza: .55 }), pc = E.linea({ color: 'ocre', ancho: 2.4, capa: 1.2, oculta: .25 }), mp = E.punto({ color: 'rojo', tam: 11 }), mm = E.punto({ color: 'azul', tam: 11 }), op = E.punto({ color: 'rojo', tam: 7 }), om = E.punto({ color: 'azul', tam: 7 }), fl = Array.from({ length: 9 }, () => E.flecha({ color: 'verde', ancho: 2.2, cabeza: 11 }));
@@ -25,8 +16,8 @@ definir('grado', fig => {
   const pon = (t, f) => { nu = [Math.sin(t) * Math.cos(f), Math.sin(t) * Math.sin(f), Math.cos(t)]; fig.cambiar(); };
   F.asaEn(es, () => nu, pon, { etiqueta: 'Dirección ν', teclado: (x, y) => pon(acotar(Math.acos(acotar(nu[2], -1, 1)) + .06 * y, .02, PI - .02), Math.atan2(nu[1], nu[0]) + .06 * x) });
   fig.al(v => {
-    if (u !== v.s) { u = v.s; o = CERRADAS[u]; S = hechas[u] ||= new Cerrada({ F: o.F, W: o.W, e: o.e, base: o.base() }); nu = o.nu.slice(); h = null; for (const V of [E, F]) { Object.assign(V.cam, { az: o.az ?? -.9, el: o.el ?? .42, zoom: 1 }); Object.assign(V.inicial, V.cam); } E.cam.radio = E.inicial.radio = o.r; }
-    if (h !== v.h) { h = v.h; S.poner((o.h0 || 0) + (1 - (o.h0 || 0)) * h); curva = S.parabolica(); pc.puntos(curva.P); nc.puntos(curva.N); S.m = { pos: S.pos, nor: S.nor, idx: S.idx, uv: new Float32Array(2 * S.n), esc: Float32Array.from(S.cur, k => .62 * Math.tanh((o.k || 1.2) * k)) }; }
+    if (u !== v.s) { u = v.s; o = CERRADAS[u]; nu = o.nu.slice(); h = null; for (const V of [E, F]) { Object.assign(V.cam, { az: o.az ?? -.9, el: o.el ?? .42, zoom: 1 }); Object.assign(V.inicial, V.cam); } E.cam.radio = E.inicial.radio = o.r; }
+    if (h !== v.h) { h = v.h; S = cerrada(hechas, u, h); curva = S.parabolica(); pc.puntos(curva.P); nc.puntos(curva.N); S.m = mallaCerrada(S, o); }
     for (let i = 0; i < S.n; i++) S.m.uv[2 * i] = S.pos[3 * i] * nu[0] + S.pos[3 * i + 1] * nu[1] + S.pos[3 * i + 2] * nu[2]; s.malla(S.m); s.poner({ lineas: [o.r / 9, 0], origen: [o.r / 18, 0] });
     A = S.con(nu); const malo = A.length > 9 || A.some(p => Math.abs(p.K) < 1e-5), mas1 = A.filter(p => p.K > 0), men = A.filter(p => p.K < 0); B = v.m ? S.con(por(-1, nu)) : []; const b1 = B.filter(p => p.K > 0), b2 = B.filter(p => p.K < 0), P = (x, L) => { x.poner(L.map(p => p.p)); x.ver(L.length > 0 && !malo); };
     P(mp, mas1); P(mm, men); P(op, b1); P(om, b2); fl.forEach((f, i) => { const p = malo ? null : A[i]; f.ver(!!p); if (p) f.poner(p.p, por(.36 * o.r, nu)); }); fn.poner([0, 0, 0], nu); pn.poner(nu);

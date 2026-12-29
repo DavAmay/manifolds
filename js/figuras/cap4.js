@@ -2,4 +2,5 @@
 import './cap4-isometrias.js';
 import './cap4-compat.js';
 import './cap4-geodesicas.js';
+import './cap4-gauss.js';
 import './cap4-fondo.js';
