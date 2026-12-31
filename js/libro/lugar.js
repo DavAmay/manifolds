@@ -68,9 +68,10 @@ export class Paginas {
     this.cortos(); const W = this.W, r = this.a.getBoundingClientRect(); let fin = 0; for (const e of this.a.lastElementChild.children) for (const q of e.getClientRects()) fin = Math.max(fin, q.right - r.left); this.total = Math.max(1, Math.ceil((fin - 4) / W)); this.marcas.style.width = this.total * W + 'px'; while (this.marcas.childElementCount > this.total) this.marcas.lastChild.remove(); for (let i = this.marcas.childElementCount; i < this.total; i++) this.marcas.append(h('i', { style: `left:${i * W}px;width:${W}px` }));
     this.a.querySelectorAll('.fig:not(.ampliada)').forEach(f => f.classList.toggle('partida', f.getClientRects().length > 1)); this.pinta();
   }
-  /** Un párrafo de hasta tres renglones no se parte: si no, el navegador deja dos abajo y uno suelto al principio de la página siguiente. */
+  /** Un párrafo de hasta tres renglones no se parte: si no, el navegador deja dos abajo y uno suelto al principio de la página siguiente.
+   *  Si ya está partido, su primer trozo llega hasta el pie de la página y mide algo más que sus renglones. */
   cortos() {
-    const t = this.a.querySelector('.texto'), ren = t ? parseFloat(getComputedStyle(t).lineHeight) || 30 : 30, L = [...this.a.querySelectorAll('.texto :is(p,li)')].map(e => { let s = 0; for (const q of e.getClientRects()) s += q.height; return [e, s > 0 && s < 3.6 * ren]; });
+    const t = this.a.querySelector('.texto'), ren = t ? parseFloat(getComputedStyle(t).lineHeight) || 30 : 30, L = [...this.a.querySelectorAll('.texto :is(p,li)')].map(e => { const R = e.getClientRects(); let s = 0; for (const q of R) s += q.height; return [e, s > 0 && (s < 3.6 * ren || R.length > 1 && s < 4.6 * ren && R[R.length - 1].height < 1.6 * ren)]; });
     for (const [e, c] of L) if (e.classList.contains('corto') !== c) e.classList.toggle('corto', c);
   }
   pag(r) { return Math.max(0, Math.floor((r.left - this.a.getBoundingClientRect().left + 2) / this.W)); }

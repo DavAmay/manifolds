@@ -17,6 +17,7 @@ import { cx, aEsfera, deEsfera, actua, prod, determinante, traza, dosFijos, unFi
 import { arco, areaPlana, esSimple, mallar, integrarRegion, areaTriangulo, areaImagen } from '../js/motor/regiones.js';
 import { POLIEDROS, aristas, euler, defecto, estrella } from '../js/motor/poliedros.js';
 import * as TRI from '../js/motor/triangulares.js';
+import * as CTE from '../js/motor/constante.js';
 import { CERRADAS, cuenta } from '../js/figuras/cerradas.js';
 let mal = 0, bien = 0;
 const cerca = (n, a, b, e = 1e-9) => { if (Math.abs(a - b) <= e * (1 + Math.abs(b))) bien++; else { mal++; console.log('✗', n, 'obtenido', a, 'esperado', b); } };
@@ -205,6 +206,27 @@ cerca('integral', integrar(z => Math.exp(z), 0, 1, 2), Math.E - 1, 1e-12); cerca
   // los grupos triangulares finitos tienen 4π/área elementos; en los infinitos los tres giros cumplen abc = 1
   for (const [q, n] of [[[2, 3, 3], 24], [[2, 3, 4], 48], [[2, 3, 5], 120], [[2, 2, 6], 24]]) { const Z = TRI.triangulo(...q); igual('orden del grupo ' + q, TRI.grupo(Z).length, n); cerca('4π / área', 4 * PI / Z.area, n, 1e-9); }
   for (const q of [[2, 3, 5], [2, 3, 6], [3, 3, 3], [2, 3, 7], [3, 4, 5]]) { const Z = TRI.triangulo(...q), G = q.map((n, i) => TRI.giro(Z, i, 2 * PI / n)), abc = TRI.producto(G[0], TRI.producto(G[1], G[2])); cerca(`abc = 1 en ${q}`, Math.max(...abc.flatMap((f, i) => f.map((x, j) => Math.abs(x - (i === j ? 1 : 0))))), 0, 1e-10); let X = G[2]; for (let i = 1; i < q[2]; i++) X = TRI.producto(G[2], X); cerca(`c^r = 1 en ${q}`, Math.max(...X.flatMap((f, i) => f.map((x, j) => Math.abs(x - (i === j ? 1 : 0))))), 0, 1e-9); }
+}
+
+// --- curvatura constante: cartas de los tres modelos, exponencial, teorema de Minding y crecimiento de los grupos triangulares
+{
+  const al = azar(46), entre2 = (a, b) => a + (b - a) * al(); const X = (A, q) => A.S.punto(...q), largo = (A, L) => { let s = 0; const n = L.length - 1, P = L.map(q => X(A, q)); for (let i = 0; i < n; i++) s += dist(P[i], P[i + 1]); let r = 0; for (let i = 0; i < n; i += 2) r += dist(P[i], P[i + 2]); return (4 * s - r) / 3; };
+  for (const [n, f] of Object.entries(CTE.TIPOS)) {
+    const A = f(), [a, b] = A.v, c = a + (b - a) * entre2(.4, .6), q = [entre2(-1, 1), c], [P, E, F] = A.carta(...q), h = 1e-5, d = (i, s) => A.carta(q[0] + (i ? 0 : s), q[1] + (i ? s : 0))[0], der = i => [0, 1, 2].map(j => (d(i, h)[j] - d(i, -h)[j]) / (2 * h)), [du, dv] = [der(0), der(1)];
+    cerca(`${n}: el punto está en el modelo`, A.K ? CTE.prod(A.K, P, P) : P[2], A.K || 1, 1e-12); cerca(`${n}: la carta es una isometría`, Math.max(...[0, 1, 2].map(j => Math.abs(du[j] - A.S.phi(c) * E[j]) + Math.abs(dv[j] - F[j]))), 0, 1e-8); cerca(`${n}: base ortonormal`, Math.abs(CTE.prod(A.K, E, E) - 1) + Math.abs(CTE.prod(A.K, F, F) - 1) + Math.abs(CTE.prod(A.K, E, F)), 0, 1e-11);
+    const z = A.inversa(P, q[0]); cerca(`${n}: inversa`, Math.hypot(z[0] - q[0], z[1] - q[1]), 0, 1e-10); const s = A.S.en(...q); cerca(`${n}: K de la superficie de R³`, s.K, A.K, 1e-9);
+    // la exponencial de la superficie coincide con la que se obtiene integrando el sistema de las geodésicas
+    const M = new Metrica('(F, 0, 1)', { vars: ['u', 'v'], params: { F: 1 } }); const t = entre2(-3, 3), r = .3, fi = v => A.S.phi(v), y0 = [q[0], q[1], Math.cos(t) / fi(q[1]), Math.sin(t)], g = y => { const p = fi(y[1]), dp = A.S.dphi(y[1]); return [y[2], y[3], -2 * dp / p * y[2] * y[3], p * dp * y[2] ** 2]; }; let y = y0; const N = 200; for (let i = 0; i < N; i++) { const h = r / N, k1 = g(y), k2 = g(y.map((x, j) => x + h / 2 * k1[j])), k3 = g(y.map((x, j) => x + h / 2 * k2[j])), k4 = g(y.map((x, j) => x + h * k3[j])); y = y.map((x, j) => x + h / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j])); }
+    const e = CTE.exponencial(A, q, r, t); cerca(`${n}: exponencial`, Math.hypot(e[0] - y[0], e[1] - y[1]), 0, 1e-9);
+  }
+  for (const [a, b] of [['esfera', 'huso'], ['huso', 'barril'], ['cilindro', 'cono'], ['seudoesfera', 'cintura'], ['seudoesfera', 'punta'], ['punta', 'cintura']]) {
+    const A = CTE.TIPOS[a](), B = CTE.TIPOS[b](), m = Z => Z.v[0] < -2 ? -.9 : Z.v[0] + .5 * (Z.v[1] - Z.v[0]), p1 = [.3, m(A)], p2 = [1.1, m(B)], f = entre2(-3, 3), psi = CTE.minding(A, p1, B, p2, f), x = CTE.exponencial(A, p1, .4, entre2(-3, 3)), y = CTE.exponencial(A, p1, .4, entre2(-3, 3)), s = CTE.segmento(A, x, y, 80);
+    cerca(`${a} → ${b}: longitud en la primera`, largo(A, s.L), s.d, 1e-7); cerca(`${a} → ${b}: la misma en la segunda`, largo(B, s.L.map(psi)), s.d, 1e-7); const u = psi(CTE.exponencial(A, p1, .37, 1.3)), w = CTE.exponencial(B, p2, .37, 1.3 + f); cerca(`${a} → ${b}: conmuta con las exponenciales`, Math.hypot(u[0] - w[0], u[1] - w[1]), 0, 1e-10);
+  }
+  // el número de triángulos de cada capa: contando y con la fórmula de Steinberg
+  for (const q of [[2, 3, 5], [2, 3, 4], [2, 2, 6], [3, 3, 3], [2, 4, 4], [2, 3, 6], [2, 3, 7], [3, 3, 4], [4, 4, 4], [2, 5, 7]]) { const c = TRI.capas(...q, 10), k = Array(10).fill(0); for (const o of TRI.grupo(TRI.triangulo(...q), 3000, 1e9)) if (o.n < 10) k[o.n]++; igual('capas del grupo ' + q, k.join(), c.join()); }
+  igual('(3,3,3): 3n triángulos en la capa n', TRI.capas(3, 3, 3, 40).slice(1).every((x, i) => x === 3 * (i + 1)), true); { const c = TRI.capas(4, 4, 4, 60); cerca('razón de crecimiento de (4,4,4)', c[59] / c[58], TRI.razon(4, 4, 4), 1e-9); }
+  { const z = TRI.razon(2, 3, 7), L = [1, 1, 0, -1, -1, -1, -1, -1, 0, 1, 1]; cerca('(2,3,7): la razón es raíz del polinomio de Lehmer', L.reduce((s, a) => s * z + a, 0), 0, 1e-9); cerca('(2,3,7): número de Lehmer', z, 1.17628081825991, 1e-12); }
 }
 
 console.log(`${bien} pruebas correctas, ${mal} fallidas`); process.exit(mal ? 1 : 0);

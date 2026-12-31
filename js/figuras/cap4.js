@@ -5,3 +5,4 @@ import './cap4-geodesicas.js';
 import './cap4-gauss.js';
 import './cap4-indices.js';
 import './cap4-fondo.js';
+import './cap4-exp.js';
