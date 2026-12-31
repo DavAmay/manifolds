@@ -3,7 +3,7 @@ Curvas, superficies y variedades: libro interactivo de geometría diferencial
 
 Una guía minuciosa a nivel de posgrado, en español y en inglés, para estudiar por cuenta propia. Sigue la estructura de do Carmo, *Differential Geometry of Curves and Surfaces* (1976), y después la de Jeffrey M. Lee, *Manifolds and Differential Geometry* (GSM 107). El tercer libro es Serge Lang, *Differential and Riemannian Manifolds* (GTM 160): cada sección señala dónde trata lo mismo en cualquier dimensión. Las explicaciones y las demostraciones están escritas para este sitio. Los ejercicios se señalan por libro, sección y número: hay que tener el libro a mano.
 
-Por ahora están completos los capítulos 1 (curvas), 2 (superficies regulares) y 3 (la aplicación de Gauss) de do Carmo.
+Por ahora están completos los capítulos 1 (curvas), 2 (superficies regulares) y 3 (la aplicación de Gauss) de do Carmo, y las cinco primeras secciones del capítulo 4 (la geometría intrínseca).
 
 ## Qué hay
 

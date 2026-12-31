@@ -17,6 +17,11 @@ objetivo: Las preguntas de fondo relacionan cada sección con las demás. Aquí 
 9. [[3-1/f-invariantes]]. En las matrices simétricas $2\times2$, la traza y el determinante generan todos los polinomios que no dependen de la base ortonormal.
 10. [[3-2/f-umbilicos]]. Si un giro de $120^\circ$ alrededor de la normal conserva la superficie, las dos curvaturas principales son iguales en ese punto.
 11. [[3-3/f-afin]]. Las curvas asintóticas se conservan con los isomorfismos lineales. Las líneas de curvatura, con las inversiones.
+12. [[4-1/f-contar]]. Los cambios de coordenadas actúan sobre las métricas. Hasta las derivadas de orden $2$, en cada punto solo queda un número que ninguno de ellos cambia.
+13. [[4-2/f-conforme]]. Las aplicaciones conformes de la esfera que conservan la orientación forman un grupo de dimensión $6$, y los giros son un subgrupo de dimensión $3$.
+14. [[4-4/f-noether]]. Cada grupo a un parámetro de isometrías da una cantidad que es constante en cada geodésica.
+15. [[4-4/f-fijos]]. Si una isometría no es la identidad, las curvas que deja fijas punto por punto son geodésicas.
+16. [[4-5/f-girar]]. De todas las superficies compactas, conexas y orientables, solo la esfera y el toro se pueden girar.
 
 El hilo lleva a los espacios homogéneos, las variedades en las que un grupo lleva cualquier punto a cualquier otro (Lee §5.8, p. 240).
 
@@ -32,6 +37,7 @@ El hilo lleva a los espacios homogéneos, las variedades en las que un grupo lle
 6. [[3-4/f-conmutan]]. Dos campos independientes que conmutan convierten una superficie compacta y conexa en un cociente de $\R^2$.
 7. [[3-4/f-grupos]]. De todas las superficies compactas y conexas, solo el toro puede ser un grupo.
 8. [[3-4/f-mobius]]. Tres campos de una recta generan el grupo $\operatorname{SL}(2,\R)/\{\pm\id\}$, que actúa en la recta proyectiva.
+9. [[4-3/f-terna]]. Una superficie con una base ortonormal en cada punto es una aplicación en $\SE(3)$. Los teoremas fundamentales de las curvas y de las superficies son casos de un mismo teorema sobre grupos de Lie.
 
 El hilo continúa en el capítulo 5 de Lee, que trata de los grupos de Lie (p. 189).
 
@@ -48,6 +54,8 @@ Se da una vuelta y se vuelve al mismo punto. ¿Vuelve igual lo que se llevaba? D
 7. [[3-2/f-autovectores]]. Lo mismo le ocurre a una dirección principal alrededor de un punto umbilical de índice $\frac12$.
 8. [[3-2/f-recubridor]]. En la esfera todos los lazos se contraen. Por eso la normal de una superficie compacta y conexa con $K>0$ pasa una sola vez por cada dirección.
 9. [[3-5/f-asociada]]. Una superficie mínima se cierra si al recorrer los lazos de su dominio el punto no se desplaza.
+10. [[4-3/f-simetria]]. Unos datos que cumplen las ecuaciones de compatibilidad dan un movimiento rígido por cada lazo. Hay una superficie con esos datos cuando todos son la identidad.
+11. [[4-4/f-cerradas]]. En un toro plano, cada lazo que no se contrae se puede deformar hasta una geodésica cerrada, y ningún lazo de su clase es más corto que ella.
 
 El hilo continúa con los recubrimientos, en do Carmo §5-6 (p. 371) y en Lee §1.6 (p. 31).
 
@@ -62,6 +70,8 @@ El hilo continúa con los recubrimientos, en do Carmo §5-6 (p. 371) y en Lee §
 5. [[2-6/f-cocientes]]. Un cociente sin puntos fijos es orientable cuando el grupo conserva la orientación.
 6. [[3-1/f-proyectivo]]. El plano proyectivo es la esfera dividida por $\{\id,-\id\}$, y toda función en él tiene al menos tres puntos críticos.
 7. [[3-5/f-hiperboloide]]. Los pares ordenados de rectas distintas del plano que pasan por el origen forman un hiperboloide, y un grupo lleva cualquiera de ellos a cualquier otro.
+8. [[4-2/f-toros]]. Un toro plano es el plano dividido por un retículo. Las formas de todos los toros planos son otro cociente, el del semiplano por $\operatorname{SL}(2,\Z)$.
+9. [[4-5/f-triangulares]]. Con las reflexiones en sus lados, un triángulo de ángulos $\pi/p$, $\pi/q$ y $\pi/r$ llena la esfera, el plano o el plano hiperbólico. El cociente por el grupo que ellas generan es el triángulo.
 
 Muchos cocientes no están dentro de $\R^3$. Las superficies que no necesitan el espacio están en do Carmo §5-10 (p. 425), y las variedades, en el capítulo 1 de Lee.
 
@@ -77,8 +87,10 @@ Si una cantidad varía con continuidad al deformar una figura y solo toma valore
 6. [[3-2/f-umbilicos]]. Los índices de los $14$ puntos umbilicales de un cubo redondeado suman $2$, la característica de Euler de la esfera.
 7. [[3-3/f-grado]]. El grado de la aplicación de Gauss es la mitad de la característica de Euler, y decide la curvatura total.
 8. [[3-5/f-total]]. En una superficie mínima completa de curvatura total finita, esa curvatura cuenta cuántas veces aparece cada normal, salvo un número finito de ellas.
+9. [[4-5/f-hopf]]. Los índices de las direcciones principales suman la característica de Euler. Por eso una esfera de curvatura media constante es redonda.
+10. [[4-5/f-girar]]. Cuando un grupo de giros actúa en una superficie compacta, conexa y orientable, y mueve algún punto, el número de puntos fijos es la característica de Euler.
 
-El hilo lleva a los teoremas de Gauss–Bonnet y de Poincaré, en do Carmo §4-5 (p. 264).
+Detrás de casi todos estos enteros están [[4-5/compactas|el teorema de Gauss–Bonnet]] y [[4-5/poincare|el de Poincaré]]. El hilo continúa con los grupos de cohomología, en el capítulo 10 de Lee (p. 441).
 
 ## De cerca y de lejos | #global
 

@@ -17,6 +17,11 @@ Which properties of a figure can a group of transformations not change? Each gro
 9. [[3-1/f-invariantes]]. For symmetric $2\times2$ matrices, the trace and the determinant generate all the polynomials that do not depend on the orthonormal basis.
 10. [[3-2/f-umbilicos]]. If a rotation of $120^\circ$ about the normal preserves the surface, the two principal curvatures are equal at that point.
 11. [[3-3/f-afin]]. Asymptotic curves are preserved by linear isomorphisms. Lines of curvature, by inversions.
+12. [[4-1/f-contar]]. Changes of coordinates act on metrics. Up to the derivatives of order $2$, only one number at each point is left unchanged by all of them.
+13. [[4-2/f-conforme]]. The conformal maps of the sphere that preserve orientation form a group of dimension $6$, and the rotations are a subgroup of dimension $3$.
+14. [[4-4/f-noether]]. Each one-parameter group of isometries gives a quantity that is constant on each geodesic.
+15. [[4-4/f-fijos]]. If an isometry is not the identity, the curves that it leaves fixed point by point are geodesics.
+16. [[4-5/f-girar]]. Of all the compact, connected, orientable surfaces, only the sphere and the torus can be rotated.
 
 The thread leads to homogeneous spaces, the manifolds in which a group takes any point to any other (Lee §5.8, p. 240).
 
@@ -32,6 +37,7 @@ What happens when the elements of a group form a curve, a surface, or a manifold
 6. [[3-4/f-conmutan]]. Two independent commuting fields turn a compact connected surface into a quotient of $\R^2$.
 7. [[3-4/f-grupos]]. Of all the compact connected surfaces, only the torus can be a group.
 8. [[3-4/f-mobius]]. Three fields on a line generate the group $\operatorname{SL}(2,\R)/\{\pm\id\}$, which acts on the projective line.
+9. [[4-3/f-terna]]. A surface with an orthonormal basis at each point is a map into $\SE(3)$. The fundamental theorems of curves and of surfaces are cases of a single theorem about Lie groups.
 
 The thread continues in Chapter 5 of Lee, which is about Lie groups (p. 189).
 
@@ -48,6 +54,8 @@ We go once around and come back to the same point. Does what we were carrying co
 7. [[3-2/f-autovectores]]. The same happens to a principal direction around an umbilical point of index $\frac12$.
 8. [[3-2/f-recubridor]]. On the sphere all loops can be contracted. That is why the normal of a compact connected surface with $K>0$ goes through each direction only once.
 9. [[3-5/f-asociada]]. A minimal surface closes if the point is not displaced along the loops of its domain.
+10. [[4-3/f-simetria]]. Data that satisfy the compatibility equations give a rigid motion for each loop. There is a surface with those data when all of them are the identity.
+11. [[4-4/f-cerradas]]. On a flat torus, each loop that cannot be contracted can be deformed to a closed geodesic, and no loop in its class is shorter.
 
 The thread continues with covering spaces, in do Carmo §5-6 (p. 371) and in Lee §1.6 (p. 31).
 
@@ -62,6 +70,8 @@ What is left when we identify the points that a group takes to one another? Some
 5. [[2-6/f-cocientes]]. A quotient without fixed points is orientable when the group preserves the orientation.
 6. [[3-1/f-proyectivo]]. The projective plane is the sphere divided by $\{\id,-\id\}$, and every function on it has at least three critical points.
 7. [[3-5/f-hiperboloide]]. The ordered pairs of different lines of the plane through the origin form a hyperboloid, and a group takes any of them to any other.
+8. [[4-2/f-toros]]. A flat torus is the plane divided by a lattice. The shapes of all flat tori are another quotient, that of the half-plane by $\operatorname{SL}(2,\Z)$.
+9. [[4-5/f-triangulares]]. With the reflections in its sides, a triangle with angles $\pi/p$, $\pi/q$, and $\pi/r$ fills the sphere, the plane, or the hyperbolic plane. The quotient by the group that they generate is the triangle.
 
 Many quotients are not inside $\R^3$. The surfaces that do not need the surrounding space are in do Carmo §5-10 (p. 425), and manifolds, in Chapter 1 of Lee.
 
@@ -77,8 +87,10 @@ If a quantity varies continuously when a figure is deformed and only takes integ
 6. [[3-2/f-umbilicos]]. The indices of the $14$ umbilical points of a rounded cube add up to $2$, the Euler characteristic of the sphere.
 7. [[3-3/f-grado]]. The degree of the Gauss map is half of the Euler characteristic, and it decides the total curvature.
 8. [[3-5/f-total]]. On a complete minimal surface of finite total curvature, that curvature counts how many times each normal appears, except for finitely many of them.
+9. [[4-5/f-hopf]]. The indices of the principal directions add up to the Euler characteristic. That is why a sphere of constant mean curvature is round.
+10. [[4-5/f-girar]]. When a group of rotations acts on a compact, connected, orientable surface and moves some point, the number of fixed points is the Euler characteristic.
 
-The thread leads to the Gauss–Bonnet and Poincaré theorems, in do Carmo §4-5 (p. 264).
+Behind almost all of these integers are [[4-5/compactas|the Gauss–Bonnet theorem]] and [[4-5/poincare|Poincaré’s theorem]]. The thread continues with the cohomology groups, in Chapter 10 of Lee (p. 441).
 
 ## From close up and from afar | #global
 
