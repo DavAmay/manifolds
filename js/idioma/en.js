@@ -539,7 +539,7 @@ export default {
   'Vector v del plano tangente en la identidad': 'Vector v of the tangent plane at the identity',
   'en la geodésica': 'along the geodesic',
   'dirección': 'direction',
-  'La gráfica es la del seno: la separación crece hasta <i>ρ</i> = <i>π</i>/2 y se anula en <i>π</i>.': 'The graph is that of the sine: the separation grows until <i>ρ</i> = <i>π</i>/2 and vanishes at <i>π</i>.',
+  'La gráfica es la del seno. La separación crece hasta <i>ρ</i> = <i>π</i>/2 y se anula en <i>π</i>, donde las geodésicas se cruzan e <i>y</i> cambia de signo.': 'The graph is that of the sine. The separation grows until <i>ρ</i> = <i>π</i>/2 and vanishes at <i>π</i>, where the geodesics cross and <i>y</i> changes sign.',
   '<i>K</i> es negativa: la gráfica está por encima de la recta y se curva hacia arriba.': '<i>K</i> is negative: the graph lies above the line and bends upward.',
   '<i>K</i> es positiva en todos los puntos. ¿Vuelven a acercarse las geodésicas que salen del vértice?': '<i>K</i> is positive at every point. Do the geodesics that leave the vertex come close again?',
   'La franja de abajo es roja donde <i>K</i> es positiva y azul donde es negativa. ¿Qué dirección hay que elegir para que las geodésicas se corten?': 'The strip below is red where <i>K</i> is positive and blue where it is negative. Which direction makes the geodesics meet?',
