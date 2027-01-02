@@ -27,17 +27,18 @@ The thread leads to homogeneous spaces, the manifolds in which a group takes any
 
 ## Groups that are manifolds | #lie
 
-What happens when the elements of a group form a curve, a surface, or a manifold? Translations take the identity to any other point, and many things only need to be computed there.
+What happens when the elements of a group form a curve, a surface or a manifold? Translations take the identity to any other point, and many things only need to be computed there.
 
 1. [[1-2/f-homomorfismos]]. The curves of matrices that are homomorphisms are the exponentials.
 2. [[1-4/f-pedazos]]. The bases of $\R^n$ form a group with two pieces. Those of $\C^n$, a connected one.
 3. [[1-4/f-cuaterniones]]. The unit quaternions are a sphere of dimension $3$ that covers the group of rotations twice.
 4. [[2-2/f-grupo]]. A group can be a level set of a function, and it is enough to look at the derivative at the identity.
-5. [[2-5/f-loxodromas]]. Meridians, parallels, and loxodromes are the cosets of the one-parameter subgroups of $\C^*$.
+5. [[2-5/f-loxodromas]]. Meridians, parallels and loxodromes are the cosets of the one-parameter subgroups of $\C^*$.
 6. [[3-4/f-conmutan]]. Two independent commuting fields turn a compact connected surface into a quotient of $\R^2$.
 7. [[3-4/f-grupos]]. Of all the compact connected surfaces, only the torus can be a group.
 8. [[3-4/f-mobius]]. Three fields on a line generate the group $\operatorname{SL}(2,\R)/\{\pm\id\}$, which acts on the projective line.
 9. [[4-3/f-terna]]. A surface with an orthonormal basis at each point is a map into $\SE(3)$. The fundamental theorems of curves and of surfaces are cases of a single theorem about Lie groups.
+10. [[4-6/f-exponenciales]]. If the translations on both sides are isometries, the geodesics that leave the identity are the one-parameter subgroups.
 
 The thread continues in Chapter 5 of Lee, which is about Lie groups (p. 189).
 
@@ -56,6 +57,8 @@ We go once around and come back to the same point. Does what we were carrying co
 9. [[3-5/f-asociada]]. A minimal surface closes if the point is not displaced along the loops of its domain.
 10. [[4-3/f-simetria]]. Data that satisfy the compatibility equations give a rigid motion for each loop. There is a surface with those data when all of them are the identity.
 11. [[4-4/f-cerradas]]. On a flat torus, each loop that cannot be contracted can be deformed to a closed geodesic, and no loop in its class is shorter.
+12. [[4-6/f-crecimiento]]. The words of length $n$ or less are counted by the area of a disk. On a torus they grow like $n^2$, and on a surface of genus greater than one, exponentially.
+13. [[4-6/f-holonomia]]. If the curvature is zero, what happens to a vector along a loop only depends on the homotopy class of the loop.
 
 The thread continues with covering spaces, in do Carmo §5-6 (p. 371) and in Lee §1.6 (p. 31).
 
@@ -71,7 +74,7 @@ What is left when we identify the points that a group takes to one another? Some
 6. [[3-1/f-proyectivo]]. The projective plane is the sphere divided by $\{\id,-\id\}$, and every function on it has at least three critical points.
 7. [[3-5/f-hiperboloide]]. The ordered pairs of different lines of the plane through the origin form a hyperboloid, and a group takes any of them to any other.
 8. [[4-2/f-toros]]. A flat torus is the plane divided by a lattice. The shapes of all flat tori are another quotient, that of the half-plane by $\operatorname{SL}(2,\Z)$.
-9. [[4-5/f-triangulares]]. With the reflections in its sides, a triangle with angles $\pi/p$, $\pi/q$, and $\pi/r$ fills the sphere, the plane, or the hyperbolic plane. The quotient by the group that they generate is the triangle.
+9. [[4-5/f-triangulares]]. With the reflections in its sides, a triangle with angles $\pi/p$, $\pi/q$ and $\pi/r$ fills the sphere, the plane or the hyperbolic plane. The quotient by the group that they generate is the triangle.
 
 Many quotients are not inside $\R^3$. The surfaces that do not need the surrounding space are in do Carmo §5-10 (p. 425), and manifolds, in Chapter 1 of Lee.
 
@@ -105,6 +108,7 @@ Near a point, all surfaces look alike. What can be known about the whole figure 
 7. [[2-7/f-tubo]]. The tube of a compact surface lets us recognize it. That of a surface with boundary, not always.
 8. [[3-2/f-recubridor]]. A condition at each point, $K>0$, decides the shape of a compact connected surface.
 9. [[3-5/f-papel]]. On a paper Möbius band, the center line has some point with zero curvature.
+10. [[4-6/f-crecimiento]]. The sign of the curvature decides how large disks grow and, with them, the fundamental group.
 
 This is the subject of Chapter 5 of do Carmo, which is about global geometry (p. 315).
 
@@ -119,4 +123,4 @@ Which integrals do not change when we move the figure? And when we deform the pa
 5. [[3-4/f-area]]. On the sphere, every flow that preserves area comes from a function. On other surfaces not always, and the difference is a cohomology group.
 6. [[3-5/f-asociada]]. The periods of a minimal surface are a homomorphism from a fundamental group to $\C^3$.
 
-The thread continues with forms, Stokes’ theorem, and de Rham cohomology, in Chapters 8, 9, and 10 of Lee (p. 345).
+The thread continues with forms, Stokes’ theorem and de Rham cohomology, in Chapters 8, 9 and 10 of Lee (p. 345).
