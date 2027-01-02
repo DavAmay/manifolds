@@ -449,14 +449,16 @@ El corchete, en cambio, no se mide siguiendo trayectorias. Se calcula con las de
 Una superficie reglada se da con dos curvas: $\alpha(t)$ y la dirección $w(t)$ de la generatriz, que el programa hace unitaria. Con las derivadas primeras de las dos se obtienen el punto central $\beta$, el parámetro de distribución $\lambda$ y la curvatura a distancia $r$ del punto central:
 $$\beta=\alpha-\frac{\ip{\alpha'}{w'}}{\norma{w'}^2}\,w,\qquad \lambda=\frac{(\alpha',w,w')}{\norma{w'}^2},\qquad K=-\frac{\lambda^2}{(\lambda^2+r^2)^2}.$$
 
-Para extender sobre el plano la tira de la [[3-5/fig-envolvente|figura de la envolvente]], el programa dibuja la curva plana que tiene en cada instante la misma rapidez y la misma curvatura geodésica $k_g$, y coloca cada generatriz con el mismo ángulo respecto de la tangente. Si $\alpha$ está parametrizada por longitud de arco, $k_g=\ip{\alpha''}{N\wedge\alpha'}$: [[+p-kg|es la curvatura con signo de la proyección de la curva sobre el plano tangente]]. Que ese número no cambie al doblar la superficie [[4-4/p-tres-curvaturas|es un resultado del capítulo 4]].
+Para extender sobre el plano la tira de la [[3-5/fig-envolvente|figura de la envolvente]], el programa dibuja la curva plana que tiene en cada instante la misma rapidez y la misma curvatura geodésica $k_g$, y coloca cada generatriz con el mismo ángulo respecto de la tangente. Si $\alpha$ está parametrizada por longitud de arco, $k_g=\ip{\alpha''}{N\wedge\alpha'}$: [[+p-kg|es la parte tangente de la aceleración, con su signo]]. Que ese número no cambie al doblar la superficie [[4-4/p-tres-curvaturas|es un resultado del capítulo 4]].
 
-:::preciso La curvatura de la proyección | #p-kg
-Sea $\alpha$ una curva de $S$ parametrizada por longitud de arco, y sean $p=\alpha(s_0)$ y $N=N(p)$. Su proyección en el plano tangente en $p$ es $\bar\alpha(s)=\alpha(s)-\ip{\alpha(s)-p}N\,N$. En ese plano, orientado por $N$, la curvatura con signo de $\bar\alpha$ en $s_0$ es $k_g=\ip{\alpha''(s_0)}{N\wedge\alpha'(s_0)}$.
+:::preciso La curvatura geodésica, con cualquier parámetro | #p-kg
+Sea $\alpha$ una curva de $S$ parametrizada por longitud de arco, y sea $N$ la normal a lo largo de ella. Entonces
+$$\alpha''=k_g\,(N\wedge\alpha')+k_n\,N,\qquad k_g=\ip{\alpha''}{N\wedge\alpha'}.$$
+Si $t$ es otro parámetro que crece con el arco, $k_g=\ip{\ddot\alpha}{N\wedge\dot\alpha}/\norma{\dot\alpha}^3$.
 --- porque
-$\bar\alpha'(s_0)=\alpha'(s_0)$, que es unitario, y $\bar\alpha''(s_0)$ es $\alpha''(s_0)$ sin su componente en $N$. El giro de $90^\circ$ del plano tangente es $w\mapsto N\wedge w$. La curvatura con signo, en un punto con rapidez $1$, es el producto interior de $\bar\alpha''$ con el giro de $\bar\alpha'$.
+$\alpha'$, $N\wedge\alpha'$ y $N$ forman una base ortonormal, y $\ip{\alpha''}{\alpha'}=0$ porque $\norma{\alpha'}=1$. La componente en $N$ es la curvatura normal.
 
-La componente en $N$ es la curvatura normal. En total, $\alpha''=k_g\,(N\wedge\alpha')+k_n\,N$, y la curvatura de $\alpha$ en $\R^3$ cumple $k^2=k_g^2+k_n^2$.
+Con el parámetro $t$ es $\dot\alpha=\dot s\,\alpha'$ y $\ddot\alpha=\dot s^2\,\alpha''+\ddot s\,\alpha'$. El último término es perpendicular a $N\wedge\dot\alpha$, y queda $\ip{\ddot\alpha}{N\wedge\dot\alpha}=\dot s^3\,k_g$. Es la fórmula que usa el programa. El ejercicio 10 de la §4-4 da otra manera de ver $k_g$, sin salir de un plano.
 :::
 
 Los catenoides de la [[3-5/fig-jabon|película de jabón]] salen de una ecuación. Si los aros tienen radio $1$ y están a distancia $d$, con $x=d/(2c)$ la condición $c\cosh\frac{d}{2c}=1$ se convierte en $d=2x/\cosh x$. El segundo miembro crece hasta que $x\tanh x=1$ y después decrece. Hay, por tanto, [[+p-catenoides-aros|dos catenoides, uno o ninguno]], y cada uno se busca en su lado del máximo.

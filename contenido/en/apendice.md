@@ -449,14 +449,16 @@ The bracket, on the other hand, is not measured by following trajectories. It is
 A ruled surface is given by two curves: $\alpha(t)$ and the direction $w(t)$ of the ruling, which the program makes a unit vector. The first derivatives of the two give the central point $\beta$, the distribution parameter $\lambda$ and the curvature at distance $r$ from the central point:
 $$\beta=\alpha-\frac{\ip{\alpha'}{w'}}{\norma{w'}^2}\,w,\qquad \lambda=\frac{(\alpha',w,w')}{\norma{w'}^2},\qquad K=-\frac{\lambda^2}{(\lambda^2+r^2)^2}.$$
 
-To spread on the plane the strip in the [[3-5/fig-envolvente|figure of the envelope]], the program draws the plane curve that has at each instant the same speed and the same geodesic curvature $k_g$, and it places each ruling at the same angle to the tangent. If $\alpha$ is parametrized by arc length, $k_g=\ip{\alpha''}{N\wedge\alpha'}$: [[+p-kg|it is the signed curvature of the projection of the curve onto the tangent plane]]. That this number does not change when the surface is bent [[4-4/p-tres-curvaturas|is a result of Chapter 4]].
+To spread on the plane the strip in the [[3-5/fig-envolvente|figure of the envelope]], the program draws the plane curve that has at each instant the same speed and the same geodesic curvature $k_g$, and it places each ruling at the same angle to the tangent. If $\alpha$ is parametrized by arc length, $k_g=\ip{\alpha''}{N\wedge\alpha'}$: [[+p-kg|it is the tangential part of the acceleration, with its sign]]. That this number does not change when the surface is bent [[4-4/p-tres-curvaturas|is a result of Chapter 4]].
 
-:::preciso The curvature of the projection | #p-kg
-Let $\alpha$ be a curve on $S$ parametrized by arc length, and let $p=\alpha(s_0)$ and $N=N(p)$. Its projection onto the tangent plane at $p$ is $\bar\alpha(s)=\alpha(s)-\ip{\alpha(s)-p}N\,N$. In that plane, oriented by $N$, the signed curvature of $\bar\alpha$ at $s_0$ is $k_g=\ip{\alpha''(s_0)}{N\wedge\alpha'(s_0)}$.
+:::preciso The geodesic curvature, with any parameter | #p-kg
+Let $\alpha$ be a curve on $S$ parametrized by arc length, and let $N$ be the normal along it. Then
+$$\alpha''=k_g\,(N\wedge\alpha')+k_n\,N,\qquad k_g=\ip{\alpha''}{N\wedge\alpha'}.$$
+If $t$ is another parameter that increases with arc length, $k_g=\ip{\ddot\alpha}{N\wedge\dot\alpha}/\norma{\dot\alpha}^3$.
 --- porque
-$\bar\alpha'(s_0)=\alpha'(s_0)$, which has length one, and $\bar\alpha''(s_0)$ is $\alpha''(s_0)$ without its component along $N$. The rotation through $90^\circ$ of the tangent plane is $w\mapsto N\wedge w$. The signed curvature, at a point with speed $1$, is the inner product of $\bar\alpha''$ with the rotated $\bar\alpha'$.
+$\alpha'$, $N\wedge\alpha'$ and $N$ form an orthonormal basis, and $\ip{\alpha''}{\alpha'}=0$ because $\norma{\alpha'}=1$. The component along $N$ is the normal curvature.
 
-The component along $N$ is the normal curvature. Altogether, $\alpha''=k_g\,(N\wedge\alpha')+k_n\,N$, and the curvature of $\alpha$ in $\R^3$ satisfies $k^2=k_g^2+k_n^2$.
+With the parameter $t$ we have $\dot\alpha=\dot s\,\alpha'$ and $\ddot\alpha=\dot s^2\,\alpha''+\ddot s\,\alpha'$. The last term is perpendicular to $N\wedge\dot\alpha$, and this leaves $\ip{\ddot\alpha}{N\wedge\dot\alpha}=\dot s^3\,k_g$. This is the formula that the program uses. Exercise 10 of §4-4 gives another way to see $k_g$, without leaving a plane.
 :::
 
 The catenoids of the [[3-5/fig-jabon|soap film]] come from an equation. If the rings have radius $1$ and are at distance $d$, then with $x=d/(2c)$ the condition $c\cosh\frac{d}{2c}=1$ becomes $d=2x/\cosh x$. The right-hand side increases until $x\tanh x=1$ and decreases afterwards. So there are [[+p-catenoides-aros|two catenoids, one or none]], and each is sought on its own side of the maximum.
