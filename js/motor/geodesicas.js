@@ -101,14 +101,30 @@ export class Nivel {
   /** Coordenadas polares geodésicas alrededor de p: nt rayos de longitud r. .ang[i] es el ángulo del rayo i, medido desde e1. */
   polares(p, r, nt = 72, nr = 40, [e1, e2] = this.marco(p)) { const ang = Array.from({ length: nt }, (_, i) => 2 * Math.PI * i / nt), D = this.lanzar(ang.map(() => p), ang.map(t => [0, 1, 2].map(j => Math.cos(t) * e1[j] + Math.sin(t) * e2[j])), r, nr); D.ang = ang; D.r = r; D.e = [e1, e2]; return D; }
   /** Geodésica de p a cada punto de Q, por el método de Newton: el error en la dirección de la geodésica corrige la longitud,
-   *  y el error perpendicular, dividido entre √G, corrige el ángulo. W0, L0: valores iniciales. */
+   *  y el error perpendicular, dividido entre √G, corrige el ángulo. W0, L0: valores iniciales; si faltan, los de la cuerda.
+   *  p puede ser una lista con un punto de salida para cada punto de Q. errores: la distancia que le falta a cada una. */
   unir(p, Q, W0, L0, n = 40, it = 12) {
-    const N = this.en(p).N; let W = W0.map(w => unit(mas(w, -punto(w, N), N))), L = L0.slice(), G, e;
+    const varios = Array.isArray(p[0]), P = varios ? p : Q.map(() => p), N1 = varios ? null : this.en(p).N, N = P.map(x => N1 || this.en(x).N); W0 ||= Q.map((q, i) => resta(q, P[i])); L0 ||= Q.map((q, i) => norma(resta(q, P[i])));
+    let W = W0.map((w, i) => unit(mas(w, -punto(w, N[i]), N[i]))), L = L0.slice(), G, e, errores;
     for (let k = 0; k < it; k++) {
-      G = this.lanzar(Q.map(() => p), W, L, n); e = 0; const D = Q.map((q, i) => { const x = G.x(i, n), t = G.w(i, n), d = resta(q, x), v = cruz(this.en(x).N, t); e = Math.max(e, norma(d)); return [punto(d, t), punto(d, v), G.y(i, n)]; }); if (e < 1e-10 || !Number.isFinite(e)) break;
-      W = W.map((w, i) => { let a = D[i][1] / (Math.abs(D[i][2]) > .05 ? D[i][2] : .05 * (D[i][2] < 0 ? -1 : 1)); a = Math.max(-.6, Math.min(.6, a)); const v = cruz(N, w); return unit([0, 1, 2].map(j => Math.cos(a) * w[j] + Math.sin(a) * v[j])); }); L = L.map((l, i) => Math.max(.02 * l, l + Math.max(-.5 * l, Math.min(.5 * l, D[i][0]))));
+      G = this.lanzar(P, W, L, n); e = 0; errores = []; const D = Q.map((q, i) => { const x = G.x(i, n), t = G.w(i, n), d = resta(q, x), v = cruz(this.en(x).N, t); errores.push(norma(d)); e = Math.max(e, errores[i]); return [punto(d, t), punto(d, v), G.y(i, n)]; }); if (e < 1e-10 || !Number.isFinite(e) || k === it - 1) break;
+      W = W.map((w, i) => { let a = D[i][1] / (Math.abs(D[i][2]) > .05 ? D[i][2] : .05 * (D[i][2] < 0 ? -1 : 1)); a = Math.max(-.6, Math.min(.6, a)); const v = cruz(N[i], w); return unit([0, 1, 2].map(j => Math.cos(a) * w[j] + Math.sin(a) * v[j])); }); L = L.map((l, i) => Math.max(.02 * l, l + Math.max(-.5 * l, Math.min(.5 * l, D[i][0]))));
     }
-    return { W, L, G, error: e };
+    return { W, L, G, error: e, errores };
+  }
+  /** Geodésicas de p a cada punto de Q con longitud menor que R, de la más corta a la más larga: [{w, l, y, dy}], con w la velocidad de salida, y = √G e y' al llegar.
+   *  Se busca en una red de rayos que salen de p dónde pasan cerca de q, y cada candidato se corrige con Newton. */
+  caminos(p, Q, R, { nt = 72, nr = 36, n = 40, it = 9 } = {}) {
+    const D = this.polares(p, R, nt, nr), h = R / nr, tol = 1.3 * Math.hypot(h / 2, R * Math.PI / nt), X = []; for (let i = 0; i < nt; i++) { X.push([]); for (let j = 0; j <= nr; j++) X[i].push(D.x(i, j)); }
+    const de = [], W = [], L = [], W1 = X.map((_, i) => D.w(i, 0));
+    Q.forEach((q, k) => {
+      const d0 = norma(resta(q, p)); if (d0 < 1e-9) return; if (d0 < 3 * h) { de.push(k); W.push(resta(q, p)); L.push(d0); }
+      const E = X.map(r => r.map(x => Math.hypot(x[0] - q[0], x[1] - q[1], x[2] - q[2])));
+      for (let i = 0; i < nt; i++) for (let j = 2; j <= nr; j++) { const e = E[i][j]; if (e > tol) continue; let min = true; for (let a = -1; a <= 1 && min; a++) for (let b = -1; b <= 1; b++) if ((a || b) && j + b <= nr) { const z = E[(i + a + nt) % nt][j + b]; if (z < e || z === e && (a < 0 || !a && b < 0)) { min = false; break; } } if (min) { de.push(k); W.push(W1[i]); L.push(j * h); } }
+    });
+    const S = Q.map(() => []); if (!de.length) return S; const r = this.unir(p, de.map(k => Q[k]), W, L, n, it);
+    de.forEach((k, i) => { const c = { w: r.W[i], l: r.L[i], y: r.G.y(i, n), dy: r.G.dy(i, n) }; if (r.errores[i] < 1e-5 && c.l < 1.02 * R && !S[k].some(z => Math.abs(z.l - c.l) < 1e-4 && norma(resta(z.w, c.w)) < 1e-2)) S[k].push(c); });
+    Q.forEach((q, k) => { if (norma(resta(q, p)) < 1e-9) S[k].push({ w: W1[0], l: 0, y: 0, dy: 1 }); S[k].sort((a, b) => a.l - b.l); }); return S;
   }
 }
 

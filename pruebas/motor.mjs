@@ -229,4 +229,13 @@ cerca('integral', integrar(z => Math.exp(z), 0, 1, 2), Math.E - 1, 1e-12); cerca
   { const z = TRI.razon(2, 3, 7), L = [1, 1, 0, -1, -1, -1, -1, -1, 0, 1, 1]; cerca('(2,3,7): la razón es raíz del polinomio de Lehmer', L.reduce((s, a) => s * z + a, 0), 0, 1e-9); cerca('(2,3,7): número de Lehmer', z, 1.17628081825991, 1e-12); }
 }
 
+// --- todas las geodésicas cortas que unen dos puntos, y muchas parejas a la vez
+{
+  const r = azar(47), en = (a, b) => a + (b - a) * r(), esf = new Nivel('x^2+y^2+z^2-1'), cil = new Nivel('x^2+y^2-1'), tor = new Nivel('(sqrt(x^2+y^2)-6/5)^2+z^2-1/4'), P = (a, b) => [Math.cos(b) * Math.cos(a), Math.cos(b) * Math.sin(a), Math.sin(b)], Q = (a, b) => [(1.2 + .5 * Math.cos(b)) * Math.cos(a), (1.2 + .5 * Math.cos(b)) * Math.sin(a), .5 * Math.sin(b)];
+  for (let k = 0; k < 6; k++) { const p = P(en(-3, 3), en(-1.2, 1.2)), q = P(en(-3, 3), en(-1.2, 1.2)), d = Math.acos(punto(p, q)), c = esf.caminos(p, [q], 6)[0]; cerca('esfera: el arco corto', c[0].l, d, 1e-5); cerca('esfera: (√G)_ρ/√G = cot ρ', c[0].dy / c[0].y, 1 / Math.tan(d), 1e-4); if (TAU - d < 6) cerca('esfera: el arco largo', c[1].l, TAU - d, 1e-4); }
+  for (let k = 0; k < 6; k++) { const a = en(-3, 3), b = en(-3, 3), u = en(-1, 1), v = en(-1, 1), L = [-2, -1, 0, 1, 2].map(n => Math.hypot(a - b + TAU * n, u - v)).filter(l => l < 6).sort((x, y) => x - y), c = cil.caminos([Math.cos(a), Math.sin(a), u], [[Math.cos(b), Math.sin(b), v]], 6)[0]; igual('cilindro: número de hélices', c.length, L.length); L.forEach((l, i) => cerca('cilindro: longitud de la hélice ' + i, c[i].l, l, 1e-4)); }
+  for (let k = 0; k < 4; k++) { const p = Q(en(-3, 3), en(-3, 3)), q = Q(en(-3, 3), en(-3, 3)), a = tor.caminos(p, [q], 3)[0], b = tor.caminos(q, [p], 3)[0]; if (a.length && b.length) cerca('toro: d(p,q) = d(q,p)', a[0].l, b[0].l, 1e-5); }
+  const V = Array.from({ length: 7 }, (_, i) => Q(TAU * i / 7, .4)), g = tor.unir(V, V.map((_, i) => V[(i + 1) % 7]), null, null, 12); cerca('siete parejas a la vez', g.error, 0, 1e-8); cerca('por simetría, los siete lados miden lo mismo', Math.max(...g.L) - Math.min(...g.L), 0, 1e-9); igual('una lista de errores', g.errores.length, 7);
+}
+
 console.log(`${bien} pruebas correctas, ${mal} fallidas`); process.exit(mal ? 1 : 0);

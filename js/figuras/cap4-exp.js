@@ -9,7 +9,7 @@ import { PI, grados, camara, circulo } from './comun.js';
 
 const dir = a => [Math.cos(a), Math.sin(a)], tono = K => Math.abs(K) < 1e-9 ? 0 : .62 * Math.tanh(1.6 * K), raizr = x => Math.hypot(x[0], x[1]);
 /** Superficies de las que salen geodésicas. f: carta, para dibujar; F: la misma superficie como nivel; dentro(x): si x está en el trozo dibujado; R: radio mayor. */
-const SUP = {
+export const SUP = {
   esfera: { n: 'Esfera', f: '(cos(v) cos(u), cos(v) sin(u), sin(v))', F: 'x^2 + y^2 + z^2 - 1', D: [[-PI, PI], [-PI / 2, PI / 2]], cierra: [true, false], p: [PI / 12, PI / 12], m: [96, 48], q: [.35, .35], r: 1.2, el: .35, az: .25 },
   silla: { n: 'Silla', f: '(u, v, (u^2 - v^2)/2)', F: 'z - (x^2 - y^2)/2', D: [[-1.2, 1.2], [-1.2, 1.2]], p: [.2, .2], m: [48, 48], q: [0, 0], r: 1.65, el: .85, az: -1.15 },
   colina: { n: 'Colina', f: '(u, v, 9/10 exp(-u^2 - v^2))', F: 'z - 9/10 exp(-x^2 - y^2)', D: [[-1.9, 1.9], [-1.9, 1.9]], p: [.2, .2], m: [64, 64], q: [-1.2, -.3], r: 2.2, el: .75, az: -1.15, z: .25 },
@@ -19,8 +19,8 @@ const SUP = {
   cono: { n: 'Cono sin vértice', f: '(u/2 cos(v), u/2 sin(v), 11/10 - sqrt(3)/2 u)', D: [[.001, 2.6], [-PI, PI]], cierra: [false, true], p: [.2, PI / 12], m: [12, 96], q: [1.5, 0], r: 1.75, el: .35, az: .15, sen: .5 }
 };
 /** ¿Está x en el trozo de superficie que se dibuja? */
-const dentro = (u, o, x) => u === 'silla' || u === 'colina' ? Math.max(Math.abs(x[0]), Math.abs(x[1])) <= o.D[0][1] : u === 'cilindro' ? Math.abs(x[2]) <= o.D[1][1] : u === 'paraboloide' ? raizr(x) <= o.D[0][1] : u === 'cono' ? raizr(x) <= o.sen * o.D[0][1] : true;
-const prepara = o => { o.S ||= new Superficie(o.f, { u: o.D[0], v: o.D[1], cierraU: !!o.cierra?.[0], cierraV: !!o.cierra?.[1] }); if (o.F) o.X ||= new Nivel(o.F); };
+export const dentro = (u, o, x) => u === 'silla' || u === 'colina' ? Math.max(Math.abs(x[0]), Math.abs(x[1])) <= o.D[0][1] : u === 'cilindro' ? Math.abs(x[2]) <= o.D[1][1] : u === 'paraboloide' ? raizr(x) <= o.D[0][1] : u === 'cono' ? raizr(x) <= o.sen * o.D[0][1] : true;
+export const prepara = o => { o.S ||= new Superficie(o.f, { u: o.D[0], v: o.D[1], cierraU: !!o.cierra?.[0], cierraV: !!o.cierra?.[1] }); if (o.F) o.X ||= new Nivel(o.F); };
 /** El cono se extiende sobre el plano, y allí las geodésicas son rectas. El resultado tiene la misma forma que Nivel.lanzar. */
 function rayosCono(o, q, W, L, n) {
   const s = o.sen, c = Math.sqrt(1 - s * s), [d, v0] = q, e = (i, j) => { const t = L[i] * j / n, x = d + t * W[i][0], y = t * W[i][1], r = Math.hypot(x, y), a = Math.atan2(y, x), v = v0 + a / s; return { r, a, v, i }; };
@@ -28,7 +28,7 @@ function rayosCono(o, q, W, L, n) {
   return { n, m: W.length, h: L.map(l => l / n), x, w, y: (i, j) => L[i] * j / n, dy: () => 1, linea: (i, a = 0, b = n) => { const Q = []; for (let j = a; j <= b; j++) Q.push(x(i, j)); return Q; } };
 }
 /** Base {e1, e2} del plano tangente en el punto de coordenadas q, orientada con la normal que apunta hacia fuera o hacia arriba. */
-function lugar(u, o, q) {
+export function lugar(u, o, q) {
   const s = o.S.en(...q), x = o.X ? o.X.pegar(o.S.punto(...q)) : o.S.punto(...q); if (u === 'cono') { const v = q[1], e1 = [o.sen * Math.cos(v), o.sen * Math.sin(v), -Math.sqrt(1 - o.sen ** 2)], e2 = [-Math.sin(v), Math.cos(v), 0]; return { x, N: cruz(e1, e2), e: [e1, e2], K: 0 }; }
   const { N, K } = o.X.en(x), a = u === 'esfera' || u === 'toro' || u === 'cilindro' ? [-Math.sin(q[0]), Math.cos(q[0]), 0] : [1, 0, 0], e1 = unit(mas(a, -esc(a, N), N)); return { x, N, e: [e1, cruz(N, e1)], K, s };
 }
