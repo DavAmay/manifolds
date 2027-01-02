@@ -39,6 +39,7 @@ El hilo lleva a los espacios homogéneos, las variedades en las que un grupo lle
 8. [[3-4/f-mobius]]. Tres campos de una recta generan el grupo $\operatorname{SL}(2,\R)/\{\pm\id\}$, que actúa en la recta proyectiva.
 9. [[4-3/f-terna]]. Una superficie con una base ortonormal en cada punto es una aplicación en $\SE(3)$. Los teoremas fundamentales de las curvas y de las superficies son casos de un mismo teorema sobre grupos de Lie.
 10. [[4-6/f-exponenciales]]. Si las traslaciones por los dos lados son isometrías, las geodésicas que salen de la identidad son los subgrupos de un parámetro.
+11. [[4-7/f-flujo]]. Los vectores unitarios tangentes a la esfera forman el grupo $\SO(3)$, y los del plano hiperbólico, $\operatorname{SL}(2,\R)/\{\pm\id\}$. Recorrer las geodésicas es multiplicar por la derecha.
 
 El hilo continúa en el capítulo 5 de Lee, que trata de los grupos de Lie (p. 189).
 
@@ -59,6 +60,7 @@ Se da una vuelta y se vuelve al mismo punto. ¿Vuelve igual lo que se llevaba? D
 11. [[4-4/f-cerradas]]. En un toro plano, cada lazo que no se contrae se puede deformar hasta una geodésica cerrada, y ningún lazo de su clase es más corto que ella.
 12. [[4-6/f-crecimiento]]. Las palabras de longitud $n$ o menor se cuentan con el área de un disco. En un toro crecen como $n^2$, y en una superficie de género mayor que uno, exponencialmente.
 13. [[4-6/f-holonomia]]. Si la curvatura es cero, lo que le pasa a un vector al recorrer un lazo solo depende de la clase de homotopía del lazo.
+14. [[4-7/f-clases]]. En una superficie compacta, cada clase de lazos que no se contraen contiene una geodésica cerrada. Con $K<0$ hay una sola, y por eso dos elementos del grupo fundamental que conmutan son potencias de uno mismo.
 
 El hilo continúa con los recubrimientos, en do Carmo §5-6 (p. 371) y en Lee §1.6 (p. 31).
 
@@ -109,6 +111,7 @@ Cerca de un punto, todas las superficies se parecen. ¿Qué se puede saber de la
 8. [[3-2/f-recubridor]]. Una condición en cada punto, $K>0$, decide la forma de una superficie compacta y conexa.
 9. [[3-5/f-papel]]. En una banda de Möbius de papel, la línea central tiene algún punto con curvatura cero.
 10. [[4-6/f-crecimiento]]. El signo de la curvatura decide cómo crecen los discos grandes, y con ellos, el grupo fundamental.
+11. [[4-7/f-cercanas]]. Una aplicación que mueve poco todos los puntos de una superficie compacta es homótopa a la identidad. Si $\chi(S)\neq0$, deja fijo alguno.
 
 Es el tema del capítulo 5 de do Carmo, que trata de la geometría global (p. 315).
 
@@ -122,5 +125,6 @@ Es el tema del capítulo 5 de do Carmo, que trata de la geometría global (p. 31
 4. [[2-8/f-sombras]]. El área de una superficie convexa es cuatro veces la media de las áreas de sus sombras.
 5. [[3-4/f-area]]. En la esfera, todo flujo que conserva el área viene de una función. En otras superficies no siempre, y la diferencia es un grupo de cohomología.
 6. [[3-5/f-asociada]]. Los periodos de una superficie mínima son un homomorfismo de un grupo fundamental en $\C^3$.
+7. [[4-7/f-flujo]]. El flujo de las geodésicas conserva un volumen. Por eso, en una superficie compacta, casi todas vuelven una y otra vez cerca de su vector inicial.
 
 El hilo continúa con las formas, el teorema de Stokes y la cohomología de De Rham, en los capítulos 8, 9 y 10 de Lee (p. 345).

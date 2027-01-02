@@ -39,6 +39,7 @@ What happens when the elements of a group form a curve, a surface or a manifold?
 8. [[3-4/f-mobius]]. Three fields on a line generate the group $\operatorname{SL}(2,\R)/\{\pm\id\}$, which acts on the projective line.
 9. [[4-3/f-terna]]. A surface with an orthonormal basis at each point is a map into $\SE(3)$. The fundamental theorems of curves and of surfaces are cases of a single theorem about Lie groups.
 10. [[4-6/f-exponenciales]]. If the translations on both sides are isometries, the geodesics that leave the identity are the one-parameter subgroups.
+11. [[4-7/f-flujo]]. The unit vectors tangent to the sphere form the group $\SO(3)$, and those of the hyperbolic plane, $\operatorname{SL}(2,\R)/\{\pm\id\}$. To move along the geodesics is to multiply on the right.
 
 The thread continues in Chapter 5 of Lee, which is about Lie groups (p. 189).
 
@@ -59,6 +60,7 @@ We go once around and come back to the same point. Does what we were carrying co
 11. [[4-4/f-cerradas]]. On a flat torus, each loop that cannot be contracted can be deformed to a closed geodesic, and no loop in its class is shorter.
 12. [[4-6/f-crecimiento]]. The words of length $n$ or less are counted by the area of a disk. On a torus they grow like $n^2$, and on a surface of genus greater than one, exponentially.
 13. [[4-6/f-holonomia]]. If the curvature is zero, what happens to a vector along a loop only depends on the homotopy class of the loop.
+14. [[4-7/f-clases]]. On a compact surface, each class of loops that cannot be contracted contains a closed geodesic. With $K<0$ there is only one, and so two elements of the fundamental group that commute are powers of a single element.
 
 The thread continues with covering spaces, in do Carmo §5-6 (p. 371) and in Lee §1.6 (p. 31).
 
@@ -109,6 +111,7 @@ Near a point, all surfaces look alike. What can be known about the whole figure 
 8. [[3-2/f-recubridor]]. A condition at each point, $K>0$, decides the shape of a compact connected surface.
 9. [[3-5/f-papel]]. On a paper Möbius band, the center line has some point with zero curvature.
 10. [[4-6/f-crecimiento]]. The sign of the curvature decides how large disks grow and, with them, the fundamental group.
+11. [[4-7/f-cercanas]]. A map that moves every point of a compact surface only a little is homotopic to the identity. If $\chi(S)\neq0$, it leaves some point fixed.
 
 This is the subject of Chapter 5 of do Carmo, which is about global geometry (p. 315).
 
@@ -122,5 +125,6 @@ Which integrals do not change when we move the figure? And when we deform the pa
 4. [[2-8/f-sombras]]. The area of a convex surface is four times the average of the areas of its shadows.
 5. [[3-4/f-area]]. On the sphere, every flow that preserves area comes from a function. On other surfaces not always, and the difference is a cohomology group.
 6. [[3-5/f-asociada]]. The periods of a minimal surface are a homomorphism from a fundamental group to $\C^3$.
+7. [[4-7/f-flujo]]. The geodesic flow preserves a volume. That is why, on a compact surface, almost all geodesics come back again and again close to their initial vector.
 
 The thread continues with forms, Stokes’ theorem and de Rham cohomology, in Chapters 8, 9 and 10 of Lee (p. 345).

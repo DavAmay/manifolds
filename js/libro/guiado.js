@@ -11,10 +11,13 @@ const leido = (sec, id) => almacen.leer('progreso', sec)?.guia?.[id] || {};
 const anota = (sec, id, f) => almacen.cambiar('progreso', sec, a => ({ guia: { ...a.guia, [id]: { ...a.guia?.[id], ...f, f: Date.now() } } }));
 const NOMBRE = { alpha: 'α', beta: 'β', gamma: 'γ', theta: 'θ', phi: 'φ', psi: 'ψ', rho: 'ρ', lambda: 'λ', tau: 'τ', omega: 'ω' };
 
+/** ¿Se ha hablado ya de senos hiperbólicos en el ejercicio, hasta este paso? Solo se mira lo que está a la vista. */
+const hiperbolico = li => { const r = document.createRange(); r.setStart(li.closest('[data-guiado],.g-caja') || li.parentNode, 0); r.setEndAfter(li); return /(?:sin|sen|cos)h/.test(r.toString()); };
 /** Teclas para lo que cuesta escribir en un teclado de pantalla. */
-function teclas(campo, vars, escribir) {
-  const t = (v, txt, atras = 0) => h('button', { type: 'button', class: 'g-tecla', tabindex: '-1', onpointerdown: e => e.preventDefault(), onclick: () => { const a = campo.selectionStart ?? campo.value.length, b = campo.selectionEnd ?? a; campo.value = campo.value.slice(0, a) + v + campo.value.slice(b); campo.focus(); const c = a + v.length - atras; campo.setSelectionRange(c, c); escribir(); } }, txt);
-  return h('div', { class: 'g-teclas', role: 'group', 'aria-label': 'Símbolos' }, vars.map(v => t(NOMBRE[v] || v, NOMBRE[v] || v)), t('^2', 'x²'), t('^', 'xⁿ'), t('/', '÷'), t('()', '( )', 1), t('sqrt()', '√', 1), t(idioma() === 'es' ? 'sen()' : 'sin()', idioma() === 'es' ? 'sen' : 'sin', 1), t('cos()', 'cos', 1), t('π', 'π'));
+function teclas(campo, vars, escribir, hip) {
+  const t = (v, txt, atras = 0) => h('button', { type: 'button', class: 'g-tecla', tabindex: '-1', onpointerdown: e => e.preventDefault(), onclick: () => { const a = campo.selectionStart ?? campo.value.length, b = campo.selectionEnd ?? a; campo.value = campo.value.slice(0, a) + v + campo.value.slice(b); campo.focus(); const c = a + v.length - atras; campo.setSelectionRange(c, c); escribir(); } }, document.createTextNode(txt)); // un nodo de texto no pasa por el diccionario: la variable «y» no es la conjunción
+  const es = idioma() === 'es';
+  return h('div', { class: 'g-teclas', role: 'group', 'aria-label': 'Símbolos' }, vars.map(v => t(NOMBRE[v] || v, NOMBRE[v] || v)), t('^2', 'x²'), t('^', 'xⁿ'), t('/', '÷'), t('()', '( )', 1), t('sqrt()', '√', 1), t(es ? 'sen()' : 'sin()', es ? 'sen' : 'sin', 1), t('cos()', 'cos', 1), hip ? [t(es ? 'senh()' : 'sinh()', es ? 'senh' : 'sinh', 1), t('cosh()', 'cosh', 1)] : null, t('π', 'π'));
 }
 /** Un paso: enunciado, respuesta, pistas y explicación. d viene de datosDePaso (marcado.js) o de practica.js. */
 function montarPaso(li, d, g, { guardar, alResolver, cambio }) {
@@ -32,7 +35,7 @@ function montarPaso(li, d, g, { guardar, alResolver, cambio }) {
     const ver = () => { try { vista.innerHTML = campo.value.trim() ? texLinea(aTeX(analizar(campo.value.replace(/^[^=]*=/, '')))) : ''; } catch { /* a medio escribir */ } }, comprobar = () => {
       g.t = campo.value; let mia; try { mia = leerRespuesta(campo.value, vars); } catch (e) { dice.className = 'g-dice'; dice.textContent = e.message + (e.name === 'ErrorExpresion' ? T('. Escribe los productos con espacio o con * y las potencias con ^.') : ''); guardar(g); return; }
       const op = { dominio: dom, proporcional: !!d.proporcional }, r = comparar(mia, buena, vars, op); if (r.ok) return bien(); for (const [e, t] of d.errores || []) try { if (comparar(mia, leerRespuesta(e, vars), vars, op).ok) return mal(t); } catch { /* patrón que no aplica */ } mal(diagnostico(r)); };
-    campo.addEventListener('input', () => { ver(); dice.textContent = ''; }); campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); comprobar(); } }); const tec = teclas(campo, vars, ver); tec.hidden = true; campo.addEventListener('focus', () => { if (g.ok) return; tec.hidden = false; cambio(); });
+    campo.addEventListener('input', () => { ver(); dice.textContent = ''; }); campo.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); comprobar(); } }); const tec = teclas(campo, vars, ver, hiperbolico(li)); tec.hidden = true; campo.addEventListener('focus', () => { if (g.ok) return; tec.hidden = false; cambio(); });
     li.append(h('div', { class: 'g-linea' }, d.et ? h('span', { class: 'g-et', html: texHTML(d.et + '=') }) : null, campo, h('button', { type: 'button', class: 'b chico lleno', onclick: comprobar }, 'Comprobar')), tec, vista); ver();
   }
   li.append(dice, pistas, pie, sol); pinta(); cierra(); return { hecho, campo };

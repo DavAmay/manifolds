@@ -43,7 +43,7 @@ export const doc = id => docs.get(id);
 /** Devuelve la función que convierte [[id]] en un enlace con su número. */
 export const refs = sec => (id, txt) => {
   let [s, k] = id.includes('/') ? id.split('/') : [sec, id]; const e = docs.get(s)?.etiquetas.get(k); if (!e) { console.warn(`Referencia rota: ${sec} → ${id}`); return txt || '<b class="roto">?</b>'; }
-  const t = txt || (e.num ? `${{ Observación: 'Obs.' }[e.nombre] || e.nombre} ${e.num}` : escapar(e.titulo || e.nombre || k)); return `<a class="ref${t.length > 26 || t.includes('\u0001') ? ' larga' : ''}" href="#dc-${s}-${k}">${enteros(t)}</a>`;
+  const t = txt || (e.num ? `${{ Observación: 'Obs.' }[e.nombre] || e.nombre} ${e.num}` : escapar(e.titulo || e.nombre || k)); return `<a class="ref${t.length > 22 || t.includes('\u0001') ? ' larga' : ''}" href="#dc-${s}-${k}">${enteros(t)}</a>`;
 };
 export const contexto = (sec, extra = {}) => ({ sec, ref: refs(sec), ...extra });
 export const html = (sec, bloques, extra) => aHTML(bloques, contexto(sec, extra));
